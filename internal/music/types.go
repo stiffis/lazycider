@@ -14,12 +14,14 @@ type NowPlaying struct {
 }
 
 type Playlist struct {
-	ID   string
-	Name string
-	URL  string
+	ArtworkURL string
+	ID         string
+	Name       string
+	URL        string
 }
 
 type Track struct {
+	Type       string
 	ID         string
 	Title      string
 	Artist     string
@@ -34,6 +36,7 @@ type SearchResult struct {
 	Title      string
 	Artist     string
 	Album      string
+	ArtworkURL string
 	URL        string
 	DurationMS int64
 }
@@ -43,5 +46,6 @@ type SearchDetail struct {
 	Title       string
 	Subtitle    string
 	Description string
+	ArtworkURL  string
 	Tracks      []Track
 }

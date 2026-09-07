@@ -2,38 +2,25 @@ package cider
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 
 	"lazycider/internal/music"
 )
 
 func (c *Client) ListLibraryPlaylists() ([]music.Playlist, error) {
-	path := "/v1/me/library/playlists?limit=100"
-	out := make([]music.Playlist, 0, 64)
-
-	for pages := 0; pages < 20; pages++ {
-		root, err := c.runV3(path)
-		if err != nil {
-			return nil, err
-		}
-		items, next := parseRunV3DataAndNext(root)
-		for _, it := range items {
-			name := strings.TrimSpace(extractMapString(it, "attributes", "name"))
-			id := strings.TrimSpace(extractMapString(it, "id"))
-			url := strings.TrimSpace(extractMapString(it, "attributes", "url"))
-			if name == "" {
-				continue
-			}
-			out = append(out, music.Playlist{ID: id, Name: name, URL: url})
-		}
-		if strings.TrimSpace(next) == "" {
-			break
-		}
-		path = next
+	items, err := c.resourcePages("/v1/me/library/playlists?limit=100")
+	if err != nil {
+		return nil, err
 	}
-
-	if len(out) == 0 {
-		return nil, fmt.Errorf("no playlists found")
+	out := make([]music.Playlist, 0, len(items))
+	for _, it := range items {
+		name := strings.TrimSpace(extractMapString(it, "attributes", "name"))
+		id := strings.TrimSpace(extractMapString(it, "id"))
+		if name == "" || id == "" {
+			continue
+		}
+		out = append(out, music.Playlist{ArtworkURL: normalizeArtworkURL(extractMapString(it, "attributes", "artwork", "url")), ID: id, Name: name, URL: strings.TrimSpace(extractMapString(it, "attributes", "url"))})
 	}
 	return out, nil
 }
@@ -43,40 +30,28 @@ func (c *Client) ListPlaylistTracks(playlistID string) ([]music.Track, error) {
 	if id == "" {
 		return nil, fmt.Errorf("missing playlist id")
 	}
+	return c.fetchTracksPage("/v1/me/library/playlists/" + url.PathEscape(id) + "/tracks?limit=100")
+}
 
-	path := "/v1/me/library/playlists/" + id + "/tracks?limit=100"
-	tracks := make([]music.Track, 0, 128)
-
-	for pages := 0; pages < 20; pages++ {
+// A bounded traversal detects broken next links instead of returning a silently truncated list.
+func (c *Client) resourcePages(path string) ([]map[string]any, error) {
+	var rows []map[string]any
+	seen := make(map[string]bool)
+	for page := 0; page < 100; page++ {
+		if !strings.HasPrefix(path, "/v1/") || seen[path] {
+			return nil, fmt.Errorf("invalid or repeated pagination path")
+		}
+		seen[path] = true
 		root, err := c.runV3(path)
 		if err != nil {
 			return nil, err
 		}
 		items, next := parseRunV3DataAndNext(root)
-		for _, it := range items {
-			title := strings.TrimSpace(extractMapString(it, "attributes", "name"))
-			if title == "" {
-				continue
-			}
-			artist := strings.TrimSpace(extractMapString(it, "attributes", "artistName"))
-			album := strings.TrimSpace(extractMapString(it, "attributes", "albumName"))
-			url := strings.TrimSpace(extractMapString(it, "attributes", "url"))
-			dur, _ := anyToInt64(extractMapAny(it, "attributes", "durationInMillis"))
-			trackID := strings.TrimSpace(extractMapString(it, "id"))
-			tracks = append(tracks, music.Track{
-				ID:         trackID,
-				Title:      title,
-				Artist:     artist,
-				Album:      album,
-				URL:        url,
-				DurationMS: dur,
-			})
+		rows = append(rows, items...)
+		path = strings.TrimSpace(next)
+		if path == "" {
+			return rows, nil
 		}
-		if strings.TrimSpace(next) == "" {
-			break
-		}
-		path = next
 	}
-
-	return tracks, nil
+	return nil, fmt.Errorf("playlist exceeds the 100-page limit")
 }

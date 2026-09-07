@@ -3,6 +3,7 @@ package cider
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/url"
 	"strconv"
 	"strings"
@@ -196,19 +197,28 @@ func (c *Client) Previous() error {
 	return err
 }
 
+func (c *Client) VolumePercent() (int, error) {
+	body, _, err := c.doGET("/api/v1/playback/volume")
+	if err != nil {
+		return 0, err
+	}
+	var payload struct {
+		Volume json.RawMessage `json:"volume"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		return 0, err
+	}
+	raw := strings.Trim(string(payload.Volume), "\"")
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 1 {
+		return 0, fmt.Errorf("invalid playback volume")
+	}
+	return int(math.Round(v * 100)), nil
+}
+
 func (c *Client) SetVolumePercent(percent int) error {
-	if percent < 0 {
-		percent = 0
-	}
-	if percent > 100 {
-		percent = 100
-	}
-	vol := strconv.FormatFloat(float64(percent)/100.0, 'f', 2, 64)
-	_, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": vol})
-	if err == nil {
-		return nil
-	}
-	_, _, err = c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": float64(percent) / 100.0})
+	percent = max(0, min(100, percent))
+	_, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": float64(percent) / 100})
 	return err
 }
 

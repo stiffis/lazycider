@@ -1,0 +1,281 @@
+package cider
+
+import (
+	"encoding/json"
+	"fmt"
+	"lazycider/internal/artwork"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Opt-in checks against a running Cider instance. Ordinary tests never use the network.
+func liveClient(t *testing.T) *Client {
+	t.Helper()
+	if os.Getenv("LAZYCIDER_LIVE_TEST") != "1" {
+		t.Skip("set LAZYCIDER_LIVE_TEST=1 to test a running Cider")
+	}
+	return NewFromEnv()
+}
+
+func TestLiveReadAPI(t *testing.T) {
+	c := liveClient(t)
+	np, err := c.NowPlaying()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("now-playing: track_present=%v duration_ms=%d", np.TrackID != "", np.DurationMS)
+	t.Run("playing", func(t *testing.T) {
+		v, err := c.IsPlaying()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("playing=%v", v)
+	})
+	t.Run("volume", func(t *testing.T) {
+		v, err := c.VolumePercent()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("volume=%d%%", v)
+	})
+	t.Run("autoplay", func(t *testing.T) {
+		v, err := c.Autoplay()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("autoplay=%v", v)
+	})
+	t.Run("queue", func(t *testing.T) {
+		tracks, index, err := c.QueueTracks()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("queue_tracks=%d current_index=%d", len(tracks), index)
+	})
+	t.Run("library", func(t *testing.T) {
+		playlists, err := c.ListLibraryPlaylists()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("playlists=%d", len(playlists))
+		if len(playlists) == 0 {
+			return
+		}
+		tracks, err := c.ListPlaylistTracks(playlists[0].ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("first_playlist_tracks=%d", len(tracks))
+	})
+	t.Run("search", func(t *testing.T) {
+		result, err := c.SearchAll("Daft Punk", 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, kind := range []string{"songs", "artists", "albums", "playlists"} {
+			t.Logf("%s=%d", kind, len(result[kind]))
+			if (kind == "albums" || kind == "artists") && len(result[kind]) > 0 {
+				d, err := c.SearchDetail(kind, result[kind][0].ID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("%s_detail_title=%q tracks=%d artwork=%v", kind, d.Title, len(d.Tracks), d.ArtworkURL != "")
+				if len(d.Tracks) == 0 {
+					t.Errorf("%s detail returned no playable songs", kind)
+				}
+			}
+		}
+	})
+	t.Run("lyrics", func(t *testing.T) {
+		if np.TrackID == "" {
+			t.Skip("no current track")
+		}
+		doc, err := c.LyricsDocument(np.TrackID, np.Track, np.Artist, np.Album)
+		if err != nil {
+			t.Logf("lyrics provider unavailable: %v", err)
+			return
+		}
+		if strings.TrimSpace(doc.Text) == "" {
+			t.Fatal("empty successful lyrics response")
+		}
+		t.Logf("lyrics_source=%s characters=%d synced_cues=%d", doc.Source, len([]rune(doc.Text)), len(doc.Lines))
+	})
+}
+
+func TestLiveReversibleControls(t *testing.T) {
+	c := liveClient(t)
+	if os.Getenv("LAZYCIDER_LIVE_CONTROLS") != "1" {
+		t.Skip("set LAZYCIDER_LIVE_CONTROLS=1 to exercise reversible controls")
+	}
+	originalVolumeBody, _, err := c.doGET("/api/v1/playback/volume")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var originalVolume struct {
+		Volume json.RawMessage `json:"volume"`
+	}
+	if err := json.Unmarshal(originalVolumeBody, &originalVolume); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": originalVolume.Volume}); err != nil {
+			t.Errorf("RESTORE INITIAL VOLUME FAILED: %v", err)
+		}
+	})
+	np, err := c.NowPlaying()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if np.TrackID == "" {
+		tracks, _, err := c.QueueTracks()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(tracks) != 0 {
+			t.Skip("stopped queue is nonempty; preserving it")
+		}
+		playlists, err := c.ListLibraryPlaylists()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(playlists) == 0 {
+			t.Skip("no library playlist for playback test")
+		}
+		songs, err := c.ListPlaylistTracks(playlists[0].ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(songs) == 0 {
+			t.Skip("first playlist is empty")
+		}
+		t.Cleanup(func() {
+			if _, _, err := c.doPOSTJSON("/api/v1/playback/stop", map[string]any{}); err != nil {
+				t.Errorf("RESTORE STOP FAILED: %v", err)
+			}
+			if err := c.ClearQueue(); err != nil {
+				t.Errorf("RESTORE EMPTY QUEUE FAILED: %v", err)
+			}
+		})
+		if err := c.PlayItem(songs[0].Type, songs[0].ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := waitLive(func() (bool, error) { v, err := c.NowPlaying(); return v.TrackID != "", err }); err != nil {
+			t.Fatal("library song playback: ", err)
+		}
+		t.Log("library-songs play-item produced a current track")
+	}
+	t.Run("playback-metadata", func(t *testing.T) {
+		np, err := c.NowPlaying()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("track=%q artist=%q duration_ms=%d", np.Track, np.Artist, np.DurationMS)
+		if np.DurationMS <= 0 {
+			t.Error("missing track duration")
+		}
+		if np.ArtworkURL == "" {
+			t.Log("current track has no artwork")
+		} else {
+			t.Setenv("XDG_CACHE_HOME", t.TempDir())
+			_, w, h, err := artwork.Cache(np.ArtworkURL)
+			if err != nil {
+				t.Error("artwork: ", err)
+			} else {
+				t.Logf("artwork=%dx%d", w, h)
+			}
+		}
+		text, source, err := c.Lyrics(np.TrackID, np.Track, np.Artist, np.Album)
+		if err != nil {
+			t.Logf("lyrics unavailable: %v", err)
+		} else {
+			t.Logf("lyrics_source=%s characters=%d", source, len([]rune(text)))
+		}
+	})
+	t.Run("volume", func(t *testing.T) {
+		body, _, err := c.doGET("/api/v1/playback/volume")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var before struct {
+			Volume json.RawMessage `json:"volume"`
+		}
+		if err := json.Unmarshal(body, &before); err != nil {
+			t.Fatal(err)
+		}
+		original, err := c.VolumePercent()
+		if err != nil {
+			t.Fatal(err)
+		}
+		target := max(0, original-1)
+		t.Cleanup(func() {
+			if _, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": before.Volume}); err != nil {
+				t.Errorf("RESTORE VOLUME FAILED: %v", err)
+			}
+		})
+		if err := c.SetVolumePercent(target); err != nil {
+			t.Fatal(err)
+		}
+		if err := waitLive(func() (bool, error) { v, err := c.VolumePercent(); return v == target, err }); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": before.Volume}); err != nil {
+			t.Fatal(err)
+		}
+		if err := waitLive(func() (bool, error) { v, err := c.VolumePercent(); return v == original, err }); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("volume %d -> %d -> %d verified", original, target, original)
+	})
+	t.Run("playpause", func(t *testing.T) {
+		np, err := c.NowPlaying()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if np.TrackID == "" {
+			t.Skip("no track to pause/resume")
+		}
+		wasPlaying, err := c.IsPlaying()
+		if err != nil {
+			t.Fatal(err)
+		}
+		restore := "/api/v1/playback/pause"
+		if wasPlaying {
+			restore = "/api/v1/playback/play"
+		}
+		t.Cleanup(func() {
+			if _, _, err := c.doPOSTJSON(restore, map[string]any{}); err != nil {
+				t.Errorf("RESTORE PLAYBACK FAILED: %v", err)
+			}
+		})
+		if err := c.PlayPause(); err != nil {
+			t.Fatal(err)
+		}
+		if err := waitLive(func() (bool, error) { v, err := c.IsPlaying(); return v != wasPlaying, err }); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := c.doPOSTJSON(restore, map[string]any{}); err != nil {
+			t.Fatal(err)
+		}
+		if err := waitLive(func() (bool, error) { v, err := c.IsPlaying(); return v == wasPlaying, err }); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("playpause toggled and restored to playing=%v", wasPlaying)
+	})
+}
+
+func waitLive(check func() (bool, error)) error {
+	deadline := time.Now().Add(4 * time.Second)
+	for time.Now().Before(deadline) {
+		ok, err := check()
+		if err != nil {
+			return err
+		}
+		if ok {
+			return nil
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return fmt.Errorf("Cider did not reach the expected state within 4 seconds")
+}

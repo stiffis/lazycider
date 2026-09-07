@@ -3,7 +3,7 @@ package cider
 import (
 	"encoding/json"
 	"fmt"
-	"io"
+	"lazycider/internal/music"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -13,54 +13,38 @@ import (
 var lrcTimestampRE = regexp.MustCompile(`\[[0-9]{1,2}:[0-9]{2}(?:\.[0-9]{1,3})?\]`)
 
 func (c *Client) Lyrics(trackID, track, artist, album string) (string, string, error) {
-	id := strings.TrimSpace(trackID)
-	title := strings.TrimSpace(track)
-	artistName := strings.TrimSpace(artist)
-	albumName := strings.TrimSpace(album)
+	doc, err := c.LyricsDocument(trackID, track, artist, album)
+	return doc.Text, doc.Source, err
+}
 
-	failures := make([]string, 0, 3)
-
-	if id != "" {
-		text, err := c.ciderLyrics(id)
-		if err == nil && strings.TrimSpace(text) != "" {
-			return text, "Cider", nil
-		}
-		if err != nil {
-			failures = append(failures, "cider: "+err.Error())
-		} else {
-			failures = append(failures, "cider: empty lyrics")
+func (c *Client) LyricsDocument(trackID, track, artist, album string) (music.Lyrics, error) {
+	var fallback music.Lyrics
+	if strings.TrimSpace(trackID) != "" {
+		if text, err := c.ciderLyrics(trackID); err == nil {
+			fallback = music.ParseLyrics(text, "Cider")
+			if len(fallback.Lines) > 0 {
+				return fallback, nil
+			}
 		}
 	}
-
-	if title != "" && artistName != "" {
-		text, err := c.lrclibLyrics(title, artistName, albumName)
-		if err == nil && strings.TrimSpace(text) != "" {
-			return text, "LRCLIB", nil
+	if strings.TrimSpace(track) != "" && strings.TrimSpace(artist) != "" {
+		if text, err := c.lrclibLyrics(track, artist, album); err == nil {
+			doc := music.ParseLyrics(text, "LRCLIB")
+			if len(doc.Lines) > 0 || fallback.Text == "" {
+				return doc, nil
+			}
 		}
-		if err != nil {
-			failures = append(failures, "lrclib: "+err.Error())
-		} else {
-			failures = append(failures, "lrclib: empty lyrics")
+		if fallback.Text != "" {
+			return fallback, nil
 		}
-
-		text, err = c.lyricsOVHLyrics(title, artistName)
-		if err == nil && strings.TrimSpace(text) != "" {
-			return text, "lyrics.ovh", nil
-		}
-		if err != nil {
-			failures = append(failures, "lyrics.ovh: "+err.Error())
-		} else {
-			failures = append(failures, "lyrics.ovh: empty lyrics")
+		if text, err := c.lyricsOVHLyrics(track, artist); err == nil {
+			return music.ParseLyrics(text, "lyrics.ovh"), nil
 		}
 	}
-
-	if len(failures) == 0 {
-		if id == "" {
-			return "", "", ErrMissingTrackID
-		}
-		return "", "", ErrEmptyLyrics
+	if fallback.Text != "" {
+		return fallback, nil
 	}
-	return "", "", fmt.Errorf("no lyrics found (%s)", strings.Join(failures, "; "))
+	return music.Lyrics{}, ErrEmptyLyrics
 }
 
 func (c *Client) ciderLyrics(trackID string) (string, error) {
@@ -120,7 +104,7 @@ func (c *Client) externalGET(fullURL string) ([]byte, int, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := readResponseBody(resp.Body)
 	if err != nil {
 		return nil, resp.StatusCode, err
 	}
@@ -139,7 +123,7 @@ func parseLRCLIBText(body []byte) string {
 		return ""
 	}
 	if strings.TrimSpace(payload.SyncedLyrics) != "" {
-		return stripLRCTimestamps(payload.SyncedLyrics)
+		return strings.TrimSpace(payload.SyncedLyrics)
 	}
 	return stripLRCTimestamps(payload.PlainLyrics)
 }
@@ -181,14 +165,12 @@ func parseLyricsText(body []byte) string {
 		return ""
 	}
 
-	seen := make(map[string]bool, len(lines))
 	out := make([]string, 0, len(lines))
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
-		if line == "" || seen[line] {
+		if line == "" {
 			continue
 		}
-		seen[line] = true
 		out = append(out, line)
 	}
 

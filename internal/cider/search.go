@@ -87,7 +87,7 @@ func (c *Client) SearchSongs(query string, limit int) ([]music.Track, error) {
 	results := buckets["songs"]
 	out := make([]music.Track, 0, len(results))
 	for _, r := range results {
-		out = append(out, music.Track{ID: r.ID, Title: r.Title, Artist: r.Artist, Album: r.Album, URL: r.URL, DurationMS: r.DurationMS})
+		out = append(out, music.Track{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, URL: r.URL, DurationMS: r.DurationMS})
 	}
 	return out, nil
 }
@@ -112,15 +112,17 @@ func appendSearchBucket(out []music.SearchResult, seen map[string]struct{}, root
 		if id == "" || title == "" {
 			continue
 		}
-		if _, ok := seen[id]; ok {
+		identity := typ + ":" + id
+		if _, ok := seen[identity]; ok {
 			continue
 		}
-		seen[id] = struct{}{}
+		seen[identity] = struct{}{}
 		artist := strings.TrimSpace(extractMapString(it, "attributes", "artistName"))
 		album := strings.TrimSpace(extractMapString(it, "attributes", "albumName"))
+		artworkURL := normalizeArtworkURL(extractArtworkURL(it))
 		urlStr := strings.TrimSpace(extractMapString(it, "attributes", "url"))
 		dur, _ := anyToInt64(extractMapAny(it, "attributes", "durationInMillis"))
-		out = append(out, music.SearchResult{ID: id, Type: typ, Title: title, Artist: artist, Album: album, URL: urlStr, DurationMS: dur})
+		out = append(out, music.SearchResult{ID: id, Type: typ, Title: title, Artist: artist, Album: album, ArtworkURL: artworkURL, URL: urlStr, DurationMS: dur})
 	}
 	return out
 }
@@ -136,6 +138,7 @@ func (c *Client) fetchAlbumDetail(storefront, id string) (music.SearchDetail, er
 			detail.Title = strings.TrimSpace(extractMapString(it, "attributes", "name"))
 			detail.Subtitle = strings.TrimSpace(extractMapString(it, "attributes", "artistName"))
 			detail.Description = strings.TrimSpace(extractMapString(it, "attributes", "url"))
+			detail.ArtworkURL = normalizeArtworkURL(extractArtworkURL(it))
 		}
 	}
 	tracks, err := c.fetchTracksPage("/v1/catalog/" + url.PathEscape(storefront) + "/albums/" + url.PathEscape(id) + "/tracks?limit=100")
@@ -163,6 +166,7 @@ func (c *Client) fetchPlaylistDetail(storefront, id string) (music.SearchDetail,
 			detail.Title = strings.TrimSpace(extractMapString(it, "attributes", "name"))
 			detail.Subtitle = strings.TrimSpace(extractMapString(it, "attributes", "curatorName"))
 			detail.Description = strings.TrimSpace(extractMapString(it, "attributes", "url"))
+			detail.ArtworkURL = normalizeArtworkURL(extractArtworkURL(it))
 		}
 	}
 	tracks, err := c.fetchTracksPage("/v1/catalog/" + url.PathEscape(storefront) + "/playlists/" + url.PathEscape(id) + "/tracks?limit=100")
@@ -198,9 +202,9 @@ func (c *Client) fetchArtistDetail(storefront, id string) (music.SearchDetail, e
 		}
 	}
 	urlStr := strings.TrimSpace(extractMapString(it, "attributes", "url"))
-	detail := music.SearchDetail{Type: "artists", Title: name, Subtitle: genre, Description: urlStr}
+	detail := music.SearchDetail{Type: "artists", Title: name, Subtitle: genre, Description: urlStr, ArtworkURL: normalizeArtworkURL(extractArtworkURL(it))}
 
-	top, topErr := c.fetchTracksPage("/v1/catalog/" + url.PathEscape(storefront) + "/artists/" + url.PathEscape(id) + "/view/top-songs?limit=25")
+	top, topErr := c.fetchTracksPageLimit("/v1/catalog/"+url.PathEscape(storefront)+"/artists/"+url.PathEscape(id)+"/view/top-songs?limit=25", 25)
 	if topErr == nil {
 		detail.Tracks = top
 	}
@@ -208,25 +212,48 @@ func (c *Client) fetchArtistDetail(storefront, id string) (music.SearchDetail, e
 }
 
 func (c *Client) fetchTracksPage(path string) ([]music.Track, error) {
+	items, err := c.resourcePages(path)
+	if err != nil {
+		return nil, err
+	}
+	return tracksFromItems(items, path), nil
+}
+
+func (c *Client) fetchTracksPageLimit(path string, limit int) ([]music.Track, error) {
 	root, err := c.runV3(path)
 	if err != nil {
 		return nil, err
 	}
 	items, _ := parseRunV3DataAndNext(root)
+	if limit > 0 && len(items) > limit {
+		items = items[:limit]
+	}
+	return tracksFromItems(items, path), nil
+}
+
+func tracksFromItems(items []map[string]any, path string) []music.Track {
 	out := make([]music.Track, 0, len(items))
 	for _, it := range items {
 		title := strings.TrimSpace(extractMapString(it, "attributes", "name"))
 		if title == "" {
 			continue
 		}
-		artist := strings.TrimSpace(extractMapString(it, "attributes", "artistName"))
-		album := strings.TrimSpace(extractMapString(it, "attributes", "albumName"))
-		urlStr := strings.TrimSpace(extractMapString(it, "attributes", "url"))
 		dur, _ := anyToInt64(extractMapAny(it, "attributes", "durationInMillis"))
-		id := strings.TrimSpace(extractMapString(it, "id"))
-		out = append(out, music.Track{ID: id, Title: title, Artist: artist, Album: album, URL: urlStr, DurationMS: dur})
+		kind := strings.TrimSpace(extractMapString(it, "type"))
+		if kind == "" {
+			kind = "songs"
+			if strings.HasPrefix(path, "/v1/me/library/") {
+				kind = "library-songs"
+			}
+		}
+		out = append(out, music.Track{
+			ID: strings.TrimSpace(extractMapString(it, "id")), Type: kind, Title: title,
+			Artist: strings.TrimSpace(extractMapString(it, "attributes", "artistName")),
+			Album:  strings.TrimSpace(extractMapString(it, "attributes", "albumName")),
+			URL:    strings.TrimSpace(extractMapString(it, "attributes", "url")), DurationMS: dur,
+		})
 	}
-	return out, nil
+	return out
 }
 
 func ciderStorefront() string {
