@@ -1,7 +1,7 @@
 package artwork
 
 import (
-	"crypto/sha1"
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"image"
@@ -17,89 +17,100 @@ import (
 )
 
 const maxArtworkBytes = 20 * 1024 * 1024
+const maxArtworkPixels = 25_000_000
 
 func Cache(raw string) (string, int, int, error) {
-	if strings.TrimSpace(raw) == "" {
-		return "", 0, 0, fmt.Errorf("empty artwork url")
+	parsed, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return "", 0, 0, err
+	}
+	if (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return "", 0, 0, fmt.Errorf("invalid artwork URL: HTTP or HTTPS required")
+	}
+	base, err := os.UserCacheDir()
+	if err != nil {
+		return "", 0, 0, err
+	}
+	dir := filepath.Join(base, "lazycider", "artwork")
+	if err = os.MkdirAll(dir, 0o700); err != nil {
+		return "", 0, 0, err
+	}
+	info, err := os.Lstat(dir)
+	if err != nil {
+		return "", 0, 0, err
+	}
+	if !info.IsDir() {
+		return "", 0, 0, fmt.Errorf("artwork cache is not a directory")
+	}
+	if err = os.Chmod(dir, 0o700); err != nil {
+		return "", 0, 0, err
+	}
+	hash := sha256.Sum256([]byte(parsed.String()))
+	local := filepath.Join(dir, hex.EncodeToString(hash[:])+".img")
+	if w, h, err := imageDimensions(local); err == nil {
+		return local, w, h, nil
 	}
 
+	req, err := http.NewRequest(http.MethodGet, parsed.String(), nil)
+	if err != nil {
+		return "", 0, 0, err
+	}
+	req.Header.Set("User-Agent", "lazycider/0.1")
 	client := &http.Client{Timeout: 12 * time.Second}
-
-	parsed, err := url.Parse(raw)
+	resp, err := client.Do(req)
 	if err != nil {
 		return "", 0, 0, err
 	}
-	if parsed.Scheme != "http" && parsed.Scheme != "https" {
-		return "", 0, 0, fmt.Errorf("unsupported artwork scheme")
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", 0, 0, fmt.Errorf("artwork http %d", resp.StatusCode)
 	}
-
-	ext := strings.ToLower(filepath.Ext(parsed.Path))
-	if ext == "" {
-		ext = ".jpg"
-	}
-
-	h := sha1.Sum([]byte(raw))
-	filename := hex.EncodeToString(h[:]) + ext
-	cacheDir := filepath.Join(os.TempDir(), "lazycider-cover-cache")
-	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
-		return "", 0, 0, err
-	}
-
-	local := filepath.Join(cacheDir, filename)
-	if _, err := os.Stat(local); err != nil {
-		req, err := http.NewRequest(http.MethodGet, raw, nil)
-		if err != nil {
-			return "", 0, 0, err
-		}
-		req.Header.Set("User-Agent", "lazycider/0.1")
-
-		resp, err := client.Do(req)
-		if err != nil {
-			return "", 0, 0, err
-		}
-		defer resp.Body.Close()
-
-		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			body, _ := io.ReadAll(io.LimitReader(resp.Body, 256))
-			return "", 0, 0, fmt.Errorf("artwork http %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-		}
-
-		tmp := local + ".tmp"
-		f, err := os.Create(tmp)
-		if err != nil {
-			return "", 0, 0, err
-		}
-		written, err := io.Copy(f, io.LimitReader(resp.Body, maxArtworkBytes+1))
-		if err != nil {
-			f.Close()
-			_ = os.Remove(tmp)
-			return "", 0, 0, err
-		}
-		if written > maxArtworkBytes {
-			f.Close()
-			_ = os.Remove(tmp)
-			return "", 0, 0, fmt.Errorf("artwork too large")
-		}
-		if err = f.Close(); err != nil {
-			_ = os.Remove(tmp)
-			return "", 0, 0, err
-		}
-		if err = os.Rename(tmp, local); err != nil {
-			_ = os.Remove(tmp)
-			return "", 0, 0, err
-		}
-	}
-
-	f, err := os.Open(local)
+	f, err := os.CreateTemp(dir, ".download-*")
 	if err != nil {
 		return "", 0, 0, err
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	n, err := io.Copy(f, io.LimitReader(resp.Body, maxArtworkBytes+1))
+	if err != nil {
+		return "", 0, 0, err
+	}
+	if n > maxArtworkBytes {
+		return "", 0, 0, fmt.Errorf("artwork too large")
+	}
+	if err = f.Close(); err != nil {
+		return "", 0, 0, err
+	}
+	w, h, err := imageDimensions(f.Name())
+	if err != nil {
+		return "", 0, 0, err
+	}
+	// Each writer publishes a complete file; concurrent downloads never share a temporary file.
+	if err = os.Rename(f.Name(), local); err != nil {
+		return "", 0, 0, err
+	}
+	return local, w, h, nil
+}
+
+func imageDimensions(path string) (int, int, error) {
+	st, err := os.Lstat(path)
+	if err != nil {
+		return 0, 0, err
+	}
+	if !st.Mode().IsRegular() || st.Size() > maxArtworkBytes {
+		return 0, 0, fmt.Errorf("invalid cached artwork")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, 0, err
 	}
 	defer f.Close()
-
 	cfg, _, err := image.DecodeConfig(f)
 	if err != nil {
-		return "", 0, 0, err
+		return 0, 0, err
 	}
-
-	return local, cfg.Width, cfg.Height, nil
+	if cfg.Width < 1 || cfg.Height < 1 || int64(cfg.Width)*int64(cfg.Height) > maxArtworkPixels {
+		return 0, 0, fmt.Errorf("artwork dimensions too large")
+	}
+	return cfg.Width, cfg.Height, nil
 }

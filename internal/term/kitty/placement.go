@@ -34,7 +34,7 @@ func ComputeCoverPlacementSize(termWidth, panelW, panelH, imgW, imgH int) (place
 	if placeH > panelH {
 		placeH = panelH
 		if imgW > 0 && imgH > 0 {
-			placeW = (placeH*imgW + imgH/2) / imgH
+			placeW = (placeH*imgW*cellPixelH + imgH*cellPixelW/2) / (imgH * cellPixelW)
 			if placeW < 1 {
 				placeW = 1
 			}
