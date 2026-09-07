@@ -2,8 +2,12 @@ package tui
 
 import (
 	"strings"
+	"time"
 
+	tea "github.com/charmbracelet/bubbletea"
+	"lazycider/internal/artwork"
 	"lazycider/internal/cider"
+	"lazycider/internal/music"
 )
 
 type State int
@@ -11,6 +15,7 @@ type RightPanelMode int
 type PanelFocus int
 
 type upNextRow struct {
+	ID       string
 	Title    string
 	Subtitle string
 }
@@ -29,15 +34,16 @@ type leftRow struct {
 }
 
 type centerSongRow struct {
-	ID       string
-	URL      string
-	Title    string
-	Artist   string
-	Duration string
-	IsModule bool
-	Section  int
-	Item     int
-	Kind     string
+	ID         string
+	URL        string
+	ArtworkURL string
+	Title      string
+	Artist     string
+	Duration   string
+	IsModule   bool
+	Section    int
+	Item       int
+	Kind       string
 }
 
 type searchSection struct {
@@ -66,12 +72,32 @@ const (
 )
 
 type Model struct {
-	width    int
-	height   int
-	state    State
-	cmdInput string
-	focus    PanelFocus
-	pendingG bool
+	stateLoaded      bool
+	stateLoadFailed  bool
+	stateError       string
+	statusError      string
+	playlistSelected int
+	playlistLoading  bool
+	stateWriter      *stateWriter
+	requests         map[string]uint64
+	inFlight         map[string]bool
+	controlQueue     []tea.Cmd
+	controlBusy      bool
+	lyricsTrackID    string
+	lyricsDocument   music.Lyrics
+	lyricsFollow     bool
+	karaokeTicking   bool
+	positionSec      float64
+	durationSec      float64
+	positionAt       time.Time
+	animationAt      time.Time
+	volumeKnown      bool
+	width            int
+	height           int
+	state            State
+	cmdInput         string
+	focus            PanelFocus
+	pendingG         bool
 
 	leftModules  []leftModule
 	leftSelected int
@@ -81,6 +107,7 @@ type Model struct {
 	centerSongs           []centerSongRow
 	centerSelected        int
 	centerTop             int
+	heroSelected          bool
 	restoreCenterSelected int
 	searchActive          bool
 	searchQuery           string
@@ -89,43 +116,56 @@ type Model struct {
 	searchDetailTitle     string
 	searchDetailLines     []string
 	searchDetailTop       int
+	catalogDetailActive   bool
+	catalogDetailLoading  bool
+	catalogDetailKind     string
+	catalogDetailID       string
+	catalogDetailTitle    string
+	catalogDetailSubtitle string
+	catalogDetailArtURL   string
+	catalogDetailArt      *artwork.Display
+	searchReturnSelected  int
+	searchReturnTop       int
 
-	playlistIDByName   map[string]string
-	playlistURLByName  map[string]string
+	playlists          []music.Playlist
+	activePlaylistURL  string
 	playlistCache      map[string][]centerSongRow
 	activePlaylistID   string
 	activePlaylistName string
 
-	track          string
-	artist         string
-	album          string
-	playing        bool
-	progress       float64
-	current        string
-	total          string
-	volume         int
-	shuffle        bool
-	repeat         int
-	autoplay       bool
-	autoplayKnown  bool
-	trackID        string
-	ciderConnected bool
+	track            string
+	artist           string
+	album            string
+	playing          bool
+	progress         float64
+	current          string
+	total            string
+	volume           int
+	shuffle          bool
+	repeat           int
+	autoplay         bool
+	autoplayKnown    bool
+	trackID          string
+	ciderConnected   bool
+	playbackFailures int
 
 	rightPanelMode RightPanelMode
 	lyricsText     string
 	lyricsErr      string
 	lyricsTop      int
 
+	queueError     string
 	upNext         []upNextRow
 	upNextSelected int
 	upNextTop      int
 
-	coverPath    string
-	coverURL     string
-	coverW       int
-	coverH       int
-	coverErr     string
-	lastCoverKey string
+	coverArt    *artwork.Display
+	playlistArt *artwork.Display
+	coverPath   string
+	coverURL    string
+	coverW      int
+	coverH      int
+	coverErr    string
 
 	cider *cider.Client
 }
@@ -156,17 +196,18 @@ func NewModelWithClient(client *cider.Client) Model {
 		searchDetailTitle:     "Detail",
 		searchDetailLines:     []string{"Select a result and press Enter"},
 		searchDetailTop:       0,
-		playlistIDByName:      make(map[string]string),
-		playlistURLByName:     make(map[string]string),
+		stateWriter:           &stateWriter{},
+		requests:              make(map[string]uint64),
+		inFlight:              make(map[string]bool),
 		playlistCache:         make(map[string][]centerSongRow),
-		track:                 "Sailing",
-		artist:                "Christopher Cross",
-		album:                 "Christopher Cross",
-		playing:               true,
-		progress:              0.55,
-		current:               "2:34",
-		total:                 "4:41",
-		volume:                80,
+		track:                 "Connecting to Cider…",
+		artist:                "",
+		album:                 "",
+		playing:               false,
+		progress:              0,
+		current:               "0:00",
+		total:                 "0:00",
+		volume:                0,
 		shuffle:               false,
 		repeat:                0,
 		autoplay:              false,
@@ -174,6 +215,7 @@ func NewModelWithClient(client *cider.Client) Model {
 		ciderConnected:        false,
 		rightPanelMode:        RightPanelCover,
 		lyricsTop:             0,
+		lyricsFollow:          true,
 		upNext:                nil,
 		upNextSelected:        0,
 		upNextTop:             0,
@@ -182,13 +224,7 @@ func NewModelWithClient(client *cider.Client) Model {
 }
 
 func seedLeftModules() []leftModule {
-	return []leftModule{
-		{Name: "Apple Music", Items: []string{"Home", "New", "Radio"}, Expanded: true},
-		{Name: "Library", Items: []string{"Recently Added", "Songs", "Albums", "Artists"}, Expanded: true},
-		{Name: "Pins", Items: []string{"gym"}, Expanded: true},
-		{Name: "Apple Music Playlists", Items: nil, Expanded: false},
-		{Name: "Playlists", Items: nil, Expanded: true},
-	}
+	return []leftModule{{Name: "Playlists", Expanded: true}}
 }
 
 func (m Model) focusLabel() string {
@@ -373,8 +409,14 @@ func leftVisibleItems(totalHeight int) int {
 	return v
 }
 
-func centerVisibleItems(totalHeight int) int {
-	v := totalHeight - centerPlayerHeight(totalHeight) - 2
+func (m Model) centerVisibleItems(totalHeight int) int {
+	inner := totalHeight - centerPlayerHeight(totalHeight)
+	if m.searchResultsVisible() {
+		inner, _ = centerSearchPaneHeights(inner)
+	} else {
+		inner -= m.centerHeroHeight(inner)
+	}
+	v := inner - 2
 	if v < 1 {
 		v = 1
 	}
@@ -382,7 +424,7 @@ func centerVisibleItems(totalHeight int) int {
 }
 
 func centerPlayerHeight(totalHeight int) int {
-	h := 3
+	h := 5
 	if totalHeight < h {
 		h = totalHeight
 	}
@@ -390,6 +432,32 @@ func centerPlayerHeight(totalHeight int) int {
 		h = 0
 	}
 	return h
+}
+
+func (m Model) centerHeroHeight(available int) int {
+	if available < 17 {
+		return 0
+	}
+	if !m.catalogDetailActive && (m.searchActive || m.activePlaylistID == "") {
+		return 0
+	}
+	h := available / 3
+	if h < 8 {
+		h = 8
+	}
+	if h > 12 {
+		h = 12
+	}
+	return h
+}
+
+func (m Model) playlistHeroVisible() bool {
+	if m.catalogDetailActive {
+		return false
+	}
+	l := m.layoutInfo()
+	available := l.panelHeight - centerPlayerHeight(l.panelHeight)
+	return m.centerHeroHeight(available) > 0
 }
 
 func (m *Model) ensureCenterViewport(visible int) {
@@ -433,6 +501,23 @@ func (m *Model) ensureCenterViewport(visible int) {
 }
 
 func (m *Model) moveCenterSelection(delta, visible int) {
+	if m.playlistHeroVisible() {
+		if m.heroSelected {
+			if delta > 0 {
+				m.heroSelected = false
+				m.centerSelected = 0
+				m.ensureCenterViewport(visible)
+			}
+			return
+		}
+		if delta < 0 && m.centerSelected == 0 {
+			m.heroSelected = true
+			m.centerTop = 0
+			return
+		}
+	} else {
+		m.heroSelected = false
+	}
 	if len(m.centerSongs) == 0 {
 		m.centerSelected = 0
 		m.centerTop = 0
@@ -453,27 +538,23 @@ func (m *Model) moveCenterSelection(delta, visible int) {
 	m.ensureCenterViewport(visible)
 }
 
-func (m Model) selectedPlaylistName() (string, bool) {
+func (m Model) selectedPlaylist() (music.Playlist, bool) {
 	rows := m.leftVisibleRows()
-	if len(rows) == 0 || m.leftSelected < 0 || m.leftSelected >= len(rows) {
-		return "", false
+	if m.leftSelected < 0 || m.leftSelected >= len(rows) {
+		return music.Playlist{}, false
 	}
-	r := rows[m.leftSelected]
-	if r.IsModule || r.ModuleIdx < 0 || r.ModuleIdx >= len(m.leftModules) {
-		return "", false
+	row := rows[m.leftSelected]
+	if row.IsModule || row.ItemIdx < 0 || row.ItemIdx >= len(m.playlists) {
+		return music.Playlist{}, false
 	}
-	if m.leftModules[r.ModuleIdx].Name != "Playlists" {
-		return "", false
-	}
-	name := strings.TrimSpace(r.Text)
-	if name == "" {
-		return "", false
-	}
-	return name, true
+	return m.playlists[row.ItemIdx], true
 }
 
 func (m Model) selectedCenterTrackID() (string, bool) {
 	if len(m.centerSongs) == 0 || m.centerSelected < 0 || m.centerSelected >= len(m.centerSongs) {
+		return "", false
+	}
+	if !isSong(m.centerSongs[m.centerSelected]) {
 		return "", false
 	}
 	id := strings.TrimSpace(m.centerSongs[m.centerSelected].ID)
@@ -483,53 +564,8 @@ func (m Model) selectedCenterTrackID() (string, bool) {
 	return id, true
 }
 
-func (m Model) adjacentCenterTrackID(delta int) (string, int, bool) {
-	if len(m.centerSongs) == 0 || delta == 0 {
-		return "", 0, false
-	}
-
-	base := -1
-	if strings.TrimSpace(m.trackID) != "" {
-		for i, s := range m.centerSongs {
-			if strings.TrimSpace(s.ID) != "" && strings.TrimSpace(s.ID) == strings.TrimSpace(m.trackID) {
-				base = i
-				break
-			}
-		}
-	}
-	if base < 0 {
-		base = m.centerSelected
-	}
-	if base < 0 || base >= len(m.centerSongs) {
-		return "", 0, false
-	}
-
-	step := 1
-	if delta < 0 {
-		step = -1
-	}
-	for i := base + step; i >= 0 && i < len(m.centerSongs); i += step {
-		id := strings.TrimSpace(m.centerSongs[i].ID)
-		if id != "" {
-			return id, i, true
-		}
-	}
-
-	return "", 0, false
-}
-
-func (m Model) centerTrackIDsAfterSelection() []string {
-	if len(m.centerSongs) == 0 || m.centerSelected < 0 || m.centerSelected >= len(m.centerSongs) {
-		return nil
-	}
-	out := make([]string, 0, len(m.centerSongs)-m.centerSelected-1)
-	for i := m.centerSelected + 1; i < len(m.centerSongs); i++ {
-		id := strings.TrimSpace(m.centerSongs[i].ID)
-		if id != "" {
-			out = append(out, id)
-		}
-	}
-	return out
+func isSong(row centerSongRow) bool {
+	return !row.IsModule && strings.TrimSpace(row.ID) != "" && (row.Kind == "" || row.Kind == "songs" || row.Kind == "library-songs")
 }
 
 func (m *Model) clearSearchContext() {
@@ -539,9 +575,81 @@ func (m *Model) clearSearchContext() {
 	m.searchDetailTitle = "Detail"
 	m.searchDetailLines = []string{"Select a result and press Enter"}
 	m.searchDetailTop = 0
+	m.catalogDetailActive = false
+	m.catalogDetailLoading = false
+	m.catalogDetailKind = ""
+	m.catalogDetailID = ""
+	m.catalogDetailTitle = ""
+	m.catalogDetailSubtitle = ""
+	m.catalogDetailArtURL = ""
+	m.catalogDetailArt = nil
+	m.searchReturnSelected = 0
+	m.searchReturnTop = 0
 	if m.focus == PanelCenterDetail {
 		m.focus = PanelCenter
 	}
+}
+
+func (m Model) searchResultsVisible() bool {
+	return m.searchActive && !m.catalogDetailActive
+}
+
+func (m *Model) beginCatalogDetail(row centerSongRow) {
+	m.searchReturnSelected = m.centerSelected
+	m.searchReturnTop = m.centerTop
+	m.catalogDetailActive = true
+	m.catalogDetailLoading = true
+	m.catalogDetailKind = strings.TrimSpace(row.Kind)
+	m.catalogDetailID = strings.TrimSpace(row.ID)
+	m.catalogDetailTitle = strings.TrimSpace(row.Title)
+	m.catalogDetailSubtitle = strings.TrimSpace(row.Artist)
+	m.catalogDetailArtURL = strings.TrimSpace(row.ArtworkURL)
+	m.catalogDetailArt = nil
+	m.centerTitle = catalogTrackListTitle(m.catalogDetailKind, m.catalogDetailTitle)
+	m.centerSongs = []centerSongRow{{Title: "Loading…", Artist: m.catalogDetailTitle}}
+	m.centerSelected, m.centerTop = 0, 0
+	m.heroSelected = false
+	m.focus = PanelCenter
+}
+
+func (m *Model) closeCatalogDetail() {
+	if !m.catalogDetailActive {
+		return
+	}
+	m.invalidate("detail", "detail-art")
+	m.catalogDetailActive = false
+	m.catalogDetailLoading = false
+	m.catalogDetailKind = ""
+	m.catalogDetailID = ""
+	m.catalogDetailTitle = ""
+	m.catalogDetailSubtitle = ""
+	m.catalogDetailArtURL = ""
+	m.catalogDetailArt = nil
+	m.rebuildCenterFromSearch()
+	m.centerTitle = "Search · " + m.searchQuery
+	m.centerSelected = m.searchReturnSelected
+	m.centerTop = m.searchReturnTop
+	m.heroSelected = false
+	m.focus = PanelCenter
+	l := m.layoutInfo()
+	m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
+}
+
+func catalogTrackListTitle(kind, title string) string {
+	prefix := "Tracks"
+	switch strings.TrimSpace(kind) {
+	case "artists", "library-artists":
+		prefix = "Top songs"
+	case "albums", "library-albums":
+		prefix = "Album"
+	case "playlists", "library-playlists":
+		prefix = "Playlist"
+	}
+	t := strings.TrimSpace(title)
+	if t == "" {
+		return prefix
+	}
+	return prefix + " · " + t
 }
 
 func (m *Model) rebuildCenterFromSearch() {

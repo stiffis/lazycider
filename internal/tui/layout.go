@@ -25,8 +25,14 @@ func (m Model) layoutInfo() layoutInfo {
 		return layoutInfo{}
 	}
 
-	leftWidth := (m.width * 20) / 100
-	rightWidth := (m.width * 20) / 100
+	leftWidth := (m.width * 19) / 100
+	rightWidth := (m.width * 23) / 100
+	if leftWidth < 20 {
+		leftWidth = 20
+	}
+	if rightWidth < 20 {
+		rightWidth = 20
+	}
 
 	contentWidth := m.width - 2
 	if contentWidth < 0 {

@@ -1,10 +1,13 @@
 package tui
 
-import "time"
-
-type coverTickMsg time.Time
+import (
+	"lazycider/internal/artwork"
+	"lazycider/internal/music"
+	"time"
+)
 
 type coverLoadedMsg struct {
+	display   *artwork.Display
 	coverURL  string
 	coverPath string
 	coverW    int
@@ -16,14 +19,24 @@ type coverLoadedMsg struct {
 	err       error
 }
 
-type coverDrawnMsg struct {
-	drawKey string
+type playlistArtLoadedMsg struct {
+	id      string
+	display *artwork.Display
 	err     error
 }
 
-type playbackTickMsg time.Time
+type catalogDetailArtLoadedMsg struct {
+	kind    string
+	id      string
+	url     string
+	display *artwork.Display
+	err     error
+}
 
 type playbackLoadedMsg struct {
+	observedAt    time.Time
+	volume        int
+	volumeKnown   bool
 	trackID       string
 	track         string
 	artist        string
@@ -44,13 +57,12 @@ type playbackLoadedMsg struct {
 }
 
 type playlistsLoadedMsg struct {
-	names []string
-	ids   map[string]string
-	urls  map[string]string
-	err   error
+	playlists []music.Playlist
+	err       error
 }
 
 type playlistTracksLoadedMsg struct {
+	id    string
 	name  string
 	songs []centerSongRow
 	err   error
@@ -60,8 +72,6 @@ type playItemResultMsg struct {
 	trackID string
 	err     error
 }
-
-type queueTickMsg time.Time
 
 type queueLoadedMsg struct {
 	items []upNextRow
@@ -76,8 +86,10 @@ type playbackControlMsg struct {
 }
 
 type lyricsLoadedMsg struct {
-	text string
-	err  error
+	document music.Lyrics
+	trackID  string
+	text     string
+	err      error
 }
 
 type appStateLoadedMsg struct {
@@ -92,9 +104,13 @@ type searchSongsLoadedMsg struct {
 }
 
 type searchDetailLoadedMsg struct {
-	kind  string
-	id    string
-	title string
-	lines []string
-	err   error
+	kind   string
+	id     string
+	detail music.SearchDetail
+	err    error
+}
+
+type stateSavedMsg struct {
+	err  error
+	quit bool
 }

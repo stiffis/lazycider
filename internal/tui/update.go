@@ -1,60 +1,103 @@
 package tui
 
 import (
+	"lazycider/internal/music"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-func (m Model) Init() tea.Cmd {
-	return tea.Batch(
-		fetchCoverCmd(m.cider),
-		coverTickCmd(),
-		fetchPlaybackCmd(m.cider),
-		playbackTickCmd(),
-		fetchPlaylistsCmd(m.cider),
-		fetchQueueCmd(m.cider, m.trackID),
-		queueTickCmd(),
-		loadStateCmd(),
-	)
-}
+func (m Model) Init() tea.Cmd { return loadStateCmd() }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case animationTickMsg:
+		m.karaokeTicking = false
+		m.animationAt = time.Time(msg)
+		return m, m.startKaraokeTick()
+	case requestResultMsg:
+		if m.requests[msg.key] != msg.revision {
+			return m, nil
+		}
+		delete(m.inFlight, msg.key)
+		if msg.key == "control" {
+			m.controlBusy = false
+		}
+		next, cmd := m.Update(msg.msg)
+		m = next.(Model)
+		if msg.key == "control" && len(m.controlQueue) > 0 {
+			queued := m.controlQueue[0]
+			m.controlQueue = m.controlQueue[1:]
+			follow := m.control(queued)
+			cmd := tea.Batch(cmd, follow)
+			return m, cmd
+		}
+		if msg.key == "control" {
+			cmd = tea.Batch(cmd, m.refreshPlayback(), m.refreshCover(), m.refreshQueue())
+		}
+		cmd = tea.Batch(cmd, pollTick(msg.key, msg.revision))
+		return m, cmd
+	case requestTickMsg:
+		if m.requests[msg.key] != msg.revision || m.inFlight[msg.key] || m.controlBusy {
+			return m, nil
+		}
+		var cmd tea.Cmd
+		switch msg.key {
+		case "playback":
+			cmd = m.refreshPlayback()
+		case "cover":
+			cmd = m.refreshCover()
+		case "queue":
+			cmd = m.refreshQueue()
+		}
+		return m, cmd
+	case stateSavedMsg:
+		if msg.err != nil {
+			m.stateError = "Could not save state: " + msg.err.Error()
+			m.state, m.cmdInput = StateNormal, ""
+			return m, nil
+		}
+		m.stateError = ""
+		if msg.quit {
+			return m, tea.Quit
+		}
+		return m, nil
+
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
+		if !m.playlistHeroVisible() {
+			m.heroSelected = false
+		}
 		l := m.layoutInfo()
 		m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
 		lyricsLines := m.lyricsBodyLines(l.rightWidth)
 		m.ensureLyricsViewport(lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
 		m.ensureLeftViewport(leftVisibleItems(l.panelHeight))
-		m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
+		m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 		m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
-		return m, m.drawCoverCmd(true)
-
-	case coverTickMsg:
-		return m, tea.Batch(fetchCoverCmd(m.cider), coverTickCmd())
-
-	case playbackTickMsg:
-		return m, tea.Batch(fetchPlaybackCmd(m.cider), playbackTickCmd())
-
-	case queueTickMsg:
-		return m, tea.Batch(fetchQueueCmd(m.cider, m.trackID), queueTickCmd())
+		return m, nil
 
 	case appStateLoadedMsg:
-		if msg.err != nil {
-			if os.IsNotExist(msg.err) {
-				return m, nil
-			}
+		if m.stateLoaded {
 			return m, nil
+		}
+		m.stateLoaded = true
+		if msg.err != nil {
+			if !os.IsNotExist(msg.err) {
+				m.stateLoadFailed = true
+				m.stateError = "Could not load state: " + msg.err.Error()
+			}
+			cmd := m.startRequests()
+			return m, cmd
 		}
 		m.activePlaylistID = strings.TrimSpace(msg.state.ActivePlaylistID)
 		m.activePlaylistName = strings.TrimSpace(msg.state.ActivePlaylistName)
 		if m.activePlaylistName != "" && strings.TrimSpace(msg.state.ActivePlaylistURL) != "" {
-			m.playlistURLByName[m.activePlaylistName] = strings.TrimSpace(msg.state.ActivePlaylistURL)
+			m.activePlaylistURL = strings.TrimSpace(msg.state.ActivePlaylistURL)
 		}
 		if strings.TrimSpace(msg.state.CurrentTrackID) != "" {
 			m.trackID = strings.TrimSpace(msg.state.CurrentTrackID)
@@ -66,13 +109,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if id == "" {
 					continue
 				}
-				restored = append(restored, centerSongRow{ID: id, Title: "Track " + strconv.Itoa(i+1), Artist: "Restored context"})
+				restored = append(restored, centerSongRow{ID: id, Title: "Track " + strconv.Itoa(i+1), Artist: "Restored context", Kind: "library-songs"})
 			}
 			if len(restored) > 0 {
 				m.centerSongs = restored
 				m.centerSelected = msg.state.CenterSelected
 				l := m.layoutInfo()
-				m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
+				m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 			}
 		}
 		if m.activePlaylistName != "" {
@@ -80,11 +123,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.activePlaylistID != "" {
 			m.restoreCenterSelected = msg.state.CenterSelected
-			return m, fetchPlaylistTracksCmd(m.cider, m.activePlaylistName, m.activePlaylistID)
+			m.playlistLoading = true
+			m.playlistSelected = msg.state.CenterSelected
+			cmd := tea.Batch(m.startRequests(), m.request("center", fetchPlaylistTracksCmd(m.cider, m.activePlaylistName, m.activePlaylistID)))
+			return m, cmd
 		}
-		return m, nil
+		cmd := m.startRequests()
+		return m, cmd
 
 	case searchSongsLoadedMsg:
+		m.heroSelected = false
+		m.catalogDetailActive = false
+		m.catalogDetailLoading = false
+		m.catalogDetailArt = nil
 		if msg.err != nil {
 			m.searchActive = true
 			m.searchQuery = strings.TrimSpace(msg.query)
@@ -95,7 +146,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.centerSelected = 0
 			m.centerTop = 0
 			l := m.layoutInfo()
-			m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
+			m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 			m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
 			m.focus = PanelCenter
 			return m, nil
@@ -113,39 +164,64 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.centerTop = 0
 		l := m.layoutInfo()
-		m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
+		m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 		m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
 		m.focus = PanelCenter
 		return m, nil
 
 	case searchDetailLoadedMsg:
-		if msg.err != nil {
-			m.setSearchDetail("Detail", []string{"Failed to load detail", msg.err.Error()})
-			l := m.layoutInfo()
-			m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
+		if !m.searchActive || !m.catalogDetailActive || msg.kind != m.catalogDetailKind || msg.id != m.catalogDetailID {
 			return m, nil
 		}
-		m.setSearchDetail(msg.title, msg.lines)
+		if msg.err != nil {
+			m.catalogDetailLoading = false
+			m.centerTitle = catalogTrackListTitle(m.catalogDetailKind, m.catalogDetailTitle)
+			m.centerSongs = []centerSongRow{{Title: "Could not load this item", Artist: msg.err.Error()}}
+			m.centerSelected, m.centerTop = 0, 0
+			m.statusError = "Catalog: " + msg.err.Error()
+			l := m.layoutInfo()
+			m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
+			return m, nil
+		}
+		detail := msg.detail
+		if title := strings.TrimSpace(detail.Title); title != "" {
+			m.catalogDetailTitle = title
+		}
+		if subtitle := strings.TrimSpace(detail.Subtitle); subtitle != "" {
+			m.catalogDetailSubtitle = subtitle
+		}
+		m.catalogDetailLoading = false
+		m.centerTitle = catalogTrackListTitle(m.catalogDetailKind, m.catalogDetailTitle)
+		m.centerSongs = centerRowsFromTracks(detail.Tracks, "No songs available", m.catalogDetailTitle)
+		m.centerSelected, m.centerTop = 0, 0
+		m.statusError = ""
 		l := m.layoutInfo()
-		m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
-		m.focus = PanelCenterDetail
+		m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
+		m.focus = PanelCenter
+		artURL := strings.TrimSpace(detail.ArtworkURL)
+		if artURL != "" && artURL != m.catalogDetailArtURL {
+			m.catalogDetailArtURL = artURL
+			m.catalogDetailArt = nil
+			return m, m.request("detail-art", fetchCatalogDetailArtCmd(m.catalogDetailKind, m.catalogDetailID, artURL))
+		}
 		return m, nil
 
 	case playbackLoadedMsg:
-		prevPlaying := m.playing
 		prevTrackID := strings.TrimSpace(m.trackID)
-		prevProgress := m.progress
+
 		if msg.err == nil {
+			m.playbackFailures = 0
 			m.ciderConnected = true
 			m.trackID = strings.TrimSpace(msg.trackID)
-			if strings.TrimSpace(msg.track) != "" {
-				m.track = strings.TrimSpace(msg.track)
+			if strings.HasPrefix(m.statusError, "Cider") {
+				m.statusError = ""
 			}
-			if strings.TrimSpace(msg.artist) != "" {
-				m.artist = strings.TrimSpace(msg.artist)
+			m.track, m.artist, m.album = strings.TrimSpace(msg.track), strings.TrimSpace(msg.artist), strings.TrimSpace(msg.album)
+			if m.track == "" {
+				m.track = "Nothing playing"
 			}
-			if strings.TrimSpace(msg.album) != "" {
-				m.album = strings.TrimSpace(msg.album)
+			if msg.volumeKnown {
+				m.volume, m.volumeKnown = msg.volume, true
 			}
 			m.shuffle = msg.shuffleMode != 0
 			m.repeat = msg.repeatMode
@@ -156,6 +232,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if msg.playingKnown {
 				m.playing = msg.playing
 			}
+			m.animationAt = time.Now()
 			if msg.valid {
 				if msg.current != "" {
 					m.current = msg.current
@@ -164,114 +241,140 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.total = msg.total
 				}
 				m.progress = msg.progress
-			}
-
-			trackChanged := strings.TrimSpace(msg.trackID) != "" && strings.TrimSpace(msg.trackID) != prevTrackID
-			if trackChanged && m.rightPanelMode == RightPanelLyrics {
-				m.lyricsText = ""
-				m.lyricsErr = ""
-				m.lyricsTop = 0
-				return m, fetchLyricsCmd(m.cider, m.trackID, m.track, m.artist, m.album)
-			}
-
-			ended := false
-			if msg.playingKnown && prevPlaying && !m.playing {
-				if strings.TrimSpace(msg.trackID) != "" && strings.TrimSpace(msg.trackID) == prevTrackID {
-					if msg.totalSec > 0 && msg.currentSec >= msg.totalSec-0.7 {
-						ended = true
-					} else if prevProgress >= 0.98 {
-						ended = true
-					}
+				m.positionSec, m.durationSec = msg.currentSec, msg.totalSec
+				m.positionAt = msg.observedAt
+				if m.positionAt.IsZero() {
+					m.positionAt = time.Now()
 				}
 			}
-			if ended {
-				if id, idx, ok := m.adjacentCenterTrackID(1); ok {
-					m.centerSelected = idx
-					l := m.layoutInfo()
-					m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-					return m, playTrackCmd(m.cider, id)
-				}
+
+			if !msg.valid {
+				m.current, m.total, m.progress = "0:00", "0:00", 0
+				m.positionSec, m.durationSec = 0, 0
 			}
+			trackChanged := m.trackID != prevTrackID
+			var cmds []tea.Cmd
+			if trackChanged {
+				m.invalidate("lyrics", "cover", "queue")
+				m.lyricsTrackID, m.lyricsText, m.lyricsErr, m.lyricsTop = "", "", "", 0
+				m.lyricsDocument = music.Lyrics{}
+				m.lyricsFollow = true
+				m.coverPath, m.coverURL = "", ""
+				m.coverArt = nil
+				m.coverW, m.coverH = 0, 0
+				cmds = append(cmds, m.refreshCover(), m.refreshQueue(), m.saveStateCmd())
+			}
+			if m.rightPanelMode == RightPanelLyrics && m.trackID != "" && (m.lyricsTrackID != m.trackID || (m.lyricsText == "" && m.lyricsErr == "" && !m.inFlight["lyrics"])) {
+				cmds = append(cmds, m.refreshLyrics())
+			}
+			cmds = append(cmds, m.startKaraokeTick())
+
+			cmd := tea.Batch(cmds...)
+			return m, cmd
+
 		} else {
-			m.ciderConnected = false
+			m.playbackFailures++
+			if !m.ciderConnected {
+				m.playing = false
+			}
+			if m.playbackFailures >= 2 {
+				m.statusError = "Cider is taking longer than usual · retrying…"
+			}
 		}
 		return m, nil
 
 	case playItemResultMsg:
 		if msg.err == nil && strings.TrimSpace(msg.trackID) != "" {
-			m.ciderConnected = true
-			m.trackID = strings.TrimSpace(msg.trackID)
-			return m, tea.Batch(fetchPlaybackCmd(m.cider), fetchCoverCmd(m.cider), fetchQueueCmd(m.cider, m.trackID), saveStateCmd(m.snapshotState()))
+			m.statusError = ""
+			return m, m.saveStateCmd()
 		}
 		if msg.err != nil {
-			m.ciderConnected = false
+			m.statusError = "Playback: " + msg.err.Error()
 		}
 		return m, nil
 
 	case queueLoadedMsg:
 		if msg.err == nil {
-			m.ciderConnected = true
+			m.queueError = ""
+			selectedID := ""
+			if m.upNextSelected >= 0 && m.upNextSelected < len(m.upNext) {
+				selectedID = m.upNext[m.upNextSelected].ID
+			}
 			m.upNext = append([]upNextRow(nil), msg.items...)
-			m.upNextSelected = 0
-			m.upNextTop = 0
+			if selectedID != "" {
+				for i, row := range m.upNext {
+					if row.ID == selectedID {
+						m.upNextSelected = i
+						break
+					}
+				}
+			}
 			l := m.layoutInfo()
 			m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
 		} else {
-			m.ciderConnected = false
+			m.queueError = msg.err.Error()
 		}
 		return m, nil
 
 	case playbackControlMsg:
 		if msg.err == nil {
-			m.ciderConnected = true
+			m.statusError = ""
 			if msg.setVolume {
 				m.volume = msg.volume
+				m.volumeKnown = true
 			}
-			return m, tea.Batch(fetchPlaybackCmd(m.cider), fetchQueueCmd(m.cider, m.trackID))
+			return m, nil
 		}
-		m.ciderConnected = false
+		m.statusError = "Playback: " + msg.err.Error()
 		return m, nil
 
 	case playlistsLoadedMsg:
-		if msg.err == nil {
-			m.ciderConnected = true
-			for i := range m.leftModules {
-				if m.leftModules[i].Name == "Playlists" {
-					m.leftModules[i].Items = append([]string(nil), msg.names...)
-					break
-				}
+		if msg.err != nil {
+			m.statusError = "Could not load playlists: " + msg.err.Error()
+			return m, nil
+		}
+		m.playlists = append(m.playlists[:0], msg.playlists...)
+		if strings.HasPrefix(m.statusError, "Could not load playlists:") {
+			m.statusError = ""
+		}
+		names := make([]string, 0, len(m.playlists))
+		for _, p := range m.playlists {
+			names = append(names, p.Name)
+		}
+		for i := range m.leftModules {
+			if m.leftModules[i].Name == "Playlists" {
+				m.leftModules[i].Items = names
 			}
-			for name, id := range msg.ids {
-				m.playlistIDByName[name] = id
+		}
+		if m.activePlaylistID == "" && !m.searchActive && len(m.playlists) > 0 {
+			m.focus = PanelLeft
+			m.leftSelected = 1
+		}
+		m.ensureLeftViewport(leftVisibleItems(m.layoutInfo().panelHeight))
+		for _, p := range m.playlists {
+			if p.ID == m.activePlaylistID && m.playlistArt == nil {
+				return m, m.request("playlist-art", fetchPlaylistArtCmd(p.ID, p.ArtworkURL))
 			}
-			for name, u := range msg.urls {
-				m.playlistURLByName[name] = u
-			}
-			l := m.layoutInfo()
-			m.ensureLeftViewport(leftVisibleItems(l.panelHeight))
-			if m.activePlaylistName != "" && m.activePlaylistID == "" {
-				m.activePlaylistID = strings.TrimSpace(m.playlistIDByName[m.activePlaylistName])
-			}
-			return m, saveStateCmd(m.snapshotState())
-		} else {
-			m.ciderConnected = false
 		}
 		return m, nil
 
 	case playlistTracksLoadedMsg:
+		if msg.id != m.activePlaylistID || m.searchActive {
+			return m, nil
+		}
 		m.clearSearchContext()
 		if msg.err != nil {
-			m.ciderConnected = false
-			m.centerSongs = []centerSongRow{{Title: "No tracks found", Artist: msg.name, Duration: ""}}
+			m.centerSongs = []centerSongRow{{Title: "Could not load playlist", Artist: msg.err.Error()}}
+			return m, nil
 		} else {
-			m.ciderConnected = true
 			m.centerSongs = append([]centerSongRow(nil), msg.songs...)
-			m.playlistCache[msg.name] = append([]centerSongRow(nil), msg.songs...)
+			m.playlistCache[msg.id] = append([]centerSongRow(nil), msg.songs...)
+			m.playlistLoading = false
 		}
 		m.centerSelected = 0
 		m.centerTop = 0
 		l := m.layoutInfo()
-		m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
+		m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 		if m.restoreCenterSelected >= 0 && len(m.centerSongs) > 0 {
 			if m.restoreCenterSelected >= len(m.centerSongs) {
 				m.centerSelected = len(m.centerSongs) - 1
@@ -279,382 +382,60 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.centerSelected = m.restoreCenterSelected
 			}
 			m.restoreCenterSelected = -1
-			m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
+			m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 		}
-		return m, tea.Batch(fetchQueueCmd(m.cider, m.trackID), saveStateCmd(m.snapshotState()))
+		cmd := tea.Batch(m.refreshQueue(), m.saveStateCmd())
+		return m, cmd
 
 	case coverLoadedMsg:
-		if msg.err != nil {
-			m.ciderConnected = false
-			if m.coverPath == "" {
-				m.coverErr = msg.err.Error()
-			}
+		if msg.trackID != m.trackID {
 			return m, nil
 		}
-		m.ciderConnected = true
-
-		trackChanged := msg.trackID != "" && msg.trackID != m.trackID
-
-		if msg.track != "" {
-			m.track = msg.track
+		if msg.err != nil {
+			m.coverErr = msg.err.Error()
+			return m, nil
 		}
-		if msg.artist != "" {
-			m.artist = msg.artist
-		}
-		if msg.album != "" {
-			m.album = msg.album
-		}
-
-		coverChanged := msg.coverURL != "" && msg.coverURL != m.coverURL
-		m.coverURL = msg.coverURL
-		m.coverPath = msg.coverPath
-		m.coverW = msg.coverW
-		m.coverH = msg.coverH
-		if msg.trackID != "" {
-			m.trackID = msg.trackID
-		}
-		if trackChanged {
-			m.lyricsTop = 0
-		}
+		m.coverArt = msg.display
+		m.coverURL, m.coverPath, m.coverW, m.coverH = msg.coverURL, msg.coverPath, msg.coverW, msg.coverH
 		m.coverErr = ""
-
-		l := m.layoutInfo()
-		m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
-
-		if coverChanged {
-			m.lastCoverKey = ""
-		}
-
-		if m.rightPanelMode == RightPanelLyrics && (trackChanged || m.lyricsText == "") {
-			return m, tea.Batch(m.drawCoverCmd(false), fetchLyricsCmd(m.cider, m.trackID, m.track, m.artist, m.album))
-		}
-
-		return m, m.drawCoverCmd(false)
+		return m, nil
 
 	case lyricsLoadedMsg:
+		if msg.trackID != m.trackID || msg.trackID != m.lyricsTrackID {
+			return m, nil
+		}
 		if msg.err != nil {
 			m.lyricsErr = msg.err.Error()
 			m.lyricsTop = 0
 			return m, nil
 		}
 		m.lyricsText = msg.text
+		m.lyricsDocument = msg.document
+		m.lyricsFollow = true
 		m.lyricsErr = ""
 		m.lyricsTop = 0
 		l := m.layoutInfo()
 		lyricsLines := m.lyricsBodyLines(l.rightWidth)
 		m.ensureLyricsViewport(lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
+		return m, m.startKaraokeTick()
+
+	case playlistArtLoadedMsg:
+		if msg.id == m.activePlaylistID && msg.err == nil {
+			m.playlistArt = msg.display
+		}
 		return m, nil
 
-	case coverDrawnMsg:
-		if msg.err != nil {
-			m.coverErr = msg.err.Error()
+	case catalogDetailArtLoadedMsg:
+		if !m.catalogDetailActive || msg.kind != m.catalogDetailKind || msg.id != m.catalogDetailID || strings.TrimSpace(msg.url) != m.catalogDetailArtURL {
 			return m, nil
 		}
-		m.coverErr = ""
-		m.lastCoverKey = msg.drawKey
+		if msg.err == nil {
+			m.catalogDetailArt = msg.display
+		}
 		return m, nil
 
 	case tea.KeyMsg:
-		switch m.state {
-		case StateNormal:
-			key := msg.String()
-			if key != "g" {
-				m.pendingG = false
-			}
-			switch key {
-			case ":":
-				m.state = StateCommand
-				m.cmdInput = ":"
-			case "ctrl+s":
-				m.searchPrevFocus = m.focus
-				m.state = StateSearch
-				m.cmdInput = ""
-				m.focus = PanelLeft
-			case "ctrl+c":
-				_ = savePersistedState(m.snapshotState())
-				return m, tea.Quit
-			case "ctrl+h", "ctrl+k":
-				switch m.focus {
-				case PanelRight:
-					if m.searchActive {
-						m.focus = PanelCenterDetail
-					} else {
-						m.focus = PanelCenter
-					}
-				case PanelCenterDetail:
-					m.focus = PanelCenter
-				case PanelCenter:
-					m.focus = PanelLeft
-				}
-			case "ctrl+l", "ctrl+j":
-				switch m.focus {
-				case PanelLeft:
-					m.focus = PanelCenter
-				case PanelCenter:
-					if m.searchActive {
-						m.focus = PanelCenterDetail
-					} else {
-						m.focus = PanelRight
-					}
-				case PanelCenterDetail:
-					m.focus = PanelRight
-				}
-			case "j", "down":
-				if m.focus == PanelLeft {
-					l := m.layoutInfo()
-					m.moveLeftSelection(1, leftVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenter {
-					l := m.layoutInfo()
-					m.moveCenterSelection(1, centerVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenterDetail && m.searchActive {
-					l := m.layoutInfo()
-					m.moveSearchDetail(1, searchDetailVisibleItems(l.panelHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelCover {
-					l := m.layoutInfo()
-					m.moveUpNextSelection(1, upNextVisibleItems(l.rightQueueHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelLyrics {
-					l := m.layoutInfo()
-					lyricsLines := m.lyricsBodyLines(l.rightWidth)
-					m.moveLyricsScroll(1, lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
-				}
-			case "k", "up":
-				if m.focus == PanelLeft {
-					l := m.layoutInfo()
-					m.moveLeftSelection(-1, leftVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenter {
-					l := m.layoutInfo()
-					m.moveCenterSelection(-1, centerVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenterDetail && m.searchActive {
-					l := m.layoutInfo()
-					m.moveSearchDetail(-1, searchDetailVisibleItems(l.panelHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelCover {
-					l := m.layoutInfo()
-					m.moveUpNextSelection(-1, upNextVisibleItems(l.rightQueueHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelLyrics {
-					l := m.layoutInfo()
-					lyricsLines := m.lyricsBodyLines(l.rightWidth)
-					m.moveLyricsScroll(-1, lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
-				}
-			case "enter":
-				if m.focus == PanelLeft {
-					if name, ok := m.selectedPlaylistName(); ok {
-						m.clearSearchContext()
-						m.activePlaylistID = strings.TrimSpace(m.playlistIDByName[name])
-						m.activePlaylistName = name
-						m.focus = PanelCenter
-						m.centerTitle = "Playlist · " + name
-						m.centerSongs = []centerSongRow{{Title: "Loading playlist...", Artist: name, Duration: ""}}
-						m.centerSelected = 0
-						m.centerTop = 0
-						if cached, ok := m.playlistCache[name]; ok && len(cached) > 0 {
-							m.centerSongs = append([]centerSongRow(nil), cached...)
-							l := m.layoutInfo()
-							m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-							return m, saveStateCmd(m.snapshotState())
-						}
-						id := strings.TrimSpace(m.playlistIDByName[name])
-						return m, fetchPlaylistTracksCmd(m.cider, name, id)
-					}
-					l := m.layoutInfo()
-					m.toggleLeftModuleAtSelection(leftVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenter {
-					if m.searchActive && len(m.centerSongs) > 0 && m.centerSelected >= 0 && m.centerSelected < len(m.centerSongs) {
-						if m.centerSongs[m.centerSelected].IsModule {
-							l := m.layoutInfo()
-							m.toggleCenterSearchModuleAtSelection(centerVisibleItems(l.panelHeight))
-							return m, nil
-						}
-						row := m.centerSongs[m.centerSelected]
-						kind := strings.TrimSpace(row.Kind)
-						if kind != "" && kind != "songs" && kind != "library-songs" {
-							m.setSearchDetail("Loading...", []string{"Fetching " + kind + " details..."})
-							return m, fetchSearchDetailCmd(m.cider, kind, row.ID)
-						}
-					}
-					if id, ok := m.selectedCenterTrackID(); ok {
-						return m, playTrackCmd(m.cider, id)
-					}
-				}
-			case "l":
-				if m.focus == PanelLeft {
-					if name, ok := m.selectedPlaylistName(); ok {
-						m.clearSearchContext()
-						m.activePlaylistID = strings.TrimSpace(m.playlistIDByName[name])
-						m.activePlaylistName = name
-						m.focus = PanelCenter
-						m.centerTitle = "Playlist · " + name
-						m.centerSongs = []centerSongRow{{Title: "Loading playlist...", Artist: name, Duration: ""}}
-						m.centerSelected = 0
-						m.centerTop = 0
-						if cached, ok := m.playlistCache[name]; ok && len(cached) > 0 {
-							m.centerSongs = append([]centerSongRow(nil), cached...)
-							l := m.layoutInfo()
-							m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-							return m, saveStateCmd(m.snapshotState())
-						}
-						id := strings.TrimSpace(m.playlistIDByName[name])
-						return m, fetchPlaylistTracksCmd(m.cider, name, id)
-					}
-					l := m.layoutInfo()
-					m.expandLeftModuleAtSelection(leftVisibleItems(l.panelHeight))
-				}
-				if m.focus == PanelCenter && m.searchActive {
-					l := m.layoutInfo()
-					m.setCenterSearchModuleExpandedAtSelection(true, centerVisibleItems(l.panelHeight))
-				}
-			case "h":
-				if m.focus == PanelLeft {
-					l := m.layoutInfo()
-					m.collapseLeftModuleAtSelection(leftVisibleItems(l.panelHeight))
-				}
-				if m.focus == PanelCenter && m.searchActive {
-					l := m.layoutInfo()
-					m.setCenterSearchModuleExpandedAtSelection(false, centerVisibleItems(l.panelHeight))
-				}
-			case "g":
-				if !m.pendingG {
-					m.pendingG = true
-					return m, nil
-				}
-				m.pendingG = false
-				l := m.layoutInfo()
-				if m.focus == PanelLeft {
-					m.leftSelected = 0
-					m.ensureLeftViewport(leftVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenter {
-					m.centerSelected = 0
-					m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-				} else if m.focus == PanelCenterDetail && m.searchActive {
-					m.searchDetailTop = 0
-					m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelCover {
-					m.upNextSelected = 0
-					m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelLyrics {
-					m.lyricsTop = 0
-					lyricsLines := m.lyricsBodyLines(l.rightWidth)
-					m.ensureLyricsViewport(lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
-				}
-			case "G":
-				l := m.layoutInfo()
-				if m.focus == PanelLeft {
-					rows := m.leftVisibleRows()
-					if len(rows) > 0 {
-						m.leftSelected = len(rows) - 1
-						m.ensureLeftViewport(leftVisibleItems(l.panelHeight))
-					}
-				} else if m.focus == PanelCenter {
-					if len(m.centerSongs) > 0 {
-						m.centerSelected = len(m.centerSongs) - 1
-						m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-					}
-				} else if m.focus == PanelCenterDetail && m.searchActive {
-					m.searchDetailTop = len(m.searchDetailLines)
-					m.ensureSearchDetailViewport(searchDetailVisibleItems(l.panelHeight))
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelCover {
-					if len(m.upNext) > 0 {
-						m.upNextSelected = len(m.upNext) - 1
-						m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
-					}
-				} else if m.focus == PanelRight && m.rightPanelMode == RightPanelLyrics {
-					lyricsLines := m.lyricsBodyLines(l.rightWidth)
-					m.ensureLyricsViewport(lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
-					m.lyricsTop = len(lyricsLines)
-					m.ensureLyricsViewport(lyricsVisibleItems(l.rightQueueHeight), len(lyricsLines))
-				}
-			case "r":
-				if m.rightPanelMode == RightPanelLyrics {
-					return m, tea.Batch(fetchCoverCmd(m.cider), fetchLyricsCmd(m.cider, m.trackID, m.track, m.artist, m.album), fetchQueueCmd(m.cider, m.trackID))
-				}
-				return m, tea.Batch(fetchCoverCmd(m.cider), fetchQueueCmd(m.cider, m.trackID))
-			case "n":
-				if id, idx, ok := m.adjacentCenterTrackID(1); ok {
-					m.centerSelected = idx
-					l := m.layoutInfo()
-					m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-					return m, playTrackCmd(m.cider, id)
-				}
-				return m, nextCmd(m.cider)
-			case "p":
-				if id, idx, ok := m.adjacentCenterTrackID(-1); ok {
-					m.centerSelected = idx
-					l := m.layoutInfo()
-					m.ensureCenterViewport(centerVisibleItems(l.panelHeight))
-					return m, playTrackCmd(m.cider, id)
-				}
-				return m, previousCmd(m.cider)
-			case " ":
-				return m, playPauseCmd(m.cider)
-			case "+", "=":
-				return m, adjustVolumeCmd(m.cider, m.volume, 5)
-			case "-", "_":
-				return m, adjustVolumeCmd(m.cider, m.volume, -5)
-			case "s":
-				return m, toggleShuffleCmd(m.cider)
-			case "e":
-				return m, toggleRepeatCmd(m.cider)
-			case "a":
-				return m, toggleAutoplayCmd(m.cider)
-			case "y":
-				if m.rightPanelMode == RightPanelLyrics {
-					m.rightPanelMode = RightPanelCover
-					m.lyricsErr = ""
-					l := m.layoutInfo()
-					m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
-					return m, nil
-				}
-
-				m.rightPanelMode = RightPanelLyrics
-				m.lyricsText = ""
-				m.lyricsErr = ""
-				m.lyricsTop = 0
-				return m, fetchLyricsCmd(m.cider, m.trackID, m.track, m.artist, m.album)
-			}
-		case StateCommand:
-			switch msg.String() {
-			case "enter":
-				switch m.cmdInput {
-				case ":q":
-					return m, tea.Quit
-				}
-				m.state = StateNormal
-				m.cmdInput = ""
-			case "esc":
-				m.state = StateNormal
-				m.cmdInput = ""
-			case "backspace":
-				if len(m.cmdInput) > 0 {
-					r := []rune(m.cmdInput)
-					m.cmdInput = string(r[:len(r)-1])
-				}
-			default:
-				if runes := []rune(msg.String()); len(runes) == 1 {
-					m.cmdInput += msg.String()
-				}
-			}
-		case StateSearch:
-			switch msg.String() {
-			case "enter":
-				q := strings.TrimSpace(m.cmdInput)
-				m.state = StateNormal
-				m.cmdInput = ""
-				m.focus = m.searchPrevFocus
-				return m, searchSongsCmd(m.cider, q)
-			case "esc":
-				m.state = StateNormal
-				m.cmdInput = ""
-				m.focus = m.searchPrevFocus
-			case "backspace":
-				if len(m.cmdInput) > 0 {
-					r := []rune(m.cmdInput)
-					m.cmdInput = string(r[:len(r)-1])
-				}
-			default:
-				if runes := []rune(msg.String()); len(runes) == 1 {
-					m.cmdInput += msg.String()
-				}
-			}
-		}
+		return m.updateKey(msg)
 	}
 	return m, nil
 }

@@ -4,24 +4,29 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/mattn/go-runewidth"
 )
 
 func (m Model) View() string {
-	if m.width == 0 {
+	if m.width <= 0 || m.height <= 0 {
 		return ""
+	}
+	if m.width < 60 || m.height < 12 {
+		return lipgloss.NewStyle().MaxWidth(m.width).MaxHeight(m.height).MaxHeight(m.height).MaxWidth(m.width).Render("Terminal too small. Resize to at least 60×12. Ctrl+C quits.")
 	}
 	l := m.layoutInfo()
 
 	focusBar := m.renderFocusBar(l)
-	statusBar := m.renderStatusBar(m.width)
+	statusBar := ansi.Truncate(m.renderStatusBar(m.width), m.width, "")
 
 	left := lipgloss.NewStyle().
 		Background(gruvBg).
 		Width(l.leftWidth).
-		Height(l.panelHeight).
+		Height(l.panelHeight).MaxHeight(l.panelHeight).MaxWidth(l.leftWidth).
 		Render(m.renderLeftPanel(l.leftWidth, l.panelHeight))
 
 	dividerLines := make([]string, l.panelHeight)
@@ -37,235 +42,18 @@ func (m Model) View() string {
 	center := lipgloss.NewStyle().
 		Background(gruvBg).
 		Width(l.centerWidth).
-		Height(l.panelHeight).
+		Height(l.panelHeight).MaxHeight(l.panelHeight).MaxWidth(l.centerWidth).
 		Render(m.renderCenterPanel(l.centerWidth, l.panelHeight))
 
 	right := lipgloss.NewStyle().
 		Background(gruvBg).
 		Width(l.rightWidth).
-		Height(l.panelHeight).
+		Height(l.panelHeight).MaxHeight(l.panelHeight).MaxWidth(l.rightWidth).
 		Render(m.renderRightPanel(l.rightWidth, l.panelHeight, l.rightCoverHeight, l.rightQueueHeight))
 
-	panels := lipgloss.JoinHorizontal(lipgloss.Top, left, divider, center, divider, right)
+	panels := lipgloss.JoinHorizontal(lipgloss.Top, clipBox(left, l.leftWidth, l.panelHeight), divider, clipBox(center, l.centerWidth, l.panelHeight), divider, clipBox(right, l.rightWidth, l.panelHeight))
 
-	return lipgloss.NewStyle().
-		Background(gruvBg).
-		Width(m.width).
-		Height(m.height).
-		Render(lipgloss.JoinVertical(lipgloss.Left, panels, focusBar, statusBar))
-}
-
-func (m Model) renderRightPanel(width, panelHeight, coverHeight, queueHeight int) string {
-	if width <= 0 {
-		return ""
-	}
-	coverBG := gruvBg
-	queueBG := gruvBg
-
-	coverContent := ""
-	if coverHeight > 0 {
-		if m.coverErr != "" {
-			coverContent = lipgloss.NewStyle().
-				Foreground(gruvGray).
-				Background(coverBG).
-				Width(width).
-				Height(coverHeight).
-				Render("cover error\n" + sanitizeDisplay(m.coverErr))
-		} else if m.coverPath == "" {
-			coverContent = lipgloss.NewStyle().
-				Foreground(gruvGray).
-				Background(coverBG).
-				Width(width).
-				Height(coverHeight).
-				Align(lipgloss.Center).
-				Render("loading cover...")
-		} else {
-			coverContent = lipgloss.NewStyle().
-				Background(coverBG).
-				Width(width).
-				Height(coverHeight).
-				Render("")
-		}
-	}
-
-	queueContent := ""
-	if queueHeight > 0 {
-		queueText := ""
-		if m.rightPanelMode == RightPanelLyrics {
-			bodyLines := m.lyricsBodyLines(width)
-			visible := lyricsVisibleItems(queueHeight)
-			top := m.lyricsTop
-			maxTop := len(bodyLines) - visible
-			if maxTop < 0 {
-				maxTop = 0
-			}
-			if top < 0 {
-				top = 0
-			}
-			if top > maxTop {
-				top = maxTop
-			}
-
-			header := "Lyrics"
-			if maxTop > 0 {
-				header = fmt.Sprintf("Lyrics %d/%d", top+1, maxTop+1)
-			}
-
-			lines := make([]string, 0, queueHeight)
-			lines = append(lines, fitDisplayWidth(header, width))
-			lines = append(lines, fitDisplayWidth("", width))
-
-			for i := top; i < len(bodyLines) && len(lines) < queueHeight; i++ {
-				lines = append(lines, fitDisplayWidth(bodyLines[i], width))
-			}
-			for len(lines) < queueHeight {
-				lines = append(lines, strings.Repeat(" ", width))
-			}
-			queueText = strings.Join(lines, "\n")
-		} else {
-			contextName := strings.TrimSpace(m.activePlaylistName)
-			if contextName == "" {
-				contextName = "N/A"
-			}
-			conn := "Disconnected"
-			if m.ciderConnected {
-				conn = "Connected"
-			}
-
-			nowIdx := 0
-			total := len(m.centerSongs)
-			if total > 0 {
-				for i, s := range m.centerSongs {
-					if strings.TrimSpace(s.ID) != "" && strings.TrimSpace(s.ID) == strings.TrimSpace(m.trackID) {
-						nowIdx = i + 1
-						break
-					}
-				}
-			}
-
-			nowLabel := "Now Playing: --/--"
-			if nowIdx > 0 && total > 0 {
-				nowLabel = fmt.Sprintf("Now Playing: #%d/%d", nowIdx, total)
-			}
-
-			upcoming := len(m.upNext)
-			upcomingLabel := fmt.Sprintf("Upcoming: %d tracks", upcoming)
-
-			raw := []string{
-				"",
-				"Cider: " + conn,
-				"Context: Playlist " + contextName,
-				nowLabel,
-				upcomingLabel,
-				"",
-				"Quick Actions",
-				"Ctrl+s: Search songs",
-				"Center search: h/l fold",
-				"Ctrl+l: open detail pane",
-				"Enter: Play selected",
-				"Space: Play / Pause",
-				"n/p: Next / Previous",
-				"+/-: Volume up/down",
-				"s: Toggle Shuffle",
-				"e: Toggle Repeat",
-				"a: Toggle Autoplay",
-				"Ctrl+h/j/k/l: Focus",
-				"j/k: Navigate list",
-				"gg / G: Top / Bottom",
-				"Lyrics: j/k scroll",
-				"y: Toggle Queue/Lyrics",
-				"r: Refresh now playing",
-			}
-
-			lines := make([]string, 0, len(raw))
-			for _, line := range raw {
-				lines = append(lines, fitDisplayWidth(line, width))
-			}
-
-			queueText = strings.Join(lines, "\n")
-		}
-		queueContent = lipgloss.NewStyle().
-			Foreground(gruvFg).
-			Background(queueBG).
-			Width(width).
-			Height(queueHeight).
-			Render(queueText)
-	}
-
-	if coverContent == "" {
-		return queueContent
-	}
-	if queueContent == "" {
-		return coverContent
-	}
-
-	return lipgloss.JoinVertical(lipgloss.Left, coverContent, queueContent)
-}
-
-func (m Model) lyricsBodyLines(width int) []string {
-	lyrics := strings.TrimSpace(m.lyricsText)
-	if lyrics == "" {
-		lyrics = "lyrics loading..."
-	}
-	if m.lyricsErr != "" {
-		lyrics = "lyrics error\n\n" + m.lyricsErr
-	}
-
-	raw := strings.Split(lyrics, "\n")
-	lines := make([]string, 0, len(raw))
-	for _, line := range raw {
-		wrapped := wrapDisplayLine(sanitizeDisplay(strings.TrimRight(line, "\r")), width)
-		lines = append(lines, wrapped...)
-	}
-	if len(lines) == 0 {
-		return []string{""}
-	}
-	return lines
-}
-
-func wrapDisplayLine(s string, width int) []string {
-	if width <= 0 {
-		return []string{""}
-	}
-	if s == "" {
-		return []string{""}
-	}
-
-	out := make([]string, 0, 4)
-	var b strings.Builder
-	current := 0
-
-	flush := func() {
-		out = append(out, b.String())
-		b.Reset()
-		current = 0
-	}
-
-	for _, r := range s {
-		rw := runewidth.RuneWidth(r)
-		if rw < 0 {
-			rw = 0
-		}
-		if current+rw > width && b.Len() > 0 {
-			flush()
-		}
-		if rw > width {
-			if b.Len() > 0 {
-				flush()
-			}
-			out = append(out, string(r))
-			continue
-		}
-		b.WriteRune(r)
-		current += rw
-	}
-	if b.Len() > 0 {
-		flush()
-	}
-	if len(out) == 0 {
-		return []string{""}
-	}
-	return out
+	return clipBox(lipgloss.JoinVertical(lipgloss.Left, panels, focusBar, statusBar), m.width, m.height)
 }
 
 func (m Model) renderNowPlaying(width int) string {
@@ -278,12 +66,12 @@ func (m Model) renderNowPlaying(width int) string {
 		Foreground(gruvFg).
 		Background(bg).
 		Bold(true).
-		Render(sanitizeDisplay(m.track))
+		Render(truncateDisplay(sanitizeDisplay(m.track), width))
 
 	meta := lipgloss.NewStyle().
 		Foreground(gruvGray).
 		Background(bg).
-		Render(fmt.Sprintf("%s — %s", sanitizeDisplay(m.artist), sanitizeDisplay(m.album)))
+		Render(truncateDisplay(fmt.Sprintf("%s — %s", sanitizeDisplay(m.artist), sanitizeDisplay(m.album)), width))
 
 	barWidth := (width * 2) / 5
 	filled := int(float64(barWidth) * m.progress)
@@ -295,10 +83,26 @@ func (m Model) renderNowPlaying(width int) string {
 		Background(bg).
 		Render(fmt.Sprintf("%s  %s  %s", m.current, bar, m.total))
 
+	playIcon := "▶"
+	if m.playing {
+		playIcon = "❚❚"
+	}
+	shuffleIcon := "⇄"
+	if m.shuffle {
+		shuffleIcon = lipgloss.NewStyle().Foreground(gruvYellow).Bold(true).Render("⇄")
+	}
+	repeatIcon := "↻"
+	if m.repeat != 0 {
+		repeatIcon = lipgloss.NewStyle().Foreground(gruvYellow).Bold(true).Render("↻")
+	}
+	controls := center(fmt.Sprintf("%s    ◀◀    %s    ▶▶    %s", shuffleIcon, playIcon, repeatIcon))
+
 	return lipgloss.JoinVertical(lipgloss.Left,
 		center(track),
 		center(meta),
 		center(timeStr),
+		controls,
+		center(""),
 	)
 }
 
@@ -327,12 +131,23 @@ func (m Model) renderCenterPanel(width, height int) string {
 		return player
 	}
 
-	if m.searchActive {
+	if m.searchResultsVisible() {
 		inner := m.renderCenterSearchSplit(width, height, innerHeight)
 		return lipgloss.JoinVertical(lipgloss.Left, player, inner)
 	}
 
-	listRows := centerVisibleItems(height)
+	heroHeight := m.centerHeroHeight(innerHeight)
+	hero := ""
+	if heroHeight > 0 {
+		if m.catalogDetailActive {
+			hero = m.renderCatalogDetailHero(width, heroHeight)
+		} else {
+			hero = m.renderPlaylistHero(width, heroHeight)
+		}
+		innerHeight -= heroHeight
+	}
+
+	listRows := m.centerVisibleItems(height)
 	if listRows < 1 {
 		listRows = 1
 	}
@@ -372,12 +187,7 @@ func (m Model) renderCenterPanel(width, height int) string {
 			playingRow = true
 		}
 		line := formatCenterColumns(idx, s.Title, s.Artist, dur, width)
-		if playingRow {
-			markerCell := padLeftDisplay("▶", 3)
-			coloredCell := strings.Replace(markerCell, "▶", lipgloss.NewStyle().Foreground(gruvGreen).Bold(true).Render("▶"), 1)
-			line = strings.Replace(line, markerCell, coloredCell, 1)
-		}
-		if m.focus == PanelCenter && abs == m.centerSelected {
+		if m.focus == PanelCenter && !m.heroSelected && abs == m.centerSelected {
 			hl := lipgloss.NewStyle().
 				Foreground(gruvBg).
 				Background(gruvYellow).
@@ -385,6 +195,11 @@ func (m Model) renderCenterPanel(width, height int) string {
 				Width(width)
 			line = hl.Render(line)
 		} else {
+			if playingRow {
+				markerCell := padLeftDisplay("▶", 3)
+				coloredCell := strings.Replace(markerCell, "▶", lipgloss.NewStyle().Foreground(gruvGreen).Bold(true).Render("▶"), 1)
+				line = strings.Replace(line, markerCell, coloredCell, 1)
+			}
 			if isModuleRow {
 				line = lipgloss.NewStyle().Foreground(gruvFg).Bold(true).Render(line)
 			} else {
@@ -404,7 +219,7 @@ func (m Model) renderCenterPanel(width, height int) string {
 		Height(innerHeight).
 		Render(strings.Join(innerLines, "\n"))
 
-	return lipgloss.JoinVertical(lipgloss.Left, player, inner)
+	return lipgloss.JoinVertical(lipgloss.Left, player, hero, inner)
 }
 
 func (m Model) renderCenterSearchSplit(width, centerHeight, innerHeight int) string {
@@ -456,11 +271,6 @@ func (m Model) renderCenterSearchSplit(width, centerHeight, innerHeight int) str
 			playingRow = true
 		}
 		line := formatCenterColumns(idx, s.Title, s.Artist, dur, width)
-		if playingRow {
-			markerCell := padLeftDisplay("▶", 3)
-			coloredCell := strings.Replace(markerCell, "▶", lipgloss.NewStyle().Foreground(gruvGreen).Bold(true).Render("▶"), 1)
-			line = strings.Replace(line, markerCell, coloredCell, 1)
-		}
 		if m.focus == PanelCenter && abs == m.centerSelected {
 			hl := lipgloss.NewStyle().
 				Foreground(gruvBg).
@@ -469,6 +279,11 @@ func (m Model) renderCenterSearchSplit(width, centerHeight, innerHeight int) str
 				Width(width)
 			line = hl.Render(line)
 		} else {
+			if playingRow {
+				markerCell := padLeftDisplay("▶", 3)
+				coloredCell := strings.Replace(markerCell, "▶", lipgloss.NewStyle().Foreground(gruvGreen).Bold(true).Render("▶"), 1)
+				line = strings.Replace(line, markerCell, coloredCell, 1)
+			}
 			if isModuleRow {
 				line = lipgloss.NewStyle().Foreground(gruvFg).Bold(true).Render(line)
 			} else {
@@ -690,8 +505,8 @@ func sanitizeDisplay(s string) string {
 	for _, r := range s {
 		switch {
 		case r == '\n' || r == '\t':
-			b.WriteRune(r)
-		case r < 0x20 || r == 0x7f || r == 0x1b:
+			b.WriteRune(' ')
+		case unicode.IsControl(r):
 			continue
 		default:
 			b.WriteRune(r)
@@ -766,20 +581,29 @@ func padLeftDisplay(s string, width int) string {
 }
 
 func (m Model) renderStatusBar(width int) string {
+	if m.stateError != "" && m.state == StateNormal {
+		return fitDisplayWidth(m.stateError, width)
+	}
+	if m.statusError != "" && m.state == StateNormal {
+		return fitDisplayWidth(m.statusError, width)
+	}
 	if m.state == StateCommand {
-		return lipgloss.NewStyle().Foreground(gruvFg).Background(gruvBg).Width(width).Render(m.cmdInput)
+		return lipgloss.NewStyle().Foreground(gruvFg).Background(gruvBg).Width(width).Render(fitDisplayWidth(m.cmdInput, width))
 	}
 	if m.state == StateSearch {
 		prompt := "search> " + m.cmdInput
-		return lipgloss.NewStyle().Foreground(gruvFg).Background(gruvBg).Width(width).Render(prompt)
+		return lipgloss.NewStyle().Foreground(gruvFg).Background(gruvBg).Width(width).Render(fitDisplayWidth(prompt, width))
 	}
 
 	state := "⏸ paused"
-	if m.playing {
+	if !m.ciderConnected {
+		state = "disconnected"
+	}
+	if m.playing && m.ciderConnected {
 		state = "▶ playing"
 	}
 
-	stateStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvYellow).Bold(true).Render(" " + state + " ")
+	stateStr := lipgloss.NewStyle().Foreground(gruvYellow).Background(gruvBg).Bold(true).Render(" " + state + " ")
 	shuffleLabel := "shf off"
 	if m.shuffle {
 		shuffleLabel = "shf on"
@@ -797,17 +621,41 @@ func (m Model) renderStatusBar(width int) string {
 			autoplayLabel = "auto on"
 		}
 	}
-	shuffleStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvAqua).Bold(true).Render(" " + shuffleLabel + " ")
-	repeatStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvOrange).Bold(true).Render(" " + repeatLabel + " ")
-	autoplayStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvGreen).Bold(true).Render(" " + autoplayLabel + " ")
-	dimStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvGray).Bold(true).Render(fmt.Sprintf(" %dx%d ", m.width, m.height))
-	volStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvAqua).Bold(true).Render(fmt.Sprintf(" vol %d%% ", m.volume))
-	focusStr := lipgloss.NewStyle().Foreground(gruvBg).Background(gruvOrange).Bold(true).Render(" focus " + m.focusLabel() + " ")
+	modeStyle := lipgloss.NewStyle().Foreground(gruvGray).Background(gruvBg)
+	shuffleStr := modeStyle.Render(" " + shuffleLabel + " ")
+	repeatStr := modeStyle.Render(" " + repeatLabel + " ")
+	autoplayStr := modeStyle.Render(" " + autoplayLabel + " ")
+	volumeLabel := " vol ? "
+	if m.volumeKnown {
+		volumeLabel = fmt.Sprintf(" vol %d%% ", m.volume)
+	}
+	volStr := lipgloss.NewStyle().Foreground(gruvFg).Background(gruvBg).Render(volumeLabel)
+	focusStr := lipgloss.NewStyle().Foreground(gruvGray).Background(gruvBg).Render(" focus " + m.focusLabel() + " ")
+	panelLabel := " y lyrics "
+	if m.rightPanelMode == RightPanelLyrics {
+		panelLabel = " y queue "
+	}
+	panelStr := lipgloss.NewStyle().Foreground(gruvAqua).Background(gruvBg).Render(panelLabel)
 
-	gap := width - lipgloss.Width(stateStr) - lipgloss.Width(shuffleStr) - lipgloss.Width(repeatStr) - lipgloss.Width(autoplayStr) - lipgloss.Width(dimStr) - lipgloss.Width(volStr) - lipgloss.Width(focusStr)
+	gap := width - lipgloss.Width(stateStr) - lipgloss.Width(shuffleStr) - lipgloss.Width(repeatStr) - lipgloss.Width(autoplayStr) - lipgloss.Width(panelStr) - lipgloss.Width(volStr) - lipgloss.Width(focusStr)
 	if gap < 0 {
 		gap = 0
 	}
 
-	return stateStr + shuffleStr + repeatStr + autoplayStr + lipgloss.NewStyle().Background(gruvBg).Render(strings.Repeat(" ", gap)) + focusStr + dimStr + volStr
+	return stateStr + shuffleStr + repeatStr + autoplayStr + lipgloss.NewStyle().Background(gruvBg).Render(strings.Repeat(" ", gap)) + panelStr + focusStr + volStr
+}
+
+// Lip Gloss dimensions can be exceeded by wrapped content; clip whole ANSI-aware lines last.
+func clipBox(s string, width, height int) string {
+	if width <= 0 || height <= 0 {
+		return ""
+	}
+	lines := strings.Split(s, "\n")
+	if len(lines) > height {
+		lines = lines[:height]
+	}
+	for i := range lines {
+		lines[i] = ansi.Truncate(lines[i], width, "")
+	}
+	return strings.Join(lines, "\n")
 }

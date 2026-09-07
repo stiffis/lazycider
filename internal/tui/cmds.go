@@ -10,7 +10,6 @@ import (
 	"lazycider/internal/artwork"
 	"lazycider/internal/cider"
 	"lazycider/internal/music"
-	"lazycider/internal/term/kitty"
 )
 
 const (
@@ -19,25 +18,7 @@ const (
 	queuePollInterval    = 3 * time.Second
 )
 
-func coverTickCmd() tea.Cmd {
-	return tea.Tick(coverPollInterval, func(t time.Time) tea.Msg {
-		return coverTickMsg(t)
-	})
-}
-
-func playbackTickCmd() tea.Cmd {
-	return tea.Tick(playbackPollInterval, func(t time.Time) tea.Msg {
-		return playbackTickMsg(t)
-	})
-}
-
-func queueTickCmd() tea.Cmd {
-	return tea.Tick(queuePollInterval, func(t time.Time) tea.Msg {
-		return queueTickMsg(t)
-	})
-}
-
-func fetchCoverCmd(client *cider.Client) tea.Cmd {
+func fetchCoverCmd(client *cider.Client, knownURL string, knownArt *artwork.Display) tea.Cmd {
 	return func() tea.Msg {
 		np, err := client.NowPlaying()
 		if err != nil {
@@ -45,31 +26,23 @@ func fetchCoverCmd(client *cider.Client) tea.Cmd {
 		}
 
 		if strings.TrimSpace(np.ArtworkURL) == "" {
-			fallback, qErr := client.QueueHeadWithArtwork()
-			if qErr != nil {
-				return coverLoadedMsg{err: qErr}
-			}
-			np.ArtworkURL = fallback.ArtworkURL
-			if np.TrackID == "" {
-				np.TrackID = fallback.TrackID
-			}
-			if np.Track == "" {
-				np.Track = fallback.Track
-			}
-			if np.Artist == "" {
-				np.Artist = fallback.Artist
-			}
-			if np.Album == "" {
-				np.Album = fallback.Album
-			}
+			return coverLoadedMsg{trackID: np.TrackID}
 		}
 
 		path, w, h, err := artwork.Cache(np.ArtworkURL)
 		if err != nil {
-			return coverLoadedMsg{err: err}
+			return coverLoadedMsg{trackID: np.TrackID, err: err}
 		}
 
+		display := knownArt
+		if knownURL != np.ArtworkURL || display == nil {
+			display, err = artwork.LoadDisplay(path)
+			if err != nil {
+				return coverLoadedMsg{trackID: np.TrackID, err: err}
+			}
+		}
 		return coverLoadedMsg{
+			display:   display,
 			coverURL:  np.ArtworkURL,
 			coverPath: path,
 			coverW:    w,
@@ -85,16 +58,19 @@ func fetchCoverCmd(client *cider.Client) tea.Cmd {
 func fetchPlaybackCmd(client *cider.Client) tea.Cmd {
 	return func() tea.Msg {
 		np, err := client.NowPlaying()
+		observedAt := time.Now()
 		if err != nil {
 			return playbackLoadedMsg{err: err}
 		}
 		autoplay, aErr := client.Autoplay()
 		isPlaying, pErr := client.IsPlaying()
+		volume, vErr := client.VolumePercent()
 
 		totalSec := float64(np.DurationMS) / 1000.0
-		if totalSec <= 0 {
+		if totalSec <= 0 && np.RemainingSec > 0 {
 			totalSec = np.CurrentSec + np.RemainingSec
 		}
+		currentSec := max(0, np.CurrentSec)
 		if totalSec <= 0 {
 			return playbackLoadedMsg{
 				trackID:       strings.TrimSpace(np.TrackID),
@@ -105,15 +81,18 @@ func fetchPlaybackCmd(client *cider.Client) tea.Cmd {
 				repeatMode:    np.RepeatMode,
 				autoplay:      autoplay,
 				autoplayKnown: aErr == nil,
+				volume:        volume,
+				volumeKnown:   vErr == nil,
 				playing:       isPlaying,
 				playingKnown:  pErr == nil,
+				observedAt:    observedAt,
+				currentSec:    currentSec,
+				current:       formatClock(currentSec),
+				total:         "--:--",
+				valid:         true,
 			}
 		}
 
-		currentSec := np.CurrentSec
-		if currentSec < 0 {
-			currentSec = 0
-		}
 		if currentSec > totalSec {
 			currentSec = totalSec
 		}
@@ -135,8 +114,11 @@ func fetchPlaybackCmd(client *cider.Client) tea.Cmd {
 			repeatMode:    np.RepeatMode,
 			autoplay:      autoplay,
 			autoplayKnown: aErr == nil,
+			volume:        volume,
+			volumeKnown:   vErr == nil,
 			playing:       isPlaying,
 			playingKnown:  pErr == nil,
+			observedAt:    observedAt,
 			currentSec:    currentSec,
 			totalSec:      totalSec,
 			current:       formatClock(currentSec),
@@ -157,22 +139,7 @@ func playPauseCmd(client *cider.Client) tea.Cmd {
 func fetchPlaylistsCmd(client *cider.Client) tea.Cmd {
 	return func() tea.Msg {
 		playlists, err := client.ListLibraryPlaylists()
-		if err != nil {
-			return playlistsLoadedMsg{err: err}
-		}
-		names := make([]string, 0, len(playlists))
-		ids := make(map[string]string, len(playlists))
-		urls := make(map[string]string, len(playlists))
-		for _, p := range playlists {
-			names = append(names, p.Name)
-			if strings.TrimSpace(p.ID) != "" {
-				ids[p.Name] = p.ID
-			}
-			if strings.TrimSpace(p.URL) != "" {
-				urls[p.Name] = p.URL
-			}
-		}
-		return playlistsLoadedMsg{names: names, ids: ids, urls: urls}
+		return playlistsLoadedMsg{playlists: playlists, err: err}
 	}
 }
 
@@ -180,12 +147,12 @@ func fetchPlaylistTracksCmd(client *cider.Client, name, playlistID string) tea.C
 	return func() tea.Msg {
 		id := strings.TrimSpace(playlistID)
 		if id == "" {
-			return playlistTracksLoadedMsg{name: name, err: fmt.Errorf("missing playlist id for %q", name)}
+			return playlistTracksLoadedMsg{id: playlistID, name: name, err: fmt.Errorf("missing playlist id for %q", name)}
 		}
 
 		tracks, err := client.ListPlaylistTracks(id)
 		if err != nil {
-			return playlistTracksLoadedMsg{name: name, err: err}
+			return playlistTracksLoadedMsg{id: playlistID, name: name, err: err}
 		}
 
 		songs := make([]centerSongRow, 0, len(tracks))
@@ -200,30 +167,24 @@ func fetchPlaylistTracksCmd(client *cider.Client, name, playlistID string) tea.C
 				Title:    t.Title,
 				Artist:   artist,
 				Duration: formatTrackDuration(t),
+				Kind:     t.Type,
 			})
 		}
 		if len(songs) == 0 {
 			songs = []centerSongRow{{Title: "Empty playlist", Artist: name, Duration: ""}}
 		}
 
-		return playlistTracksLoadedMsg{name: name, songs: songs}
+		return playlistTracksLoadedMsg{id: playlistID, name: name, songs: songs}
 	}
 }
 
 func fetchLyricsCmd(client *cider.Client, trackID, track, artist, album string) tea.Cmd {
 	return func() tea.Msg {
-		text, source, err := client.Lyrics(trackID, track, artist, album)
-		if err != nil {
-			reason := fmt.Sprintf("cider/lrclib/lyrics.ovh unavailable (%v)", err)
-			return lyricsLoadedMsg{text: fallbackLyrics(track, artist, reason)}
+		if trackID == "" {
+			return lyricsLoadedMsg{trackID: trackID, err: cider.ErrMissingTrackID}
 		}
-		if strings.TrimSpace(text) == "" {
-			return lyricsLoadedMsg{text: fallbackLyrics(track, artist, "all lyrics providers returned empty response")}
-		}
-		if strings.TrimSpace(source) != "" {
-			text = "[Source: " + strings.TrimSpace(source) + "]\n\n" + text
-		}
-		return lyricsLoadedMsg{text: text}
+		doc, err := client.LyricsDocument(trackID, track, artist, album)
+		return lyricsLoadedMsg{trackID: trackID, text: doc.Text, document: doc, err: err}
 	}
 }
 
@@ -247,12 +208,13 @@ func searchSongsCmd(client *cider.Client, query string) tea.Cmd {
 					artist = strings.TrimSpace(it.Album)
 				}
 				rows = append(rows, centerSongRow{
-					ID:       strings.TrimSpace(it.ID),
-					URL:      strings.TrimSpace(it.URL),
-					Title:    strings.TrimSpace(it.Title),
-					Artist:   artist,
-					Duration: formatTrackDuration(music.Track{DurationMS: it.DurationMS}),
-					Kind:     kind,
+					ID:         strings.TrimSpace(it.ID),
+					URL:        strings.TrimSpace(it.URL),
+					ArtworkURL: strings.TrimSpace(it.ArtworkURL),
+					Title:      strings.TrimSpace(it.Title),
+					Artist:     artist,
+					Duration:   formatTrackDuration(music.Track{DurationMS: it.DurationMS}),
+					Kind:       it.Type,
 				})
 			}
 			return rows
@@ -276,52 +238,46 @@ func fetchSearchDetailCmd(client *cider.Client, kind, id string) tea.Cmd {
 		if err != nil {
 			return searchDetailLoadedMsg{kind: k, id: itemID, err: err}
 		}
-
-		lines := make([]string, 0, 128)
-		if strings.TrimSpace(detail.Subtitle) != "" {
-			lines = append(lines, detail.Subtitle)
-			lines = append(lines, "")
-		}
-		if strings.TrimSpace(detail.Description) != "" {
-			lines = append(lines, detail.Description)
-			lines = append(lines, "")
-		}
-		if len(detail.Tracks) > 0 {
-			lines = append(lines, "Tracks")
-			for i, t := range detail.Tracks {
-				line := strconv.Itoa(i+1) + ". " + strings.TrimSpace(t.Title)
-				artist := strings.TrimSpace(t.Artist)
-				if artist != "" {
-					line += " — " + artist
-				}
-				lines = append(lines, line)
-			}
-		} else {
-			lines = append(lines, "No additional items available")
-		}
-		return searchDetailLoadedMsg{kind: k, id: itemID, title: strings.TrimSpace(detail.Title), lines: lines}
+		return searchDetailLoadedMsg{kind: k, id: itemID, detail: detail}
 	}
 }
 
-func playItemCmd(client *cider.Client, trackID string) tea.Cmd {
-	id := strings.TrimSpace(trackID)
-	return func() tea.Msg {
-		if id == "" {
-			return playItemResultMsg{trackID: id, err: fmt.Errorf("missing track id")}
+func centerRowsFromTracks(tracks []music.Track, emptyTitle, emptySubtitle string) []centerSongRow {
+	rows := make([]centerSongRow, 0, len(tracks))
+	for _, t := range tracks {
+		artist := strings.TrimSpace(t.Artist)
+		if artist == "" {
+			artist = strings.TrimSpace(t.Album)
 		}
-		err := client.PlayItem("songs", id)
-		return playItemResultMsg{trackID: id, err: err}
+		rows = append(rows, centerSongRow{
+			ID: strings.TrimSpace(t.ID), URL: strings.TrimSpace(t.URL), Title: strings.TrimSpace(t.Title),
+			Artist: artist, Duration: formatTrackDuration(t), Kind: strings.TrimSpace(t.Type),
+		})
+	}
+	if len(rows) == 0 {
+		rows = []centerSongRow{{Title: emptyTitle, Artist: emptySubtitle}}
+	}
+	return rows
+}
+
+func playSongCmd(client *cider.Client, song centerSongRow) tea.Cmd {
+	return func() tea.Msg {
+		if !isSong(song) {
+			return playItemResultMsg{err: fmt.Errorf("selection is not a song")}
+		}
+		kind := song.Kind
+		if kind == "" {
+			kind = "songs"
+		}
+		err := client.PlayItem(kind, song.ID)
+		return playItemResultMsg{trackID: song.ID, err: err}
 	}
 }
 
-func playTrackCmd(client *cider.Client, trackID string) tea.Cmd {
-	id := strings.TrimSpace(trackID)
+func playPlaylistCmd(client *cider.Client, playlistID string) tea.Cmd {
 	return func() tea.Msg {
-		if id == "" {
-			return playItemResultMsg{trackID: id, err: fmt.Errorf("missing track id")}
-		}
-		err := client.PlayItem("songs", id)
-		return playItemResultMsg{trackID: id, err: err}
+		err := client.PlayItem("library-playlists", playlistID)
+		return playbackControlMsg{action: "playlist", err: err}
 	}
 }
 
@@ -369,7 +325,7 @@ func fetchQueueCmd(client *cider.Client, nowPlayingTrackID string) tea.Cmd {
 			if sub == "" {
 				sub = "Unknown artist"
 			}
-			rows = append(rows, upNextRow{Title: t.Title, Subtitle: sub})
+			rows = append(rows, upNextRow{ID: t.ID, Title: t.Title, Subtitle: sub})
 		}
 		return queueLoadedMsg{items: rows}
 	}
@@ -410,88 +366,15 @@ func previousCmd(client *cider.Client) tea.Cmd {
 	}
 }
 
-func adjustVolumeCmd(client *cider.Client, current, delta int) tea.Cmd {
-	target := current + delta
-	if target < 0 {
-		target = 0
-	}
-	if target > 100 {
-		target = 100
-	}
+func adjustVolumeCmd(client *cider.Client, delta int) tea.Cmd {
 	return func() tea.Msg {
-		err := client.SetVolumePercent(target)
-		return playbackControlMsg{action: "volume", volume: target, setVolume: true, err: err}
-	}
-}
-
-func fallbackLyrics(track, artist, reason string) string {
-	title := strings.TrimSpace(track)
-	if title == "" {
-		title = "Current Track"
-	}
-	by := strings.TrimSpace(artist)
-	if by == "" {
-		by = "Unknown Artist"
-	}
-
-	return strings.Join([]string{
-		title + " — " + by,
-		"",
-		"[Lyrics fallback]",
-		"No provider returned lyrics right now.",
-		"",
-		"Provider order:",
-		"1) Cider local API",
-		"2) LRCLIB",
-		"3) lyrics.ovh",
-		"",
-		"Reason:",
-		reason,
-	}, "\n")
-}
-
-func clearKittyImagesCmd() tea.Cmd {
-	return func() tea.Msg {
-		_ = kitty.Clear()
-		return nil
-	}
-}
-
-func (m Model) drawCoverCmd(clear bool) tea.Cmd {
-	if m.coverPath == "" || m.coverW <= 0 || m.coverH <= 0 || m.width <= 0 || m.height <= 0 {
-		return nil
-	}
-
-	l := m.layoutInfo()
-	if l.rightWidth <= 0 || l.rightCoverHeight <= 0 {
-		return nil
-	}
-
-	drawKey := fmt.Sprintf("%s|%d|%d|%d|%d|%d|%d", m.coverPath, m.coverW, m.coverH, l.rightX, l.rightCoverY, l.rightWidth, l.rightCoverHeight)
-	if !clear && drawKey == m.lastCoverKey {
-		return nil
-	}
-
-	return drawCoverToPanelCmd(m.coverPath, m.coverW, m.coverH, m.width, m.height, l.rightX, l.rightCoverY, l.rightWidth, l.rightCoverHeight, drawKey, clear)
-}
-
-func drawCoverToPanelCmd(path string, imgW, imgH, termW, termH, panelX, panelY, panelW, panelH int, drawKey string, clear bool) tea.Cmd {
-	return func() tea.Msg {
-		err := kitty.Draw(path, kitty.DrawOptions{
-			ImageWidth:  imgW,
-			ImageHeight: imgH,
-			TermWidth:   termW,
-			TermHeight:  termH,
-			PanelX:      panelX,
-			PanelY:      panelY,
-			PanelW:      panelW,
-			PanelH:      panelH,
-			Clear:       clear,
-		})
+		current, err := client.VolumePercent()
 		if err != nil {
-			return coverDrawnMsg{drawKey: drawKey, err: err}
+			return playbackControlMsg{action: "volume", err: err}
 		}
-		return coverDrawnMsg{drawKey: drawKey}
+		target := max(0, min(100, current+delta))
+		err = client.SetVolumePercent(target)
+		return playbackControlMsg{action: "volume", volume: target, setVolume: true, err: err}
 	}
 }
 

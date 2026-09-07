@@ -2,9 +2,12 @@ package tui
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -28,16 +31,53 @@ func loadStateCmd() tea.Cmd {
 	}
 }
 
-func saveStateCmd(st persistedState) tea.Cmd {
+// Commands may finish out of order. Only the newest successful save wins.
+type stateWriter struct {
+	mu      sync.Mutex
+	issued  atomic.Uint64
+	written uint64
+}
+
+func (w *stateWriter) command(st persistedState, quit bool) tea.Cmd {
+	revision := w.issued.Add(1)
 	return func() tea.Msg {
-		_ = savePersistedState(st)
-		return nil
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		if revision <= w.written {
+			return stateSavedMsg{quit: quit}
+		}
+		err := savePersistedState(st)
+		if err == nil {
+			w.written = revision
+		}
+		return stateSavedMsg{err: err, quit: quit}
 	}
 }
 
+func (m Model) saveStateCmd() tea.Cmd {
+	if !m.stateLoaded || m.stateLoadFailed || m.playlistLoading {
+		return nil
+	}
+	return m.stateWriter.command(m.snapshotState(), false)
+}
+
+func (m Model) quitCmd() tea.Cmd {
+	if !m.stateLoaded || m.stateLoadFailed || m.playlistLoading {
+		return tea.Quit
+	}
+	return m.stateWriter.command(m.snapshotState(), true)
+}
+
 func (m Model) snapshotState() persistedState {
-	ids := make([]string, 0, len(m.centerSongs))
-	for _, s := range m.centerSongs {
+	rows, selected := m.centerSongs, m.centerSelected
+	if m.searchActive {
+		rows, selected = m.playlistCache[m.activePlaylistID], m.playlistSelected
+	}
+	ids := make([]string, 0, len(rows))
+	for _, s := range rows {
+		if !isSong(s) {
+			continue
+		}
 		id := strings.TrimSpace(s.ID)
 		if id != "" {
 			ids = append(ids, id)
@@ -48,9 +88,9 @@ func (m Model) snapshotState() persistedState {
 		SavedAt:            time.Now().UTC().Format(time.RFC3339),
 		ActivePlaylistID:   strings.TrimSpace(m.activePlaylistID),
 		ActivePlaylistName: strings.TrimSpace(m.activePlaylistName),
-		ActivePlaylistURL:  strings.TrimSpace(m.playlistURLByName[m.activePlaylistName]),
+		ActivePlaylistURL:  strings.TrimSpace(m.activePlaylistURL),
 		CurrentTrackID:     strings.TrimSpace(m.trackID),
-		CenterSelected:     m.centerSelected,
+		CenterSelected:     selected,
 		ContextTrackIDs:    ids,
 	}
 }
@@ -76,6 +116,9 @@ func loadPersistedState() (persistedState, error) {
 	if err := json.Unmarshal(b, &st); err != nil {
 		return persistedState{}, err
 	}
+	if st.SchemaVersion > 1 {
+		return persistedState{}, fmt.Errorf("unsupported state schema %d", st.SchemaVersion)
+	}
 	if st.CenterSelected < 0 {
 		st.CenterSelected = 0
 	}
@@ -90,9 +133,27 @@ func savePersistedState(st persistedState) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
+	if err := os.Chmod(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
 	b, err := json.MarshalIndent(st, "", "  ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, b, 0o600)
+	f, err := os.CreateTemp(filepath.Dir(path), ".state-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	if _, err = f.Write(b); err != nil {
+		return err
+	}
+	if err = f.Sync(); err != nil {
+		return err
+	}
+	if err = f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }
