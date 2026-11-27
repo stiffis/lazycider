@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 func (c *Client) SearchAll(query string, limit int) (map[string][]music.SearchResult, error) {
@@ -108,7 +109,7 @@ func appendSearchBucket(out []music.SearchResult, seen map[string]struct{}, root
 			continue
 		}
 		id := strings.TrimSpace(extractMapString(it, "id"))
-		title := strings.TrimSpace(extractMapString(it, "attributes", "name"))
+		title := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
 		if id == "" || title == "" {
 			continue
 		}
@@ -117,8 +118,8 @@ func appendSearchBucket(out []music.SearchResult, seen map[string]struct{}, root
 			continue
 		}
 		seen[identity] = struct{}{}
-		artist := strings.TrimSpace(extractMapString(it, "attributes", "artistName"))
-		album := strings.TrimSpace(extractMapString(it, "attributes", "albumName"))
+		artist := text.Clean(extractMapString(it, "attributes", "artistName"), text.MaxName)
+		album := text.Clean(extractMapString(it, "attributes", "albumName"), text.MaxName)
 		artworkURL := normalizeArtworkURL(extractArtworkURL(it))
 		urlStr := strings.TrimSpace(extractMapString(it, "attributes", "url"))
 		dur, _ := anyToInt64(extractMapAny(it, "attributes", "durationInMillis"))
@@ -135,8 +136,8 @@ func (c *Client) fetchAlbumDetail(storefront, id string) (music.SearchDetail, er
 		items, _ := parseRunV3DataAndNext(metaRoot)
 		if len(items) > 0 {
 			it := items[0]
-			detail.Title = strings.TrimSpace(extractMapString(it, "attributes", "name"))
-			detail.Subtitle = strings.TrimSpace(extractMapString(it, "attributes", "artistName"))
+			detail.Title = text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
+			detail.Subtitle = text.Clean(extractMapString(it, "attributes", "artistName"), text.MaxName)
 			detail.Description = strings.TrimSpace(extractMapString(it, "attributes", "url"))
 			detail.ArtworkURL = normalizeArtworkURL(extractArtworkURL(it))
 		}
@@ -163,8 +164,8 @@ func (c *Client) fetchPlaylistDetail(storefront, id string) (music.SearchDetail,
 		items, _ := parseRunV3DataAndNext(metaRoot)
 		if len(items) > 0 {
 			it := items[0]
-			detail.Title = strings.TrimSpace(extractMapString(it, "attributes", "name"))
-			detail.Subtitle = strings.TrimSpace(extractMapString(it, "attributes", "curatorName"))
+			detail.Title = text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
+			detail.Subtitle = text.Clean(extractMapString(it, "attributes", "curatorName"), text.MaxName)
 			detail.Description = strings.TrimSpace(extractMapString(it, "attributes", "url"))
 			detail.ArtworkURL = normalizeArtworkURL(extractArtworkURL(it))
 		}
@@ -194,11 +195,11 @@ func (c *Client) fetchArtistDetail(storefront, id string) (music.SearchDetail, e
 		return music.SearchDetail{}, fmt.Errorf("artist not found")
 	}
 	it := items[0]
-	name := strings.TrimSpace(extractMapString(it, "attributes", "name"))
+	name := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
 	genre := ""
 	if genres, ok := extractMapAny(it, "attributes", "genreNames").([]any); ok && len(genres) > 0 {
 		if g0, ok := genres[0].(string); ok {
-			genre = strings.TrimSpace(g0)
+			genre = text.Clean(g0, text.MaxName)
 		}
 	}
 	urlStr := strings.TrimSpace(extractMapString(it, "attributes", "url"))
@@ -234,7 +235,7 @@ func (c *Client) fetchTracksPageLimit(path string, limit int) ([]music.Track, er
 func tracksFromItems(items []map[string]any, path string) []music.Track {
 	out := make([]music.Track, 0, len(items))
 	for _, it := range items {
-		title := strings.TrimSpace(extractMapString(it, "attributes", "name"))
+		title := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
 		if title == "" {
 			continue
 		}
@@ -248,8 +249,8 @@ func tracksFromItems(items []map[string]any, path string) []music.Track {
 		}
 		out = append(out, music.Track{
 			ID: strings.TrimSpace(extractMapString(it, "id")), Type: kind, Title: title,
-			Artist: strings.TrimSpace(extractMapString(it, "attributes", "artistName")),
-			Album:  strings.TrimSpace(extractMapString(it, "attributes", "albumName")),
+			Artist: text.Clean(extractMapString(it, "attributes", "artistName"), text.MaxName),
+			Album:  text.Clean(extractMapString(it, "attributes", "albumName"), text.MaxName),
 			URL:    strings.TrimSpace(extractMapString(it, "attributes", "url")), DurationMS: dur,
 		})
 	}

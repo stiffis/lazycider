@@ -3,11 +3,13 @@ package cider
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/stiffis/lazycider/internal/music"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
+
+	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 var lrcTimestampRE = regexp.MustCompile(`\[[0-9]{1,2}:[0-9]{2}(?:\.[0-9]{1,3})?\]`)
@@ -21,7 +23,7 @@ func (c *Client) LyricsDocument(trackID, track, artist, album string) (music.Lyr
 	var fallback music.Lyrics
 	if strings.TrimSpace(trackID) != "" {
 		if text, err := c.ciderLyrics(trackID); err == nil {
-			fallback = music.ParseLyrics(text, "Cider")
+			fallback = music.ParseLyrics(cleanLyricsText(text), "Cider")
 			if len(fallback.Lines) > 0 {
 				return fallback, nil
 			}
@@ -29,7 +31,7 @@ func (c *Client) LyricsDocument(trackID, track, artist, album string) (music.Lyr
 	}
 	if strings.TrimSpace(track) != "" && strings.TrimSpace(artist) != "" {
 		if text, err := c.lrclibLyrics(track, artist, album); err == nil {
-			doc := music.ParseLyrics(text, "LRCLIB")
+			doc := music.ParseLyrics(cleanLyricsText(text), "LRCLIB")
 			if len(doc.Lines) > 0 || fallback.Text == "" {
 				return doc, nil
 			}
@@ -38,13 +40,21 @@ func (c *Client) LyricsDocument(trackID, track, artist, album string) (music.Lyr
 			return fallback, nil
 		}
 		if text, err := c.lyricsOVHLyrics(track, artist); err == nil {
-			return music.ParseLyrics(text, "lyrics.ovh"), nil
+			return music.ParseLyrics(cleanLyricsText(text), "lyrics.ovh"), nil
 		}
 	}
 	if fallback.Text != "" {
 		return fallback, nil
 	}
 	return music.Lyrics{}, ErrEmptyLyrics
+}
+
+func cleanLyricsText(s string) string {
+	lines := strings.Split(s, "\n")
+	for i, line := range lines {
+		lines[i] = text.Clean(line, text.MaxLyricLine)
+	}
+	return strings.TrimRight(text.Truncate(strings.Join(lines, "\n"), text.MaxLyricsDoc), " \n")
 }
 
 func (c *Client) ciderLyrics(trackID string) (string, error) {

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 type persistedState struct {
@@ -122,6 +123,7 @@ func loadPersistedState() (persistedState, error) {
 	if st.CenterSelected < 0 {
 		st.CenterSelected = 0
 	}
+	st.ActivePlaylistName = text.Clean(st.ActivePlaylistName, text.MaxName)
 	return st, nil
 }
 

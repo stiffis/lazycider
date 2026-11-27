@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 type nowPlayingResponse struct {
@@ -43,9 +44,9 @@ func (c *Client) NowPlaying() (music.NowPlaying, error) {
 
 	np := music.NowPlaying{
 		TrackID:      strings.TrimSpace(resp.Info.Play.ID),
-		Track:        strings.TrimSpace(resp.Info.Name),
-		Artist:       strings.TrimSpace(resp.Info.Artist),
-		Album:        strings.TrimSpace(resp.Info.Album),
+		Track:        text.Clean(resp.Info.Name, text.MaxName),
+		Artist:       text.Clean(resp.Info.Artist, text.MaxName),
+		Album:        text.Clean(resp.Info.Album, text.MaxName),
 		ArtworkURL:   normalizeArtworkURL(resp.Info.Artwork.URL),
 		DurationMS:   resp.Info.DurationInMillis,
 		CurrentSec:   resp.Info.CurrentPlaybackTime,
@@ -91,9 +92,9 @@ func (c *Client) QueueHeadWithArtwork() (music.NowPlaying, error) {
 		if trackID == "" {
 			trackID = strings.TrimSpace(extractMapString(item, "id"))
 		}
-		track := strings.TrimSpace(extractMapString(item, "attributes", "name"))
-		artist := strings.TrimSpace(extractMapString(item, "attributes", "artistName"))
-		album := strings.TrimSpace(extractMapString(item, "attributes", "albumName"))
+		track := text.Clean(extractMapString(item, "attributes", "name"), text.MaxName)
+		artist := text.Clean(extractMapString(item, "attributes", "artistName"), text.MaxName)
+		album := text.Clean(extractMapString(item, "attributes", "albumName"), text.MaxName)
 		return music.NowPlaying{
 			TrackID:    trackID,
 			Track:      track,
@@ -236,12 +237,12 @@ func (c *Client) QueueTracks() ([]music.Track, int, error) {
 	out := make([]music.Track, 0, len(raw))
 	currentIndex := -1
 	for _, item := range raw {
-		title := strings.TrimSpace(extractMapString(item, "attributes", "name"))
+		title := text.Clean(extractMapString(item, "attributes", "name"), text.MaxName)
 		if title == "" {
 			continue
 		}
-		artist := strings.TrimSpace(extractMapString(item, "attributes", "artistName"))
-		album := strings.TrimSpace(extractMapString(item, "attributes", "albumName"))
+		artist := text.Clean(extractMapString(item, "attributes", "artistName"), text.MaxName)
+		album := text.Clean(extractMapString(item, "attributes", "albumName"), text.MaxName)
 		id := strings.TrimSpace(extractMapString(item, "attributes", "playParams", "id"))
 		if id == "" {
 			id = strings.TrimSpace(extractMapString(item, "id"))

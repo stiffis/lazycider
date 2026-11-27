@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unicode"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/mattn/go-runewidth"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 func (m Model) View() string {
@@ -500,19 +500,7 @@ func fitDisplayWidth(s string, width int) string {
 }
 
 func sanitizeDisplay(s string) string {
-	var b strings.Builder
-	b.Grow(len(s))
-	for _, r := range s {
-		switch {
-		case r == '\n' || r == '\t':
-			b.WriteRune(' ')
-		case unicode.IsControl(r):
-			continue
-		default:
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
+	return text.Sanitize(s)
 }
 
 func (m Model) renderFocusBar(l layoutInfo) string {
@@ -543,6 +531,7 @@ func truncateDisplay(s string, width int) string {
 	if width <= 0 {
 		return ""
 	}
+	s = text.Sanitize(s)
 	if runewidth.StringWidth(s) <= width {
 		return s
 	}

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 func (c *Client) ListLibraryPlaylists() ([]music.Playlist, error) {
@@ -15,7 +16,7 @@ func (c *Client) ListLibraryPlaylists() ([]music.Playlist, error) {
 	}
 	out := make([]music.Playlist, 0, len(items))
 	for _, it := range items {
-		name := strings.TrimSpace(extractMapString(it, "attributes", "name"))
+		name := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
 		id := strings.TrimSpace(extractMapString(it, "id"))
 		if name == "" || id == "" {
 			continue
