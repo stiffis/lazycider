@@ -1,0 +1,13 @@
+=== frame 1: synced lyrics at fixed position ===
+                    │  Un año de amor  │      ▀▀▀▀▀▀▀▀      
+   Search...       │Seiko Matsuda — M…│      ▀▀▀▀▀▀▀▀      
+                    │  0:42  ━━━━━━━   │      ▀▀▀▀▀▀▀▀      
+  Playlists         │       4:23       │      ▀▀▀▀▀▀▀▀      
+    Favoritos ★     │  ⇄    ◀◀    ❚❚   │  Lyrics · Live · C…
+    深夜の散歩      │     ▶▶    ↻      │                    
+    東京ナイトドラ… │                  │› Cada canción me   
+    서울 시티팝     │                  │  trae de vuelta a  
+    Café con leche  │Playlist · Favori…│  ti                
+    Ñandú cumbia    │  #  Title     Ar…│                    
+                     ━━━━━━━━━━━━━━━━━━                     
+ ▶ playing  shf off  rep off  auto on  y queue  focus center

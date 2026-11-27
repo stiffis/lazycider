@@ -1,0 +1,61 @@
+=== frame 1: synced lyrics at fixed position ===
+                                      │                                                  Un año de amor                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+   Search...                         │                                             Seiko Matsuda — Magical                                              │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+                                      │                            0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23                             │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+  Playlists                           │                                             ⇄    ◀◀    ❚❚    ▶▶    ↻                                             │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Favoritos ★                       │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    深夜の散歩                        │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST                                                                                │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    東京ナイトドライブ                │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★                                                                             │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    서울 시티팝                       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks                                                                               │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Café con leche                    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Ñandú cumbia                      │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY                                                                               │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Ελληνικό καλοκαίρι                │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Русский рок                       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    中文流行 精选                     │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Lo-fi para estudiar               │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Huayno de Huancayo                │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Música criolla                    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    City pop 80s                      │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    🌙 Noche tranquila                │Playlist · Favoritos ★                                                                                            │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Rock en español                   │  #  Title                                                                   Artist                        Durati…│   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Jazz ・ ジャズ                    │  1  Midnight Pretenders                                                     Daniel Alomía Robles             4:00│   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Synthwave ▲                       │  2  Telephone Number                                                        Consuelo Velázquez               4:53│  Lyrics · Live · Cider                       
+    Bossa nova                        │  ▶  Un año de amor                                                          Seiko Matsuda                    4:23│                                              
+    Clásicos de los 70                │  4  사랑하기 때문에                                                         Junko Ohashi                     3:39│  街の灯りが滲んでいく                        
+    Anime OST アニメ                  │  5  Ride on Time                                                            Tomoko Aran                      4:32│                                              
+    K-pop 케이팝                      │  6  La flor de la canela                                                    Earth, Wind & Fire               5:25│› Cada canción me trae de vuelta a ti         
+    Indie peruano                     │  7  Sweet Memories                                                          Taeko Ohnuki                     3:18│                                              
+    Chicha psicodélica                │  8  September                                                               Los Shapis                       4:11│  No sé si fue un sueño                       
+    Ｖａｐｏｒｗａｖｅ 全角           │  9  青い珊瑚礁                                                              Antônio Carlos Jobim             5:04│                                              
+    Música para programar             │ 10  Água de beber                                                           유재하                           2:57│  Luces de neón sobre la avenida              
+    Baladas                           │ 11  Plastic Love                                                            Mariya Takeuchi                  3:50│                                              
+    Salsa brava                       │ 12  夜に駆ける                                                              Miki Matsubara                   4:43│  真夜中のドアをたたき                        
+    Ambient 環境音楽                  │ 13  El cóndor pasa                                                          Tatsuro Yamashita                2:36│                                              
+    A very long playlist name that ha…│ 14  Fly-Day Chinatown                                                       YOASOBI                          3:29│  帰らないでと泣いた                          
+    Último                            │ 15  4:00 A.M.                                                               Electric Light Orchestra         4:22│                                              
+                                      │ 16  Septiembre en el valle del Mantaro, una canción muy larga para probar…  Chabuca Granda                   5:15│  Tus pasos se pierden en la lluvia           
+                                      │ 17  Песня о тревожной молодости                                             Daniel Alomía Robles             3:08│                                              
+                                      │ 18  真夜中のドア〜Stay With Me                                              Consuelo Velázquez               4:01│  ♪ Instrumental                              
+                                      │ 19  Mr. Blue Sky                                                            Seiko Matsuda                    4:54│                                              
+                                      │ 20  Bésame mucho                                                            Junko Ohashi                     2:47│  Stay with me, stay with me tonight, hasta   
+                                      │ 21  Midnight Pretenders                                                     Tomoko Aran                      3:40│  que salga el sol sobre el valle del         
+                                      │ 22  Telephone Number                                                        Earth, Wind & Fire               4:33│  Mantaro                                     
+                                      │ 23  Un año de amor                                                          Taeko Ohnuki                     5:26│                                              
+                                      │ 24  사랑하기 때문에                                                         Los Shapis                       3:19│  Quédate un poco más                         
+                                      │ 25  Ride on Time                                                            Antônio Carlos Jobim             4:12│                                              
+                                      │ 26  La flor de la canela                                                    유재하                           5:05│  街の灯りが滲んでいく                        
+                                      │ 27  Sweet Memories                                                          Mariya Takeuchi                  2:58│                                              
+                                      │ 28  September                                                               Miki Matsubara                   3:51│  Cada canción me trae de vuelta a ti         
+                                      │ 29  青い珊瑚礁                                                              Tatsuro Yamashita                4:44│                                              
+                                      │ 30  Água de beber                                                           YOASOBI                          2:37│  No sé si fue un sueño                       
+                                      │ 31  Plastic Love                                                            Electric Light Orchestra         3:30│                                              
+                                      │ 32  夜に駆ける                                                              Chabuca Granda                   4:23│  Luces de neón sobre la avenida              
+                                      │ 33  El cóndor pasa                                                          Daniel Alomía Robles             5:16│                                              
+                                      │ 34  Fly-Day Chinatown                                                       Consuelo Velázquez               3:09│  真夜中のドアをたたき                        
+                                      │ 35  4:00 A.M.                                                               Seiko Matsuda                    4:02│                                              
+                                      │ 36  Septiembre en el valle del Mantaro, una canción muy larga para probar…  Junko Ohashi                     4:55│  帰らないでと泣いた                          
+                                      │ 37  Песня о тревожной молодости                                             Tomoko Aran                      2:48│                                              
+                                      │ 38  真夜中のドア〜Stay With Me                                              Earth, Wind & Fire               3:41│  Tus pasos se pierden en la lluvia           
+                                      │ 39  Mr. Blue Sky                                                            Taeko Ohnuki                     4:34│                                              
+                                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                                               
+ ▶ playing  shf off  rep off  auto on                                                                                                                                    y queue  focus center  vol 65% 

@@ -1,0 +1,39 @@
+=== frame 1: search mode ===
+                    │  Un año de amor  │      ▀▀▀▀▀▀▀▀      
+ Search songs... ↵  │Seiko Matsuda — M…│      ▀▀▀▀▀▀▀▀      
+                    │  0:42  ━━━━━━━   │      ▀▀▀▀▀▀▀▀      
+  Playlists         │       4:23       │      ▀▀▀▀▀▀▀▀      
+    Favoritos ★     │  ⇄    ◀◀    ❚❚   │Up Next · 11        
+    深夜の散歩      │     ▶▶    ↻      │                    
+    東京ナイトドラ… │                  │사랑하기 때문에     
+    서울 시티팝     │                  │Junko Ohashi        
+    Café con leche  │Center Content    │Ride on Time        
+    Ñandú cumbia    │  #  Title     Ar…│Tomoko Aran         
+━━━━━━━━━━━━━━━━━━━━                                        
+search>                                                     
+=== frame 2: query typed ===
+                    │  Un año de amor  │      ▀▀▀▀▀▀▀▀      
+   tokyo▏       ↵   │Seiko Matsuda — M…│      ▀▀▀▀▀▀▀▀      
+                    │  0:42  ━━━━━━━   │      ▀▀▀▀▀▀▀▀      
+  Playlists         │       4:23       │      ▀▀▀▀▀▀▀▀      
+    Favoritos ★     │  ⇄    ◀◀    ❚❚   │Up Next · 11        
+    深夜の散歩      │     ▶▶    ↻      │                    
+    東京ナイトドラ… │                  │사랑하기 때문에     
+    서울 시티팝     │                  │Junko Ohashi        
+    Café con leche  │Center Content    │Ride on Time        
+    Ñandú cumbia    │  #  Title     Ar…│Tomoko Aran         
+━━━━━━━━━━━━━━━━━━━━                                        
+search> tokyo                                               
+=== frame 3: grouped results ===
+                    │  Un año de amor  │      ▀▀▀▀▀▀▀▀      
+   Search...       │Seiko Matsuda — M…│      ▀▀▀▀▀▀▀▀      
+                    │  0:42  ━━━━━━━   │      ▀▀▀▀▀▀▀▀      
+  Playlists         │       4:23       │      ▀▀▀▀▀▀▀▀      
+    Favoritos ★     │  ⇄    ◀◀    ❚❚   │Up Next · 11        
+    深夜の散歩      │     ▶▶    ↻      │                    
+    東京ナイトドラ… │                  │사랑하기 때문에     
+    서울 시티팝     │Search · tokyo    │Junko Ohashi        
+    Café con leche  │  #  Title     Ar…│Ride on Time        
+    Ñandú cumbia    │     Songs (…    …│Tomoko Aran         
+                     ━━━━━━━━━━━━━━━━━━                     
+ ▶ playing  shf off  rep off  auto on  y lyrics  focus cente

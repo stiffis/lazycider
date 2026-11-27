@@ -1,0 +1,61 @@
+=== frame 1: playlists loaded ===
+                                      │                                                  Un año de amor                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+   Search...                         │                                             Seiko Matsuda — Magical                                              │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+                                      │                            0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23                             │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+  Playlists                           │                                             ⇄    ◀◀    ❚❚    ▶▶    ↻                                             │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Favoritos ★                       │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    深夜の散歩                        │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    東京ナイトドライブ                │Center Content                                                                                                    │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    서울 시티팝                       │  #  Title                                                                   Artist                        Durati…│   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Café con leche                    │  1  Select a playlist                                                       Left panel                      --:--│   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Ñandú cumbia                      │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Ελληνικό καλοκαίρι                │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Русский рок                       │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    中文流行 精选                     │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Lo-fi para estudiar               │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Huayno de Huancayo                │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Música criolla                    │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    City pop 80s                      │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    🌙 Noche tranquila                │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Rock en español                   │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Jazz ・ ジャズ                    │                                                                                                                  │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   
+    Synthwave ▲                       │                                                                                                                  │Up Next · 11                                  
+    Bossa nova                        │                                                                                                                  │                                              
+    Clásicos de los 70                │                                                                                                                  │사랑하기 때문에                               
+    Anime OST アニメ                  │                                                                                                                  │Junko Ohashi                                  
+    K-pop 케이팝                      │                                                                                                                  │Ride on Time                                  
+    Indie peruano                     │                                                                                                                  │Tomoko Aran                                   
+    Chicha psicodélica                │                                                                                                                  │La flor de la canela                          
+    Ｖａｐｏｒｗａｖｅ 全角           │                                                                                                                  │Earth, Wind & Fire                            
+    Música para programar             │                                                                                                                  │Sweet Memories                                
+    Baladas                           │                                                                                                                  │Taeko Ohnuki                                  
+    Salsa brava                       │                                                                                                                  │September                                     
+    Ambient 環境音楽                  │                                                                                                                  │Los Shapis                                    
+    A very long playlist name that ha…│                                                                                                                  │青い珊瑚礁                                    
+    Último                            │                                                                                                                  │Antônio Carlos Jobim                          
+                                      │                                                                                                                  │Água de beber                                 
+                                      │                                                                                                                  │유재하                                        
+                                      │                                                                                                                  │Plastic Love                                  
+                                      │                                                                                                                  │Mariya Takeuchi                               
+                                      │                                                                                                                  │夜に駆ける                                    
+                                      │                                                                                                                  │Miki Matsubara                                
+                                      │                                                                                                                  │El cóndor pasa                                
+                                      │                                                                                                                  │Tatsuro Yamashita                             
+                                      │                                                                                                                  │Fly-Day Chinatown                             
+                                      │                                                                                                                  │YOASOBI                                       
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+                                      │                                                                                                                  │                                              
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                                                                                                                                                                  
+ ▶ playing  shf off  rep off  auto on                                                                                                                                     y lyrics  focus left  vol 65% 

@@ -1,0 +1,25 @@
+=== frame 1: synced lyrics at fixed position ===
+                    │            Un año de amor            │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+   Search...       │       Seiko Matsuda — Magical        │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+                    │     0:42  ━━━━━━━━━━━━━━━  4:23      │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+  Playlists         │       ⇄    ◀◀    ❚❚    ▶▶    ↻       │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Favoritos ★     │                                      │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    深夜の散歩      │▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST              │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    東京ナイトドラ… │▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★           │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    서울 시티팝     │▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks             │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Café con leche  │▀▀▀▀▀▀▀▀▀▀▀▀                          │  Lyrics · Live · C…
+    Ñandú cumbia    │▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY             │                    
+    Ελληνικό καλοκα…│▀▀▀▀▀▀▀▀▀▀▀▀                          │  街の灯りが滲ん…   
+    Русский рок     │                                      │                    
+    中文流行 精选   │                                      │› Cada canción me   
+    Lo-fi para estu…│Playlist · Favoritos ★                │  trae de vuelta a  
+    Huayno de Huanc…│  #  Title         Artist      Durati…│  ti                
+    Música criolla  │  1  Midnight Pr…  Daniel Al…     4:00│                    
+    City pop 80s    │  2  Telephone N…  Consuelo …     4:53│  No sé si fue un   
+    🌙 Noche tranqu…│  ▶  Un año de a…  Seiko Mat…     4:23│  sueño             
+    Rock en español │  4  사랑하기 때…  Junko Oha…     3:39│                    
+    Jazz ・ ジャズ  │  5  Ride on Time  Tomoko Ar…     4:32│  Luces de neón     
+    Synthwave ▲     │  6  La flor de …  Earth, Wi…     5:25│  sobre la avenida  
+    Bossa nova      │  7  Sweet Memor…  Taeko Ohn…     3:18│                    
+                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                     
+ ▶ playing  shf off  rep off  auto on            y queue  focus center  vol 65% 

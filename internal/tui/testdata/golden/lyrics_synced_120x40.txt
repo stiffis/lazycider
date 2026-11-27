@@ -1,0 +1,41 @@
+=== frame 1: synced lyrics at fixed position ===
+                      │                           Un año de amor                            │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+   Search...         │                       Seiko Matsuda — Magical                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+                      │               0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+  Playlists           │                      ⇄    ◀◀    ❚❚    ▶▶    ↻                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Favoritos ★       │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    深夜の散歩        │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST                                   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    東京ナイトドライブ│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★                                │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    서울 시티팝       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Café con leche    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ñandú cumbia      │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ελληνικό καλοκαίρι│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Русский рок       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    中文流行 精选     │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │  Lyrics · Live · Cider    
+    Lo-fi para estudi…│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │                           
+    Huayno de Huancayo│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │  街の灯りが滲んでいく     
+    Música criolla    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │                           
+    City pop 80s      │Playlist · Favoritos ★                                               │› Cada canción me trae de  
+    🌙 Noche tranquila│  #  Title                                 Artist             Durati…│  vuelta a ti              
+    Rock en español   │  1  Midnight Pretenders                   Daniel Alomía Ro…     4:00│                           
+    Jazz ・ ジャズ    │  2  Telephone Number                      Consuelo Velázqu…     4:53│  No sé si fue un sueño    
+    Synthwave ▲       │  ▶  Un año de amor                        Seiko Matsuda         4:23│                           
+    Bossa nova        │  4  사랑하기 때문에                       Junko Ohashi          3:39│  Luces de neón sobre la   
+    Clásicos de los 70│  5  Ride on Time                          Tomoko Aran           4:32│  avenida                  
+    Anime OST アニメ  │  6  La flor de la canela                  Earth, Wind & Fi…     5:25│                           
+    K-pop 케이팝      │  7  Sweet Memories                        Taeko Ohnuki          3:18│  真夜中のドアをたたき     
+    Indie peruano     │  8  September                             Los Shapis            4:11│                           
+    Chicha psicodélica│  9  青い珊瑚礁                            Antônio Carlos J…     5:04│  帰らないでと泣いた       
+    Ｖａｐｏｒｗａｖ… │ 10  Água de beber                         유재하                2:57│                           
+    Música para progr…│ 11  Plastic Love                          Mariya Takeuchi       3:50│  Tus pasos se pierden en  
+    Baladas           │ 12  夜に駆ける                            Miki Matsubara        4:43│  la lluvia                
+    Salsa brava       │ 13  El cóndor pasa                        Tatsuro Yamashita     2:36│                           
+    Ambient 環境音楽  │ 14  Fly-Day Chinatown                     YOASOBI               3:29│  ♪ Instrumental           
+    A very long playl…│ 15  4:00 A.M.                             Electric Light O…     4:22│                           
+    Último            │ 16  Septiembre en el valle del Mantaro,…  Chabuca Granda        5:15│  Stay with me, stay with  
+                      │ 17  Песня о тревожной молодости           Daniel Alomía Ro…     3:08│  me tonight, hasta que    
+                      │ 18  真夜中のドア〜Stay With Me            Consuelo Velázqu…     4:01│  salga el sol sobre el    
+                      │ 19  Mr. Blue Sky                          Seiko Matsuda         4:54│  valle del Mantaro        
+                      │ 20  Bésame mucho                          Junko Ohashi          2:47│                           
+                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                            
+ ▶ playing  shf off  rep off  auto on                                                    y queue  focus center  vol 65% 

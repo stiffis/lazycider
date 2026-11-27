@@ -1,0 +1,123 @@
+=== frame 1: j j j ===
+                      │                           Un año de amor                            │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+   Search...         │                       Seiko Matsuda — Magical                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+                      │               0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+  Playlists           │                      ⇄    ◀◀    ❚❚    ▶▶    ↻                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Favoritos ★       │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    深夜の散歩        │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST                                   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    東京ナイトドライブ│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★                                │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    서울 시티팝       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Café con leche    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ñandú cumbia      │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ελληνικό καλοκαίρι│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Русский рок       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    中文流行 精选     │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │Up Next · 11               
+    Lo-fi para estudi…│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │                           
+    Huayno de Huancayo│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │사랑하기 때문에            
+    Música criolla    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │Junko Ohashi               
+    City pop 80s      │Playlist · Favoritos ★                                               │Ride on Time               
+    🌙 Noche tranquila│  #  Title                                 Artist             Durati…│Tomoko Aran                
+    Rock en español   │  1  Midnight Pretenders                   Daniel Alomía Ro…     4:00│La flor de la canela       
+    Jazz ・ ジャズ    │  2  Telephone Number                      Consuelo Velázqu…     4:53│Earth, Wind & Fire         
+    Synthwave ▲       │  ▶  Un año de amor                        Seiko Matsuda         4:23│Sweet Memories             
+    Bossa nova        │  4  사랑하기 때문에                       Junko Ohashi          3:39│Taeko Ohnuki               
+    Clásicos de los 70│  5  Ride on Time                          Tomoko Aran           4:32│September                  
+    Anime OST アニメ  │  6  La flor de la canela                  Earth, Wind & Fi…     5:25│Los Shapis                 
+    K-pop 케이팝      │  7  Sweet Memories                        Taeko Ohnuki          3:18│青い珊瑚礁                 
+    Indie peruano     │  8  September                             Los Shapis            4:11│Antônio Carlos Jobim       
+    Chicha psicodélica│  9  青い珊瑚礁                            Antônio Carlos J…     5:04│Água de beber              
+    Ｖａｐｏｒｗａｖ… │ 10  Água de beber                         유재하                2:57│유재하                     
+    Música para progr…│ 11  Plastic Love                          Mariya Takeuchi       3:50│Plastic Love               
+    Baladas           │ 12  夜に駆ける                            Miki Matsubara        4:43│Mariya Takeuchi            
+    Salsa brava       │ 13  El cóndor pasa                        Tatsuro Yamashita     2:36│夜に駆ける                 
+    Ambient 環境音楽  │ 14  Fly-Day Chinatown                     YOASOBI               3:29│Miki Matsubara             
+    A very long playl…│ 15  4:00 A.M.                             Electric Light O…     4:22│El cóndor pasa             
+    Último            │ 16  Septiembre en el valle del Mantaro,…  Chabuca Granda        5:15│Tatsuro Yamashita          
+                      │ 17  Песня о тревожной молодости           Daniel Alomía Ro…     3:08│Fly-Day Chinatown          
+                      │ 18  真夜中のドア〜Stay With Me            Consuelo Velázqu…     4:01│YOASOBI                    
+                      │ 19  Mr. Blue Sky                          Seiko Matsuda         4:54│                           
+                      │ 20  Bésame mucho                          Junko Ohashi          2:47│                           
+                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                            
+ ▶ playing  shf off  rep off  auto on                                                   y lyrics  focus center  vol 65% 
+=== frame 2: G ===
+                      │                           Un año de amor                            │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+   Search...         │                       Seiko Matsuda — Magical                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+                      │               0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+  Playlists           │                      ⇄    ◀◀    ❚❚    ▶▶    ↻                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Favoritos ★       │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    深夜の散歩        │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST                                   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    東京ナイトドライブ│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★                                │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    서울 시티팝       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Café con leche    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ñandú cumbia      │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ελληνικό καλοκαίρι│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Русский рок       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    中文流行 精选     │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │Up Next · 11               
+    Lo-fi para estudi…│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │                           
+    Huayno de Huancayo│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │사랑하기 때문에            
+    Música criolla    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │Junko Ohashi               
+    City pop 80s      │Playlist · Favoritos ★                                               │Ride on Time               
+    🌙 Noche tranquila│  #  Title                                 Artist             Durati…│Tomoko Aran                
+    Rock en español   │ 45  Ride on Time                          Tatsuro Yamashita     3:52│La flor de la canela       
+    Jazz ・ ジャズ    │ 46  La flor de la canela                  YOASOBI               4:45│Earth, Wind & Fire         
+    Synthwave ▲       │ 47  Sweet Memories                        Electric Light O…     2:38│Sweet Memories             
+    Bossa nova        │ 48  September                             Chabuca Granda        3:31│Taeko Ohnuki               
+    Clásicos de los 70│ 49  青い珊瑚礁                            Daniel Alomía Ro…     4:24│September                  
+    Anime OST アニメ  │ 50  Água de beber                         Consuelo Velázqu…     5:17│Los Shapis                 
+    K-pop 케이팝      │ 51  Plastic Love                          Seiko Matsuda         3:10│青い珊瑚礁                 
+    Indie peruano     │ 52  夜に駆ける                            Junko Ohashi          4:03│Antônio Carlos Jobim       
+    Chicha psicodélica│ 53  El cóndor pasa                        Tomoko Aran           4:56│Água de beber              
+    Ｖａｐｏｒｗａｖ… │ 54  Fly-Day Chinatown                     Earth, Wind & Fi…     2:49│유재하                     
+    Música para progr…│ 55  4:00 A.M.                             Taeko Ohnuki          3:42│Plastic Love               
+    Baladas           │ 56  Septiembre en el valle del Mantaro,…  Los Shapis            4:35│Mariya Takeuchi            
+    Salsa brava       │ 57  Песня о тревожной молодости           Antônio Carlos J…     5:28│夜に駆ける                 
+    Ambient 環境音楽  │ 58  真夜中のドア〜Stay With Me            유재하                3:21│Miki Matsubara             
+    A very long playl…│ 59  Mr. Blue Sky                          Mariya Takeuchi       4:14│El cóndor pasa             
+    Último            │ 60  Bésame mucho                          Miki Matsubara        5:07│Tatsuro Yamashita          
+                      │ 61  Midnight Pretenders                   Tatsuro Yamashita     3:00│Fly-Day Chinatown          
+                      │ 62  Telephone Number                      YOASOBI               3:53│YOASOBI                    
+                      │ 63  Un año de amor                        Electric Light O…     4:46│                           
+                      │ 64  사랑하기 때문에                       Chabuca Granda        2:39│                           
+                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                            
+ ▶ playing  shf off  rep off  auto on                                                   y lyrics  focus center  vol 65% 
+=== frame 3: gg ===
+                      │                           Un año de amor                            │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+   Search...         │                       Seiko Matsuda — Magical                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+                      │               0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+  Playlists           │                      ⇄    ◀◀    ❚❚    ▶▶    ↻                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Favoritos ★       │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    深夜の散歩        │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST                                   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    東京ナイトドライブ│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★                                │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    서울 시티팝       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Café con leche    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ñandú cumbia      │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Ελληνικό καλοκαίρι│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    Русский рок       │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    中文流行 精选     │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │Up Next · 11               
+    Lo-fi para estudi…│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │                           
+    Huayno de Huancayo│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │사랑하기 때문에            
+    Música criolla    │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │Junko Ohashi               
+    City pop 80s      │Playlist · Favoritos ★                                               │Ride on Time               
+    🌙 Noche tranquila│  #  Title                                 Artist             Durati…│Tomoko Aran                
+    Rock en español   │  1  Midnight Pretenders                   Daniel Alomía Ro…     4:00│La flor de la canela       
+    Jazz ・ ジャズ    │  2  Telephone Number                      Consuelo Velázqu…     4:53│Earth, Wind & Fire         
+    Synthwave ▲       │  ▶  Un año de amor                        Seiko Matsuda         4:23│Sweet Memories             
+    Bossa nova        │  4  사랑하기 때문에                       Junko Ohashi          3:39│Taeko Ohnuki               
+    Clásicos de los 70│  5  Ride on Time                          Tomoko Aran           4:32│September                  
+    Anime OST アニメ  │  6  La flor de la canela                  Earth, Wind & Fi…     5:25│Los Shapis                 
+    K-pop 케이팝      │  7  Sweet Memories                        Taeko Ohnuki          3:18│青い珊瑚礁                 
+    Indie peruano     │  8  September                             Los Shapis            4:11│Antônio Carlos Jobim       
+    Chicha psicodélica│  9  青い珊瑚礁                            Antônio Carlos J…     5:04│Água de beber              
+    Ｖａｐｏｒｗａｖ… │ 10  Água de beber                         유재하                2:57│유재하                     
+    Música para progr…│ 11  Plastic Love                          Mariya Takeuchi       3:50│Plastic Love               
+    Baladas           │ 12  夜に駆ける                            Miki Matsubara        4:43│Mariya Takeuchi            
+    Salsa brava       │ 13  El cóndor pasa                        Tatsuro Yamashita     2:36│夜に駆ける                 
+    Ambient 環境音楽  │ 14  Fly-Day Chinatown                     YOASOBI               3:29│Miki Matsubara             
+    A very long playl…│ 15  4:00 A.M.                             Electric Light O…     4:22│El cóndor pasa             
+    Último            │ 16  Septiembre en el valle del Mantaro,…  Chabuca Granda        5:15│Tatsuro Yamashita          
+                      │ 17  Песня о тревожной молодости           Daniel Alomía Ro…     3:08│Fly-Day Chinatown          
+                      │ 18  真夜中のドア〜Stay With Me            Consuelo Velázqu…     4:01│YOASOBI                    
+                      │ 19  Mr. Blue Sky                          Seiko Matsuda         4:54│                           
+                      │ 20  Bésame mucho                          Junko Ohashi          2:47│                           
+                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                            
+ ▶ playing  shf off  rep off  auto on                                                   y lyrics  focus center  vol 65% 
