@@ -20,7 +20,7 @@ import (
 )
 
 func readyModel() Model {
-	m := NewModelWithClient(cider.New("http://cider.test", "test-token"))
+	m := NewModelWithClient(cider.New("https://cider.test", "test-token"))
 	m.stateLoaded = true
 	m.width, m.height = 120, 40
 	return m

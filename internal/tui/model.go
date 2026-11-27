@@ -219,6 +219,7 @@ func NewModelWithClient(client *cider.Client) Model {
 		upNext:                nil,
 		upNextSelected:        0,
 		upNextTop:             0,
+		statusError:           client.Warning(),
 		cider:                 client,
 	}
 }

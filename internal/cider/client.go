@@ -3,47 +3,94 @@ package cider
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/stiffis/lazycider/internal/httpx"
+	"github.com/stiffis/lazycider/internal/secret"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
+const defaultBase = "http://localhost:10767"
+
 type Client struct {
-	rpcMu       sync.Mutex
-	baseURL     string
-	token       string
-	tokenHeader string
-	http        *http.Client
+	rpcMu   sync.Mutex
+	base    *url.URL
+	auth    httpx.Auth
+	warning string
+	http    *http.Client
 }
 
 func NewFromEnv() *Client {
-	base := strings.TrimRight(os.Getenv("CIDER_API_BASE"), "/")
-	if base == "" {
-		base = "http://localhost:10767"
-	}
-	c := New(base, strings.TrimSpace(os.Getenv("CIDER_API_TOKEN")))
+	c := New(os.Getenv("CIDER_API_BASE"), os.Getenv("CIDER_API_TOKEN"))
 	if strings.EqualFold(strings.TrimSpace(os.Getenv("CIDER_API_TOKEN_HEADER")), "apitoken") {
-		c.tokenHeader = "apitoken"
+		c.auth.Header = "apitoken"
 	}
 	return c
 }
 
 func New(baseURL, token string) *Client {
-	base := strings.TrimRight(strings.TrimSpace(baseURL), "/")
-	if base == "" {
-		base = "http://localhost:10767"
+	hc, err := httpx.NewClient(httpx.Opts{Timeout: 8 * time.Second, CheckRedirect: httpx.SameOriginRedirect})
+	if err != nil {
+		panic(err)
 	}
-	return &Client{
-		baseURL:     base,
-		token:       strings.TrimSpace(token),
-		tokenHeader: "apptoken",
-		http:        &http.Client{Timeout: 8 * time.Second, CheckRedirect: sameOriginRedirect},
+	c := &Client{http: hc, auth: httpx.Auth{Header: "apptoken"}}
+	c.configure(strings.TrimSpace(baseURL), strings.TrimSpace(token))
+	return c
+}
+
+func (c *Client) configure(raw, token string) {
+	if raw == "" {
+		raw = defaultBase
 	}
+	base, err := httpx.ParseBase(raw)
+	if err != nil {
+		reason := "invalid"
+		var be *httpx.BaseError
+		if errors.As(err, &be) {
+			reason = be.Reason
+		}
+		c.base, _ = httpx.ParseBase(defaultBase)
+		c.warning = "CIDER_API_BASE rejected: " + reason
+		return
+	}
+	c.base = base
+	if token == "" {
+		return
+	}
+	value, err := secret.New(token)
+	if err != nil {
+		c.warning = "CIDER_API_TOKEN rejected: use 1-4096 visible ASCII characters"
+		return
+	}
+	if base.Scheme == "http" && !httpx.IsLoopbackHost(base.Hostname()) {
+		c.warning = "token not sent over plain http to " + text.Clean(base.Host, text.MaxLabel)
+		return
+	}
+	c.auth.Cred = secret.Bound{Origin: secret.Origin(base), Value: value}
+}
+
+func (c *Client) Warning() string { return c.warning }
+
+func (c *Client) newRequest(method, path string, body io.Reader) (*http.Request, error) {
+	req, err := http.NewRequest(method, httpx.Join(c.base, path).String(), body)
+	if err != nil {
+		return nil, err
+	}
+	httpx.Authorize(req, c.auth)
+	req.Header.Set("Accept", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	return req, nil
 }
 
 // Cider 3.x resolves RPC reads on shared response channels. Concurrent API
@@ -64,14 +111,10 @@ func (c *Client) doGET(path string) ([]byte, int, error) {
 }
 
 func (c *Client) doGETOnce(path string) ([]byte, int, error) {
-	req, err := http.NewRequest(http.MethodGet, c.baseURL+path, nil)
+	req, err := c.newRequest(http.MethodGet, path, nil)
 	if err != nil {
 		return nil, 0, err
 	}
-	if c.token != "" {
-		req.Header.Set(c.tokenHeader, c.token)
-	}
-	req.Header.Set("Accept", "application/json")
 
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -98,15 +141,10 @@ func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	req, err := http.NewRequest(http.MethodPost, c.baseURL+path, bytes.NewReader(b))
+	req, err := c.newRequest(http.MethodPost, path, bytes.NewReader(b))
 	if err != nil {
 		return nil, 0, err
 	}
-	if c.token != "" {
-		req.Header.Set(c.tokenHeader, c.token)
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -135,14 +173,9 @@ func (c *Client) runV3(path string) (map[string]any, error) {
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, c.baseURL+"/api/v1/amapi/run-v3", bytes.NewReader(b))
+	req, err := c.newRequest(http.MethodPost, "/api/v1/amapi/run-v3", bytes.NewReader(b))
 	if err != nil {
 		return nil, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-	if c.token != "" {
-		req.Header.Set(c.tokenHeader, c.token)
 	}
 
 	resp, err := c.http.Do(req)
@@ -244,32 +277,10 @@ func anyToInt64(v any) (int64, bool) {
 	return 0, false
 }
 
-// Keep authentication on the origin that received the initial request.
-func sameOriginRedirect(req *http.Request, via []*http.Request) error {
-	if len(via) >= 10 {
-		return fmt.Errorf("too many redirects")
-	}
-	if len(via) == 0 {
-		return nil
-	}
-	origin := via[0].URL
-	if !strings.EqualFold(req.URL.Scheme, origin.Scheme) || !strings.EqualFold(req.URL.Host, origin.Host) {
-		return fmt.Errorf("redirect outside API origin refused")
-	}
-	return nil
-}
-
 const maxResponseBytes = 8 * 1024 * 1024
 
 func readResponseBody(r io.Reader) ([]byte, error) {
-	body, err := io.ReadAll(io.LimitReader(r, maxResponseBytes+1))
-	if err != nil {
-		return nil, err
-	}
-	if len(body) > maxResponseBytes {
-		return nil, fmt.Errorf("API response exceeds %d bytes", maxResponseBytes)
-	}
-	return body, nil
+	return httpx.ReadCapped(r, maxResponseBytes)
 }
 
 // Retry only read responses with an impossible shape, never playback mutations.

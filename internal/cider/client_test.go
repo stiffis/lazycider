@@ -32,7 +32,7 @@ func TestAuthenticationForCider318AndLegacyOverride(t *testing.T) {
 		t.Run(header, func(t *testing.T) {
 			t.Setenv("CIDER_API_TOKEN", "fake-token")
 			t.Setenv("CIDER_API_TOKEN_HEADER", header)
-			t.Setenv("CIDER_API_BASE", "http://cider.test")
+			t.Setenv("CIDER_API_BASE", "https://cider.test")
 			c := NewFromEnv()
 			c.http.Transport = mockTransport(func(r *http.Request) (*http.Response, error) {
 				if r.Header.Get(header) != "fake-token" {

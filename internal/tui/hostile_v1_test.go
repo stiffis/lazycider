@@ -51,7 +51,7 @@ func (h *hostileCider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func startHostileCider(tb testing.TB, failPlaylist bool) *backend {
 	tb.Helper()
 	isolateEnvironment(tb)
-	fake := newFakeCider("http://" + inProcessHost)
+	fake := newFakeCider("https://" + inProcessHost)
 	h := &hostileCider{fake: fake, failPlaylist: failPlaylist, replace: strings.NewReplacer(
 		playlistNames[0], hostileJSON("HX-PLAYLIST"),
 		catalogAlbums[0].name, hostileJSON("HX-ALBUM"),

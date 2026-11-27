@@ -659,7 +659,7 @@ func startLoopbackCider(tb testing.TB) *backend {
 func startInProcessCider(tb testing.TB) *backend {
 	tb.Helper()
 	isolateEnvironment(tb)
-	fake := newFakeCider("http://" + inProcessHost)
+	fake := newFakeCider("https://" + inProcessHost)
 	rt := &routedTransport{inProcess: map[string]http.Handler{inProcessHost: fake}, real: &http.Transport{Proxy: nil}}
 	installTransport(tb, rt)
 	be := &backend{fake: fake, transport: rt, client: cider.New(fake.base, fakeToken), host: inProcessHost}
