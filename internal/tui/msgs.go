@@ -1,8 +1,8 @@
 package tui
 
 import (
-	"lazycider/internal/artwork"
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/music"
 	"time"
 )
 

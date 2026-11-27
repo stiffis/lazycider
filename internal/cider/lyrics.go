@@ -3,7 +3,7 @@ package cider
 import (
 	"encoding/json"
 	"fmt"
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/music"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -96,7 +96,7 @@ func (c *Client) externalGET(fullURL string) ([]byte, int, error) {
 		return nil, 0, err
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "lazycider/0.1 (+https://github.com/ciderapp)")
+	req.Header.Set("User-Agent", "github.com/stiffis/lazycider/0.1 (+https://github.com/ciderapp)")
 
 	resp, err := c.http.Do(req)
 	if err != nil {

@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/music"
 )
 
 func (c *Client) ListLibraryPlaylists() ([]music.Playlist, error) {

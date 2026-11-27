@@ -25,8 +25,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/mattn/go-runewidth"
 	"github.com/muesli/termenv"
-	"lazycider/internal/cider"
-	"lazycider/internal/tui"
+	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/tui"
 )
 
 const (

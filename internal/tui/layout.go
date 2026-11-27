@@ -2,7 +2,7 @@ package tui
 
 import (
 	"github.com/charmbracelet/lipgloss"
-	"lazycider/internal/term/kitty"
+	"github.com/stiffis/lazycider/internal/term/kitty"
 )
 
 type layoutInfo struct {

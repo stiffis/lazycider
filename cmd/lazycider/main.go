@@ -5,8 +5,8 @@ import (
 	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"lazycider/internal/term/kitty"
-	"lazycider/internal/tui"
+	"github.com/stiffis/lazycider/internal/term/kitty"
+	"github.com/stiffis/lazycider/internal/tui"
 )
 
 func main() {

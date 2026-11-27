@@ -13,9 +13,9 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
-	"lazycider/internal/artwork"
-	"lazycider/internal/cider"
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/music"
 	"time"
 )
 

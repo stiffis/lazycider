@@ -1,7 +1,7 @@
 package tui
 
 import (
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/music"
 	"os"
 	"strconv"
 	"strings"

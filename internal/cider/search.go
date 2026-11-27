@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/music"
 )
 
 func (c *Client) SearchAll(query string, limit int) (map[string][]music.SearchResult, error) {

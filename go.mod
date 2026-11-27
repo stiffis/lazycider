@@ -1,4 +1,4 @@
-module lazycider
+module github.com/stiffis/lazycider
 
 go 1.25.0
 

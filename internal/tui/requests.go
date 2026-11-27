@@ -5,7 +5,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/music"
 )
 
 type requestResultMsg struct {

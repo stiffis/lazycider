@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
-	"lazycider/internal/term/kitty"
+	"github.com/stiffis/lazycider/internal/term/kitty"
 )
 
 func (m Model) renderPlaylistHero(width, height int) string {

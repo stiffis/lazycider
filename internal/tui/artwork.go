@@ -7,8 +7,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"lazycider/internal/artwork"
-	"lazycider/internal/term/kitty"
+	"github.com/stiffis/lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/term/kitty"
 )
 
 func fetchPlaylistArtCmd(id, url string) tea.Cmd {

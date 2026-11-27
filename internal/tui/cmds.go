@@ -7,9 +7,9 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"lazycider/internal/artwork"
-	"lazycider/internal/cider"
-	"lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/music"
 )
 
 const (

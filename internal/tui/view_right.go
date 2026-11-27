@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/mattn/go-runewidth"
-	"lazycider/internal/term/kitty"
+	"github.com/stiffis/lazycider/internal/term/kitty"
 	"strings"
 )
 

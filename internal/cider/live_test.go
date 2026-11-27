@@ -3,7 +3,7 @@ package cider
 import (
 	"encoding/json"
 	"fmt"
-	"lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/artwork"
 	"os"
 	"strings"
 	"testing"

@@ -55,7 +55,7 @@ func Cache(raw string) (string, int, int, error) {
 	if err != nil {
 		return "", 0, 0, err
 	}
-	req.Header.Set("User-Agent", "lazycider/0.1")
+	req.Header.Set("User-Agent", "github.com/stiffis/lazycider/0.1")
 	client := &http.Client{Timeout: 12 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
