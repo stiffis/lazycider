@@ -3,7 +3,6 @@ package tui_test
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"hash/fnv"
 	"image"
@@ -38,8 +37,6 @@ const (
 	nowPlayingDurMS = 263000
 	cmdWatchdog     = 5 * time.Second
 )
-
-var errNetworkDisabled = errors.New("network disabled in tests")
 
 type fakeCider struct {
 	base    string
@@ -530,63 +527,6 @@ func (f *fakeCider) artwork(path string) []byte {
 	return f.art[path]
 }
 
-type routedTransport struct {
-	inProcess map[string]http.Handler
-	loopback  map[string]bool
-	real      *http.Transport
-	mu        sync.Mutex
-	routed    int
-	blocked   []string
-}
-
-func (rt *routedTransport) markRouted() {
-	rt.mu.Lock()
-	rt.routed++
-	rt.mu.Unlock()
-}
-
-func (rt *routedTransport) routedCount() int {
-	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	return rt.routed
-}
-
-func (rt *routedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
-	if h, ok := rt.inProcess[r.URL.Host]; ok {
-		rt.markRouted()
-		in := r.Clone(r.Context())
-		if in.Body == nil {
-			in.Body = http.NoBody
-		}
-		in.RequestURI = r.URL.RequestURI()
-		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, in)
-		if r.Body != nil {
-			_ = r.Body.Close()
-		}
-		resp := rec.Result()
-		resp.Request = r
-		return resp, nil
-	}
-	if rt.loopback[r.URL.Host] {
-		rt.markRouted()
-		return rt.real.RoundTrip(r)
-	}
-	if r.Body != nil {
-		_ = r.Body.Close()
-	}
-	rt.mu.Lock()
-	rt.blocked = append(rt.blocked, r.URL.Host)
-	rt.mu.Unlock()
-	return nil, errNetworkDisabled
-}
-
-func (rt *routedTransport) blockedHosts() []string {
-	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	return append([]string(nil), rt.blocked...)
-}
-
 func isolateEnvironment(tb testing.TB) {
 	tb.Helper()
 	tb.Setenv("LAZYCIDER_ARTWORK", "blocks")
@@ -617,7 +557,11 @@ type backend struct {
 
 func checkHermetic(tb testing.TB, be *backend) {
 	tb.Helper()
+	home := realHomeMarks()
 	tb.Cleanup(func() {
+		if changed := changedHomeMarks(home); len(changed) > 0 {
+			tb.Errorf("test changed files under the real HOME: %v", changed)
+		}
 		if hosts := be.transport.blockedHosts(); len(hosts) > 0 {
 			tb.Errorf("tried to reach external hosts: %v", hosts)
 		}

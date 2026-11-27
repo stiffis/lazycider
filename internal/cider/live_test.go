@@ -16,6 +16,7 @@ func liveClient(t *testing.T) *Client {
 	if os.Getenv("LAZYCIDER_LIVE_TEST") != "1" {
 		t.Skip("set LAZYCIDER_LIVE_TEST=1 to test a running Cider")
 	}
+	useLiveEnvironment(t)
 	return NewFromEnv()
 }
 
