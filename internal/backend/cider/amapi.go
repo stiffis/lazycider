@@ -78,7 +78,6 @@ type amAttributes struct {
 	URL         string    `json:"url"`
 	Duration    jsonInt   `json:"durationInMillis"`
 	Artwork     amArtwork `json:"artwork"`
-	AudioTraits []string  `json:"audioTraits"`
 	PlayParams  struct {
 		ID string `json:"id"`
 	} `json:"playParams"`

@@ -297,6 +297,10 @@ func (d *driver) serve(method, path, v3 string, payload map[string]any) any {
 	case "/api/v1/amapi/run-v3":
 		return d.serveV3(v3)
 	}
+	if method == http.MethodGet && strings.HasPrefix(path, "/api/v1/lyrics/") {
+		long := strings.Repeat("長", 2*text.MaxLyricLine)
+		return map[string]any{"status": "ok", "lyrics": "[00:01.00]" + d.decorate("first line") + "\n[00:03.00]" + d.decorate(long) + "\n[00:05.00]" + d.decorate("last")}
+	}
 	if method == http.MethodPost && strings.HasPrefix(path, "/api/v1/playback/") {
 		return map[string]any{"status": "ok"}
 	}

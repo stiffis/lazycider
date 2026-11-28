@@ -40,6 +40,7 @@ const (
 	maxPageSize    = 100
 	defaultLimit   = 25
 	watchBuffer    = 8
+	lyricsSource   = "fake"
 )
 
 type Options struct {
@@ -978,7 +979,7 @@ func (b *Backend) Lyrics(ctx context.Context, t music.Track) (music.Lyrics, erro
 		line := text.Clean(b.raw(fmt.Sprintf("%s line %d", known.Title, i+1)), text.MaxLyricLine)
 		fmt.Fprintf(&doc, "[00:%02d.00]%s\n", 5+i*4, line)
 	}
-	return music.ParseLyrics(doc.String(), "fake"), nil
+	return music.ParseLyrics(doc.String(), lyricsSource), nil
 }
 
 func (b *Backend) Artwork(ctx context.Context, ref music.ArtworkRef, px int) (io.ReadCloser, error) {

@@ -21,7 +21,7 @@ func (c *Client) LyricsDocument(ctx context.Context, trackID string) (music.Lyri
 	if err != nil {
 		return music.Lyrics{}, err
 	}
-	doc := music.ParseLyrics(cleanLyricsText(raw), "Cider")
+	doc := music.ParseLyrics(cleanLyricsText(raw), displayName)
 	if len(doc.Lines) == 0 && doc.Text == "" {
 		return music.Lyrics{}, ErrEmptyLyrics
 	}

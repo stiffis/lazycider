@@ -353,3 +353,32 @@ func TestCancelledContextNeverTakesTheSlot(t *testing.T) {
 		t.Fatalf("the slot was not released: %v", err)
 	}
 }
+
+func TestTERM09_FakeTextClean(t *testing.T) {
+	backendtest.RunSuites(t, harness(fake.Options{}), "TextClean", "TextBounds")
+	b := fake.New(fake.Options{})
+	ctl := b.Control()
+	ctl.SetHostile(true)
+	f := b.Facets()
+	pls, err := f.Library.Playlists(context.Background())
+	if err != nil || len(pls) == 0 {
+		t.Fatalf("playlists: %d, %v", len(pls), err)
+	}
+	page, err := f.Library.Tracks(context.Background(), pls[0].Ref, "")
+	if err != nil || len(page.Tracks) == 0 {
+		t.Fatalf("tracks: %v", err)
+	}
+	tr := page.Tracks[0]
+	doc, err := f.Lyrics.Lyrics(context.Background(), tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc.Source != "fake" || len(doc.Lines) == 0 {
+		t.Fatalf("source %q, %d lines", doc.Source, len(doc.Lines))
+	}
+	for _, l := range doc.Lines {
+		if !text.IsClean(l.Text) || len([]rune(l.Text)) > text.MaxLyricLine {
+			t.Errorf("lyric line %q is not clean and capped", l.Text)
+		}
+	}
+}

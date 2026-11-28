@@ -6,7 +6,11 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
+	"unicode/utf8"
 
+	"github.com/stiffis/lazycider/internal/backend/backendtest"
+	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/text"
 )
 
@@ -147,6 +151,29 @@ func TestNET16_LyricsDocumentIsCapped(t *testing.T) {
 	for _, l := range strings.Split(got, "\n") {
 		if len([]rune(l)) > text.MaxLyricLine {
 			t.Fatalf("lyrics line has %d runes, cap is %d", len([]rune(l)), text.MaxLyricLine)
+		}
+	}
+}
+
+func TestTERM09_CiderTextClean(t *testing.T) {
+	backendtest.RunSuites(t, func(t *testing.T) backendtest.Harness {
+		h, _, _ := openHarness(t)
+		return h
+	}, "TextClean", "TextBounds")
+	h, d, _ := openHarness(t)
+	d.SetHostile(true)
+	tr := music.Track{Ref: music.ItemRef{Kind: music.KindSong, ID: "1"}, Title: "a", Duration: time.Minute}
+	d.SetPlaying(tr, time.Second, true)
+	doc, err := h.Backend.Facets().Lyrics.Lyrics(context.Background(), tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc.Source != displayName || len(doc.Lines) != 3 {
+		t.Fatalf("source %q, %d lines", doc.Source, len(doc.Lines))
+	}
+	for _, l := range doc.Lines {
+		if !text.IsClean(l.Text) || utf8.RuneCountInString(l.Text) > text.MaxLyricLine || strings.Contains(l.Text, "\x1b") {
+			t.Errorf("lyric line %q is not clean and capped", l.Text)
 		}
 	}
 }

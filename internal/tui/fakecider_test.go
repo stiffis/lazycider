@@ -538,7 +538,7 @@ const (
 	hostileLongTitle       = 10 << 10
 )
 
-var hostileKeys = map[string]bool{"name": true, "artistName": true, "albumName": true, "curatorName": true, "genreNames": true}
+var hostileKeys = map[string]bool{"name": true, "artistName": true, "albumName": true, "curatorName": true, "genreNames": true, "url": true}
 
 type hostileWriter struct {
 	http.ResponseWriter
