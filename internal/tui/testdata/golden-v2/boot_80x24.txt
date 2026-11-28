@@ -1,0 +1,25 @@
+=== frame 1: boot ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      

@@ -1,0 +1,13 @@
+=== frame 1: boot ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
