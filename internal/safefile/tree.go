@@ -63,5 +63,8 @@ func (t *Tree) OpenRegular(rel string, max int64, requireOwner bool) (*os.File, 
 func (t *Tree) Close() error { return t.root.Close() }
 
 func OpenRegularAbs(path string, max int64) (*os.File, os.FileInfo, error) {
-	return nil, nil, ErrUnsafe
+	if !filepath.IsAbs(path) || strings.IndexByte(path, 0) >= 0 {
+		return nil, nil, unsafeErr("path must be absolute")
+	}
+	return openFollow(filepath.Clean(path), max, ownerSelfOrRoot)
 }

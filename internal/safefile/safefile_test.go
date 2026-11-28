@@ -384,13 +384,194 @@ func TestREQ01FS_TreeRejectsEscapes(t *testing.T) {
 	}
 }
 
-func TestREQ01FS_StubsRefuse(t *testing.T) {
-	d := openTestDir(t)
-	if _, _, err := d.ReadManaged("f.json", 1, time.Millisecond); !errors.Is(err, ErrManaged) {
-		t.Fatalf("ReadManaged = %v", err)
+func outsideFile(t *testing.T, name string, data []byte, mode os.FileMode) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(p, data, 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if _, _, err := OpenRegularAbs("/etc/hostname", 1); !errors.Is(err, ErrUnsafe) {
-		t.Fatalf("OpenRegularAbs = %v", err)
+	if err := os.Chmod(p, mode); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func outsideFIFO(t *testing.T) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "pipe")
+	if err := syscall.Mkfifo(p, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestREQ02FS_ManagedFIFODoesNotHang(t *testing.T) {
+	d := openTestDir(t)
+	if err := os.Symlink(outsideFIFO(t), filepath.Join(d.Path(), "config.json")); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	_, _, err := d.ReadManaged("config.json", 64<<10, 2*time.Second)
+	if !errors.Is(err, ErrUnsafe) {
+		t.Fatalf("err = %v, want ErrUnsafe", err)
+	}
+	if el := time.Since(start); el > time.Second {
+		t.Fatalf("managed FIFO read took %v", el)
+	}
+}
+
+func TestREQ02FS_ManagedLinkAppliesTheDescriptorChecks(t *testing.T) {
+	d := openTestDir(t)
+	link := func(target string) {
+		t.Helper()
+		p := filepath.Join(d.Path(), "config.json")
+		os.Remove(p)
+		if err := os.Symlink(target, p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link(outsideFile(t, "ok.json", []byte(`{"version":1}`), 0o644))
+	b, id, err := d.ReadManaged("config.json", 64, time.Second)
+	if err != nil || string(b) != `{"version":1}` || id.Ino == 0 {
+		t.Fatalf("read = %q %+v %v", b, id, err)
+	}
+	link(outsideFile(t, "gw.json", []byte(`{}`), 0o664))
+	if _, _, err := d.ReadManaged("config.json", 64, time.Second); !errors.Is(err, ErrUnsafe) {
+		t.Fatalf("group-writable target: %v", err)
+	}
+	link(outsideFile(t, "big.json", make([]byte, 65), 0o600))
+	if _, _, err := d.ReadManaged("config.json", 64, time.Second); !errors.Is(err, ErrTooBig) {
+		t.Fatalf("oversize target: %v", err)
+	}
+	link(filepath.Join(t.TempDir(), "missing.json"))
+	if _, _, err := d.ReadManaged("config.json", 64, time.Second); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("dangling link: %v", err)
+	}
+	if err := d.WriteAtomic("plain.json", []byte("x")); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := d.ReadManaged("plain.json", 64, time.Second); !errors.Is(err, ErrUnsafe) {
+		t.Fatalf("regular file through ReadManaged: %v", err)
+	}
+}
+
+func TestREQ02FS_ManagedReadHonoursTheDeadline(t *testing.T) {
+	start := time.Now()
+	_, _, err := withDeadline(20*time.Millisecond, func() ([]byte, FileID, error) {
+		time.Sleep(time.Second)
+		return nil, FileID{}, nil
+	})
+	if !errors.Is(err, ErrTimeout) || time.Since(start) > 500*time.Millisecond {
+		t.Fatalf("err = %v after %v", err, time.Since(start))
+	}
+}
+
+func TestREQ03FS_TokenFileRules(t *testing.T) {
+	good := outsideFile(t, "token", []byte("tok"), 0o600)
+	f, fi, err := OpenRegularAbs(good, 4096)
+	if err != nil || fi.Size() != 3 {
+		t.Fatalf("owned 0600 file: %v", err)
+	}
+	f.Close()
+	cases := []struct {
+		name string
+		path string
+		want error
+	}{
+		{"relative", "token", ErrUnsafe},
+		{"nul", good + "\x00", ErrUnsafe},
+		{"group readable", outsideFile(t, "t640", []byte("tok"), 0o640), ErrUnsafe},
+		{"world readable", outsideFile(t, "t644", []byte("tok"), 0o644), ErrUnsafe},
+		{"too big", outsideFile(t, "tbig", make([]byte, 4097), 0o600), ErrTooBig},
+		{"fifo", outsideFIFO(t), ErrUnsafe},
+		{"directory", t.TempDir(), ErrUnsafe},
+	}
+	for _, c := range cases {
+		start := time.Now()
+		f, _, err := OpenRegularAbs(c.path, 4096)
+		if f != nil {
+			f.Close()
+		}
+		if !errors.Is(err, c.want) {
+			t.Errorf("%s: err = %v, want %v", c.name, err, c.want)
+		}
+		if time.Since(start) > time.Second {
+			t.Errorf("%s: blocked", c.name)
+		}
+	}
+	if fi, err := os.Stat("/etc/passwd"); err == nil && fi.Mode().Perm()&0o077 != 0 {
+		if f, _, err := OpenRegularAbs("/etc/passwd", 1<<20); !errors.Is(err, ErrUnsafe) {
+			if f != nil {
+				f.Close()
+			}
+			t.Errorf("root-owned world-readable file accepted: %v", err)
+		}
+	}
+}
+
+func TestREQ03FS_RootCredentialModes(t *testing.T) {
+	for _, c := range []struct {
+		uid  uint32
+		perm os.FileMode
+		ok   bool
+	}{
+		{0, 0o400, true}, {0, 0o440, true}, {0, 0o600, true}, {0, 0o644, false}, {0, 0o444, false},
+		{euid(), 0o600, true}, {euid(), 0o400, true}, {euid(), 0o640, false}, {euid() + 1, 0o600, euid()+1 == 0},
+	} {
+		err := checkFollowedPerm(c.uid, c.perm)
+		if (err == nil) != c.ok {
+			t.Errorf("uid %d mode %o: err = %v", c.uid, c.perm, err)
+		}
+	}
+}
+
+func TestREQ03FS_ReadPrivateTightensAnExposedFile(t *testing.T) {
+	d := openTestDir(t)
+	p := filepath.Join(d.Path(), "cider.token")
+	if err := os.WriteFile(p, []byte("tok"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(p, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	b, _, exposed, err := d.ReadPrivate("cider.token", 4096)
+	if err != nil || string(b) != "tok" || !exposed {
+		t.Fatalf("read = %q exposed=%v %v", b, exposed, err)
+	}
+	if fi, _ := os.Stat(p); fi.Mode().Perm() != 0o600 {
+		t.Fatalf("mode = %o, want 0600", fi.Mode().Perm())
+	}
+	if _, _, exposed, err := d.ReadPrivate("cider.token", 4096); err != nil || exposed {
+		t.Fatalf("second read exposed=%v %v", exposed, err)
+	}
+	if err := os.Chmod(p, 0o666); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := d.ReadPrivate("cider.token", 4096); !errors.Is(err, ErrUnsafe) {
+		t.Fatalf("world-writable token: %v", err)
+	}
+}
+
+func TestOpenDirIfExistsNeverCreates(t *testing.T) {
+	parent := t.TempDir()
+	if _, err := OpenDirIfExists(parent, "secrets"); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("err = %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(parent, "secrets")); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatal("OpenDirIfExists created the directory")
+	}
+}
+
+func TestFS09_SyncsCountsDirectoryFsyncs(t *testing.T) {
+	d := openTestDir(t)
+	if err := d.WriteAtomic("f.json", []byte("a")); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.WriteAtomic("f.json", []byte("a")); err != nil {
+		t.Fatal(err)
+	}
+	if n := d.Syncs(); n != 1 {
+		t.Fatalf("Syncs = %d, want 1", n)
 	}
 }
 

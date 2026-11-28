@@ -203,7 +203,28 @@ func (d *Dir) ReadFile(name string, max int64) ([]byte, FileID, error) {
 }
 
 func (d *Dir) ReadManaged(name string, max int64, deadline time.Duration) ([]byte, FileID, error) {
-	return nil, FileID{}, ErrManaged
+	if err := checkName(name); err != nil {
+		return nil, FileID{}, err
+	}
+	li, err := d.root.Lstat(name)
+	if err != nil {
+		return nil, FileID{}, err
+	}
+	if li.Mode()&fs.ModeSymlink == 0 {
+		return nil, FileID{}, unsafeErr("not a managed link")
+	}
+	return withDeadline(deadline, func() ([]byte, FileID, error) {
+		f, fi, err := openFollow(filepath.Join(d.path, name), max, ownerSelf)
+		if err != nil {
+			return nil, FileID{}, err
+		}
+		defer f.Close()
+		b, err := readCapped(f, max)
+		if err != nil {
+			return nil, FileID{}, err
+		}
+		return b, idOf(fi), nil
+	})
 }
 
 func (d *Dir) OpenRegular(name string, max int64) (*os.File, os.FileInfo, error) {
