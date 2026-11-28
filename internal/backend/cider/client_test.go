@@ -54,7 +54,8 @@ func TestAuthenticationForCider318AndLegacyOverride(t *testing.T) {
 			if err := c.PlayPause(context.Background()); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := c.runV3(context.Background(), "/v1/me/library/playlists"); err != nil {
+			var page amPage
+			if _, err := c.runV3(context.Background(), "/v1/me/library/playlists", &page); err != nil {
 				t.Fatal(err)
 			}
 		})
@@ -94,13 +95,15 @@ func TestRedirectsKeepTokenOnOriginalOrigin(t *testing.T) {
 }
 
 func TestResponseSizeBound(t *testing.T) {
-	_, err := readResponseBody(strings.NewReader(strings.Repeat("x", maxResponseBytes+1)))
-	if err == nil {
-		t.Fatal("oversized response accepted")
+	c := New("http://cider.test", "")
+	body := `{"info":null,"pad":"` + strings.Repeat("x", maxPlaybackBody) + `"}`
+	c.http.Transport = mockTransport(func(*http.Request) (*http.Response, error) { return reply(200, body), nil })
+	if _, err := c.NowPlaying(context.Background()); err == nil || !strings.Contains(err.Error(), "64 KiB") {
+		t.Fatalf("oversized playback body: %v", err)
 	}
-	b, err := readResponseBody(strings.NewReader("{}"))
-	if err != nil || string(b) != "{}" {
-		t.Fatal("normal response rejected")
+	c.http.Transport = mockTransport(func(*http.Request) (*http.Response, error) { return reply(200, `{"info":null}`), nil })
+	if _, err := c.NowPlaying(context.Background()); err != nil {
+		t.Fatalf("normal response rejected: %v", err)
 	}
 }
 

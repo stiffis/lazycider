@@ -181,7 +181,7 @@ func TestRES07_ControlsAndPollsJumpAheadOfPagination(t *testing.T) {
 		"run-v3 /v1/me/library/playlists/p/tracks?limit=100",
 		"POST /api/v1/playback/playpause",
 		"GET /api/v1/playback/now-playing",
-		"run-v3 /v1/me/library/playlists/p/tracks?offset=1",
+		"run-v3 /v1/me/library/playlists/p/tracks?offset=1\\u0026limit=100",
 	}
 	if strings.Join(order, "|") != strings.Join(want, "|") {
 		t.Fatalf("order = %q, want %q", order, want)

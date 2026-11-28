@@ -3,7 +3,6 @@ package cider
 import (
 	"context"
 	"encoding/json"
-	"net/url"
 	"strings"
 
 	"github.com/stiffis/lazycider/internal/music"
@@ -34,7 +33,15 @@ func cleanLyricsText(s string) string {
 }
 
 func (c *Client) ciderLyrics(ctx context.Context, trackID string) (string, error) {
-	body, err := c.get(ctx, prioBulk, "/api/v1/lyrics/"+url.PathEscape(trackID))
+	id, ok := segment(trackID)
+	if !ok {
+		return "", ErrMissingTrackID
+	}
+	var body []byte
+	err := c.get(ctx, prioBulk, "/api/v1/lyrics/"+id, maxLyricsBody, func(b []byte) error {
+		body = b
+		return nil
+	})
 	if err != nil {
 		return "", err
 	}

@@ -86,7 +86,41 @@ func (c *Client) bind(value secret.Secret) {
 
 func (c *Client) Warning() string { return c.warning }
 
-func (c *Client) send(ctx context.Context, method, path string, payload []byte) ([]byte, int, error) {
+type capReader struct {
+	r    io.Reader
+	left int64
+	n    int64
+	over bool
+}
+
+func (c *capReader) Read(p []byte) (int, error) {
+	if c.left <= 0 {
+		var one [1]byte
+		n, err := c.r.Read(one[:])
+		if n > 0 {
+			c.over = true
+			return 0, errOverCap
+		}
+		return 0, err
+	}
+	if int64(len(p)) > c.left {
+		p = p[:c.left]
+	}
+	n, err := c.r.Read(p)
+	c.left -= int64(n)
+	c.n += int64(n)
+	return n, err
+}
+
+func readAll(dst *[]byte) func(io.Reader) error {
+	return func(r io.Reader) error {
+		b, err := io.ReadAll(r)
+		*dst = b
+		return err
+	}
+}
+
+func (c *Client) send(ctx context.Context, method, path string, payload []byte, limit int64, in func(io.Reader) error) (int, int64, error) {
 	wctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), c.tr.wire)
 	defer cancel()
 	var body io.Reader
@@ -95,7 +129,7 @@ func (c *Client) send(ctx context.Context, method, path string, payload []byte) 
 	}
 	req, err := http.NewRequestWithContext(wctx, method, httpx.Join(c.base, path).String(), body)
 	if err != nil {
-		return nil, 0, err
+		return 0, 0, err
 	}
 	httpx.Authorize(req, c.auth)
 	req.Header.Set("Accept", "application/json")
@@ -104,99 +138,101 @@ func (c *Client) send(ctx context.Context, method, path string, payload []byte) 
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return nil, 0, err
+		return 0, 0, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, resp.StatusCode, httpx.NewStatusError(resp.StatusCode, resp.Body, c.auth.Cred.Value)
+		return resp.StatusCode, 0, httpx.NewStatusError(resp.StatusCode, resp.Body, c.auth.Cred.Value)
 	}
-	b, err := readResponseBody(resp.Body)
-	if err != nil {
-		return nil, resp.StatusCode, err
+	cr := capReader{r: resp.Body, left: limit}
+	if in != nil {
+		err = in(&cr)
 	}
-	return b, resp.StatusCode, nil
+	if cr.over {
+		return resp.StatusCode, cr.n, sizeExceeded(limit)
+	}
+	return resp.StatusCode, cr.n, err
 }
 
-func (c *Client) fetch(ctx context.Context, path string) ([]byte, int, error) {
+func (c *Client) fetch(ctx context.Context, path string, limit int64, decode func([]byte) error) (int, error) {
 	if err := c.tr.waitSettle(ctx); err != nil {
-		return nil, 0, err
+		return 0, err
 	}
 	for attempt := 1; ; attempt++ {
-		body, status, err := c.send(ctx, http.MethodGet, path, nil)
-		if err != nil || validPlaybackResponse(path, body) {
-			return body, status, err
+		var body []byte
+		status, _, err := c.send(ctx, http.MethodGet, path, nil, limit, readAll(&body))
+		if err != nil {
+			return status, err
+		}
+		if decode == nil {
+			return status, nil
+		}
+		err = decode(body)
+		if !errors.Is(err, errShape) {
+			return status, err
 		}
 		if attempt == shapeAttempts {
-			return nil, status, protocol("unexpected Cider response for " + opFor(path))
+			return status, protocol("unexpected Cider response for " + opFor(path))
 		}
 		if err := c.tr.sleep(ctx, c.tr.retryGap); err != nil {
-			return nil, status, err
+			return status, err
 		}
 	}
 }
 
-func (c *Client) push(ctx context.Context, path string, payload any) ([]byte, int, error) {
+func (c *Client) push(ctx context.Context, path string, payload any, out *[]byte) (int, error) {
 	b, err := json.Marshal(payload)
 	if err != nil {
-		return nil, 0, err
+		return 0, err
 	}
 	if err := c.tr.waitSettle(ctx); err != nil {
-		return nil, 0, err
+		return 0, err
 	}
-	body, status, err := c.send(ctx, http.MethodPost, path, b)
+	var body []byte
+	status, _, err := c.send(ctx, http.MethodPost, path, b, maxControlBody, readAll(&body))
 	if err != nil {
-		return body, status, err
+		return status, err
 	}
 	c.tr.settled()
 	if t := bytes.TrimSpace(body); len(t) > 0 && !json.Valid(t) {
-		return nil, status, protocol("unexpected Cider response for " + opFor(path))
+		return status, protocol("unexpected Cider response for " + opFor(path))
 	}
-	return body, status, nil
+	if out != nil {
+		*out = body
+	}
+	return status, nil
 }
 
-func (c *Client) amapi(ctx context.Context, path string) (map[string]any, error) {
+func (c *Client) amapi(ctx context.Context, path string, v any) (int64, error) {
 	b, err := json.Marshal(map[string]string{"path": path})
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	if err := c.tr.waitSettle(ctx); err != nil {
-		return nil, err
+		return 0, err
 	}
-	body, _, err := c.send(ctx, http.MethodPost, "/api/v1/amapi/run-v3", b)
+	var body []byte
+	_, n, err := c.send(ctx, http.MethodPost, "/api/v1/amapi/run-v3", b, maxPageBody, readAll(&body))
 	if err != nil {
-		return nil, err
+		return n, err
 	}
-	var root map[string]any
-	if err := json.Unmarshal(body, &root); err != nil {
-		return nil, protocol("invalid run-v3 body")
-	}
-	return root, nil
+	return n, decodeRunV3(body, v)
 }
 
-func (c *Client) get(ctx context.Context, p prio, path string) ([]byte, error) {
-	var out []byte
+func (c *Client) get(ctx context.Context, p prio, path string, limit int64, decode func([]byte) error) error {
 	err := c.tr.hold(ctx, p, func(ctx context.Context) error {
-		b, _, err := c.fetch(ctx, path)
-		out = b
+		_, err := c.fetch(ctx, path, limit, decode)
 		return err
 	})
-	if err != nil {
-		return nil, c.fail(opFor(path), err)
-	}
-	return out, nil
+	return c.fail(opFor(path), err)
 }
 
-func (c *Client) post(ctx context.Context, path string, payload any) ([]byte, error) {
-	var out []byte
+func (c *Client) post(ctx context.Context, path string, payload any) error {
 	err := c.tr.hold(ctx, prioControl, func(ctx context.Context) error {
-		b, _, err := c.push(ctx, path, payload)
-		out = b
+		_, err := c.push(ctx, path, payload, nil)
 		return err
 	})
-	if err != nil {
-		return nil, c.fail(opFor(path), err)
-	}
-	return out, nil
+	return c.fail(opFor(path), err)
 }
 
 func (c *Client) doGET(path string) ([]byte, int, error) {
@@ -204,7 +240,10 @@ func (c *Client) doGET(path string) ([]byte, int, error) {
 	var status int
 	err := c.tr.hold(context.Background(), prioBulk, func(ctx context.Context) error {
 		var err error
-		body, status, err = c.fetch(ctx, path)
+		status, err = c.fetch(ctx, path, maxPlaybackBody, func(b []byte) error {
+			body = b
+			return shapeOf(path, b)
+		})
 		return err
 	})
 	return body, status, c.fail(opFor(path), err)
@@ -215,149 +254,106 @@ func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
 	var status int
 	err := c.tr.hold(context.Background(), prioBulk, func(ctx context.Context) error {
 		var err error
-		body, status, err = c.push(ctx, path, payload)
+		status, err = c.push(ctx, path, payload, &body)
 		return err
 	})
 	return body, status, c.fail(opFor(path), err)
 }
 
-func (c *Client) runV3(ctx context.Context, path string) (map[string]any, error) {
-	var out map[string]any
+func (c *Client) runV3(ctx context.Context, path string, v any) (int64, error) {
+	var n int64
 	err := c.tr.hold(ctx, prioBulk, func(ctx context.Context) error {
-		root, err := c.amapi(ctx, path)
-		out = root
+		var err error
+		n, err = c.amapi(ctx, path, v)
 		return err
 	})
 	if err != nil {
-		return nil, c.fail(opRunV3, err)
+		return n, c.fail(opRunV3, err)
 	}
-	return out, nil
+	return n, nil
 }
 
-func normalizeArtworkURL(raw string) string {
-	if strings.TrimSpace(raw) == "" {
-		return ""
-	}
-	replaced := strings.ReplaceAll(raw, "{w}", "600")
-	replaced = strings.ReplaceAll(replaced, "{h}", "600")
-	replaced = strings.ReplaceAll(replaced, "{f}", "jpg")
-	return replaced
-}
-
-func parseRunV3DataAndNext(root map[string]any) ([]map[string]any, string) {
-	if root == nil {
-		return nil, ""
-	}
-
-	container := root
-	if dataObj, ok := root["data"].(map[string]any); ok {
-		container = dataObj
-	}
-
-	raw, _ := container["data"].([]any)
-	rows := make([]map[string]any, 0, len(raw))
-	for _, it := range raw {
-		if m, ok := it.(map[string]any); ok {
-			rows = append(rows, m)
+func (c *Client) pages(ctx context.Context, path string, each func([]amResource)) error {
+	original := path
+	seen := make(map[string]struct{}, 2)
+	rows, size := 0, int64(0)
+	for page := 0; page < maxPages; page++ {
+		if _, dup := seen[path]; dup || !strings.HasPrefix(path, "/v1/") {
+			return c.fail(opRunV3, protocol("invalid or repeated pagination path"))
 		}
-	}
-	next, _ := container["next"].(string)
-	return rows, next
-}
-
-func extractMapAny(m map[string]any, path ...string) any {
-	var cur any = m
-	for _, p := range path {
-		switch node := cur.(type) {
-		case map[string]any:
-			cur = node[p]
-		case []any:
-			if p == "0" && len(node) > 0 {
-				cur = node[0]
-			} else {
-				return nil
-			}
-		default:
+		seen[path] = struct{}{}
+		var p amPage
+		n, err := c.runV3(ctx, path, &p)
+		if err != nil {
+			return err
+		}
+		rows += len(p.rows)
+		size += n
+		switch {
+		case rows > maxTotalRows:
+			return c.fail(opRunV3, protocol("more than "+strconv.Itoa(maxTotalRows)+" rows across pages"))
+		case size > maxTotalBytes:
+			return c.fail(opRunV3, protocol("pages exceed "+sizeLabel(maxTotalBytes)+" in total"))
+		}
+		each(p.rows)
+		next := strings.TrimSpace(p.nextPath())
+		if next == "" {
 			return nil
 		}
-	}
-	return cur
-}
-
-func extractMapString(m map[string]any, path ...string) string {
-	v := extractMapAny(m, path...)
-	s, _ := v.(string)
-	return s
-}
-
-func anyToInt64(v any) (int64, bool) {
-	switch n := v.(type) {
-	case int:
-		return int64(n), true
-	case int64:
-		return n, true
-	case float64:
-		return int64(n), true
-	case string:
-		i, err := strconv.ParseInt(strings.TrimSpace(n), 10, 64)
-		if err == nil {
-			return i, true
+		if err := ctx.Err(); err != nil {
+			return c.fail(opRunV3, err)
 		}
-	case json.Number:
-		i, err := n.Int64()
-		if err == nil {
-			return i, true
-		}
+		path = keepLimit(next, original)
 	}
-	return 0, false
+	return c.fail(opRunV3, protocol("more than "+strconv.Itoa(maxPages)+" pages"))
 }
 
-const (
-	opRunV3          = "amapi/run-v3"
-	maxResponseBytes = 8 * 1024 * 1024
-)
+const opRunV3 = "amapi/run-v3"
 
-func readResponseBody(r io.Reader) ([]byte, error) {
-	body, err := io.ReadAll(io.LimitReader(r, maxResponseBytes+1))
-	if err != nil {
-		return nil, err
-	}
-	if len(body) > maxResponseBytes {
-		return nil, sizeExceeded(maxResponseBytes)
-	}
-	return body, nil
-}
-
-func validPlaybackResponse(path string, body []byte) bool {
+func shapeOf(path string, body []byte) error {
 	field := ""
 	switch path {
 	case "/api/v1/playback/now-playing":
 		field = "info"
 	case "/api/v1/playback/is-playing":
 		field = "is_playing"
-	case "/api/v1/playback/autoplay":
+	case "/api/v1/playback/autoplay", "/api/v1/playback/shuffle-mode", "/api/v1/playback/repeat-mode":
 		field = "value"
 	case "/api/v1/playback/volume":
 		field = "volume"
 	case "/api/v1/playback/queue":
-		var rows []json.RawMessage
-		return json.Unmarshal(body, &rows) == nil
+		t := bytes.TrimLeft(body, " \t\r\n")
+		if len(t) == 0 || t[0] != '[' || !json.Valid(t) {
+			return errShape
+		}
+		return nil
 	default:
-		return true
+		return nil
 	}
 	var envelope map[string]json.RawMessage
 	if json.Unmarshal(body, &envelope) != nil {
-		return false
+		return errShape
 	}
 	raw := strings.TrimSpace(string(envelope[field]))
+	ok := true
 	switch field {
 	case "info":
-		return raw == "null" || strings.HasPrefix(raw, "{")
-	case "is_playing", "value":
-		return raw == "true" || raw == "false"
+		ok = raw == "null" || strings.HasPrefix(raw, "{")
+	case "is_playing":
+		ok = raw == "true" || raw == "false"
+	case "value":
+		if path == "/api/v1/playback/autoplay" {
+			ok = raw == "true" || raw == "false"
+		} else {
+			_, err := strconv.ParseFloat(raw, 64)
+			ok = err == nil
+		}
 	case "volume":
 		_, err := strconv.ParseFloat(strings.Trim(raw, "\""), 64)
-		return err == nil
+		ok = err == nil
 	}
-	return true
+	if !ok {
+		return errShape
+	}
+	return nil
 }

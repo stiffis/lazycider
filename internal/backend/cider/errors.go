@@ -15,6 +15,8 @@ import (
 var (
 	ErrMissingTrackID = errors.New("missing track id")
 	ErrEmptyLyrics    = errors.New("empty lyrics")
+	errShape          = errors.New("unexpected response shape")
+	errOverCap        = errors.New("response over its cap")
 )
 
 type protoError struct{ reason string }
