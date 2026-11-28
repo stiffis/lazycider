@@ -57,7 +57,7 @@ type playbackLoadedMsg struct {
 }
 
 type playlistsLoadedMsg struct {
-	playlists []music.Playlist
+	playlists []music.LegacyPlaylist
 	err       error
 }
 

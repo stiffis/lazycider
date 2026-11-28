@@ -13,14 +13,14 @@ type NowPlaying struct {
 	RepeatMode   int
 }
 
-type Playlist struct {
+type LegacyPlaylist struct {
 	ArtworkURL string
 	ID         string
 	Name       string
 	URL        string
 }
 
-type Track struct {
+type LegacyTrack struct {
 	Type       string
 	ID         string
 	Title      string
@@ -47,5 +47,5 @@ type SearchDetail struct {
 	Subtitle    string
 	Description string
 	ArtworkURL  string
-	Tracks      []Track
+	Tracks      []LegacyTrack
 }

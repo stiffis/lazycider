@@ -213,7 +213,7 @@ func searchSongsCmd(client *cider.Client, query string) tea.Cmd {
 					ArtworkURL: strings.TrimSpace(it.ArtworkURL),
 					Title:      strings.TrimSpace(it.Title),
 					Artist:     artist,
-					Duration:   formatTrackDuration(music.Track{DurationMS: it.DurationMS}),
+					Duration:   formatTrackDuration(music.LegacyTrack{DurationMS: it.DurationMS}),
 					Kind:       it.Type,
 				})
 			}
@@ -242,7 +242,7 @@ func fetchSearchDetailCmd(client *cider.Client, kind, id string) tea.Cmd {
 	}
 }
 
-func centerRowsFromTracks(tracks []music.Track, emptyTitle, emptySubtitle string) []centerSongRow {
+func centerRowsFromTracks(tracks []music.LegacyTrack, emptyTitle, emptySubtitle string) []centerSongRow {
 	rows := make([]centerSongRow, 0, len(tracks))
 	for _, t := range tracks {
 		artist := strings.TrimSpace(t.Artist)
@@ -391,7 +391,7 @@ func formatClock(seconds float64) string {
 	return strconv.Itoa(min) + ":" + strconv.Itoa(sec)
 }
 
-func formatTrackDuration(t music.Track) string {
+func formatTrackDuration(t music.LegacyTrack) string {
 	if t.DurationMS <= 0 {
 		return ""
 	}

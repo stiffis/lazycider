@@ -127,7 +127,7 @@ type Model struct {
 	searchReturnSelected  int
 	searchReturnTop       int
 
-	playlists          []music.Playlist
+	playlists          []music.LegacyPlaylist
 	activePlaylistURL  string
 	playlistCache      map[string][]centerSongRow
 	activePlaylistID   string
@@ -539,14 +539,14 @@ func (m *Model) moveCenterSelection(delta, visible int) {
 	m.ensureCenterViewport(visible)
 }
 
-func (m Model) selectedPlaylist() (music.Playlist, bool) {
+func (m Model) selectedPlaylist() (music.LegacyPlaylist, bool) {
 	rows := m.leftVisibleRows()
 	if m.leftSelected < 0 || m.leftSelected >= len(rows) {
-		return music.Playlist{}, false
+		return music.LegacyPlaylist{}, false
 	}
 	row := rows[m.leftSelected]
 	if row.IsModule || row.ItemIdx < 0 || row.ItemIdx >= len(m.playlists) {
-		return music.Playlist{}, false
+		return music.LegacyPlaylist{}, false
 	}
 	return m.playlists[row.ItemIdx], true
 }

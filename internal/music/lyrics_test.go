@@ -1,6 +1,9 @@
 package music
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestParseLyricsAndFollowPosition(t *testing.T) {
 	doc := ParseLyrics("[offset:+50]\n[00:01.20]First\n[00:03.005][00:04.00]Again\n[00:05.00]", "LRCLIB")
@@ -24,5 +27,36 @@ func TestParseLyricsMergesSimultaneousVocals(t *testing.T) {
 	doc := ParseLyrics("[00:01.00]Lead\n[00:01.00]Backing", "test")
 	if len(doc.Lines) != 1 || doc.Lines[0].Text != "Lead\nBacking" {
 		t.Fatalf("simultaneous lines = %+v", doc.Lines)
+	}
+}
+
+func TestInvariantB22_NextChangeFollowsActiveLine(t *testing.T) {
+	doc := ParseLyrics("[00:01.00]a\n[00:03.50]b\n[00:03.50]c\n[00:07.00]d", "test")
+	for _, tc := range []struct {
+		pos  time.Duration
+		want time.Duration
+		ok   bool
+	}{
+		{0, time.Second, true},
+		{-time.Second, 2 * time.Second, true},
+		{999 * time.Millisecond, time.Millisecond, true},
+		{time.Second, 2500 * time.Millisecond, true},
+		{3500 * time.Millisecond, 3500 * time.Millisecond, true},
+		{7 * time.Second, 0, false},
+		{time.Hour, 0, false},
+	} {
+		got, ok := doc.NextChange(tc.pos)
+		if got != tc.want || ok != tc.ok {
+			t.Errorf("NextChange(%v) = %v, %v; want %v, %v", tc.pos, got, ok, tc.want, tc.ok)
+		}
+		if ok {
+			at := tc.pos + got
+			if doc.ActiveLine(at.Milliseconds()) == doc.ActiveLine(tc.pos.Milliseconds()) {
+				t.Errorf("ActiveLine does not change at %v", at)
+			}
+		}
+	}
+	if _, ok := (Lyrics{Text: "plain"}).NextChange(0); ok {
+		t.Error("unsynced lyrics have a next change")
 	}
 }

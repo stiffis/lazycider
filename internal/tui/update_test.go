@@ -70,7 +70,7 @@ func TestAlbumSearchResultOpensPlayableTrackPageAndReturnsToSearch(t *testing.T)
 
 	next, _ = m.Update(searchDetailLoadedMsg{
 		kind: "albums", id: "album-1",
-		detail: music.SearchDetail{Type: "albums", Title: "Album One", Subtitle: "Artist One", Tracks: []music.Track{
+		detail: music.SearchDetail{Type: "albums", Title: "Album One", Subtitle: "Artist One", Tracks: []music.LegacyTrack{
 			{ID: "song-1", Type: "songs", Title: "First Song", Artist: "Artist One", DurationMS: 185000},
 			{ID: "song-2", Type: "songs", Title: "Second Song", Artist: "Artist One", DurationMS: 201000},
 		}},
@@ -108,7 +108,7 @@ func TestArtistDetailUsesTopSongsAndIgnoresLateArtwork(t *testing.T) {
 	m.searchActive = true
 	m.beginCatalogDetail(centerSongRow{ID: "artist-1", Kind: "artists", Title: "Artist One"})
 	next, _ := m.Update(searchDetailLoadedMsg{kind: "artists", id: "artist-1", detail: music.SearchDetail{
-		Type: "artists", Title: "Artist One", Subtitle: "Rock", Tracks: []music.Track{{ID: "top-1", Type: "songs", Title: "Top Song"}},
+		Type: "artists", Title: "Artist One", Subtitle: "Rock", Tracks: []music.LegacyTrack{{ID: "top-1", Type: "songs", Title: "Top Song"}},
 	}})
 	m = next.(Model)
 	if m.centerTitle != "Top songs · Artist One" || m.centerSongs[0].ID != "top-1" {
@@ -468,7 +468,7 @@ func TestStartupReadsStateBeforeNetworkAndNeverOverwritesEarly(t *testing.T) {
 	if _, ok := m.Init()().(appStateLoadedMsg); !ok {
 		t.Fatal("Init starts work before state load")
 	}
-	next, cmd := m.Update(playlistsLoadedMsg{playlists: []music.Playlist{{ID: "x", Name: "X"}}})
+	next, cmd := m.Update(playlistsLoadedMsg{playlists: []music.LegacyPlaylist{{ID: "x", Name: "X"}}})
 	m = next.(Model)
 	if cmd != nil {
 		t.Fatal("playlist arrival scheduled an early write")
@@ -484,7 +484,7 @@ func TestStartupReadsStateBeforeNetworkAndNeverOverwritesEarly(t *testing.T) {
 
 func TestDuplicatePlaylistNamesKeepTheirIDs(t *testing.T) {
 	m := readyModel()
-	next, _ := m.Update(playlistsLoadedMsg{playlists: []music.Playlist{{ID: "A", Name: "Same"}, {ID: "B", Name: "Same"}}})
+	next, _ := m.Update(playlistsLoadedMsg{playlists: []music.LegacyPlaylist{{ID: "A", Name: "Same"}, {ID: "B", Name: "Same"}}})
 	m = next.(Model)
 	for i, id := range []string{"A", "B"} {
 		m.leftSelected = i + 1
@@ -497,7 +497,7 @@ func TestDuplicatePlaylistNamesKeepTheirIDs(t *testing.T) {
 
 func TestFirstRunFocusesFirstPlaylist(t *testing.T) {
 	m := readyModel()
-	next, _ := m.Update(playlistsLoadedMsg{playlists: []music.Playlist{{ID: "first", Name: "First"}}})
+	next, _ := m.Update(playlistsLoadedMsg{playlists: []music.LegacyPlaylist{{ID: "first", Name: "First"}}})
 	m = next.(Model)
 	if m.focus != PanelLeft || m.leftSelected != 1 {
 		t.Fatalf("first playlist is not ready to open: focus=%v selection=%d", m.focus, m.leftSelected)
@@ -645,7 +645,7 @@ func BenchmarkViewAfterNavigation(b *testing.B) {
 	m := readyModel()
 	m.activePlaylistID, m.activePlaylistName = "playlist", "Benchmark playlist"
 	m.heroSelected = false
-	m.playlists = make([]music.Playlist, 55)
+	m.playlists = make([]music.LegacyPlaylist, 55)
 	m.leftModules[0].Items = make([]string, len(m.playlists))
 	m.centerSongs = make([]centerSongRow, 80)
 	m.upNext = make([]upNextRow, 30)

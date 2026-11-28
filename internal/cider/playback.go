@@ -223,7 +223,7 @@ func (c *Client) SetVolumePercent(percent int) error {
 	return err
 }
 
-func (c *Client) QueueTracks() ([]music.Track, int, error) {
+func (c *Client) QueueTracks() ([]music.LegacyTrack, int, error) {
 	body, _, err := c.doGET("/api/v1/playback/queue")
 	if err != nil {
 		return nil, -1, err
@@ -234,7 +234,7 @@ func (c *Client) QueueTracks() ([]music.Track, int, error) {
 		return nil, -1, err
 	}
 
-	out := make([]music.Track, 0, len(raw))
+	out := make([]music.LegacyTrack, 0, len(raw))
 	currentIndex := -1
 	for _, item := range raw {
 		title := text.Clean(extractMapString(item, "attributes", "name"), text.MaxName)
@@ -261,7 +261,7 @@ func (c *Client) QueueTracks() ([]music.Track, int, error) {
 				isCurrent = true
 			}
 		}
-		out = append(out, music.Track{ID: id, Title: title, Artist: artist, Album: album, DurationMS: dur, URL: url})
+		out = append(out, music.LegacyTrack{ID: id, Title: title, Artist: artist, Album: album, DurationMS: dur, URL: url})
 		if isCurrent && currentIndex < 0 {
 			currentIndex = len(out) - 1
 		}

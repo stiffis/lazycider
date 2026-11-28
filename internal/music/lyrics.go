@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type LyricLine struct {
@@ -65,4 +66,13 @@ func ParseLyrics(text, source string) Lyrics {
 // ActiveLine also handles backwards seeks and the intro before the first cue.
 func (d Lyrics) ActiveLine(positionMS int64) int {
 	return sort.Search(len(d.Lines), func(i int) bool { return d.Lines[i].StartMS > positionMS }) - 1
+}
+
+func (d Lyrics) NextChange(pos time.Duration) (time.Duration, bool) {
+	ms := pos.Milliseconds()
+	i := sort.Search(len(d.Lines), func(i int) bool { return d.Lines[i].StartMS > ms })
+	if i == len(d.Lines) {
+		return 0, false
+	}
+	return time.Duration(d.Lines[i].StartMS)*time.Millisecond - pos, true
 }

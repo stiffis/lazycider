@@ -9,24 +9,24 @@ import (
 	"github.com/stiffis/lazycider/internal/text"
 )
 
-func (c *Client) ListLibraryPlaylists() ([]music.Playlist, error) {
+func (c *Client) ListLibraryPlaylists() ([]music.LegacyPlaylist, error) {
 	items, err := c.resourcePages("/v1/me/library/playlists?limit=100")
 	if err != nil {
 		return nil, err
 	}
-	out := make([]music.Playlist, 0, len(items))
+	out := make([]music.LegacyPlaylist, 0, len(items))
 	for _, it := range items {
 		name := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
 		id := strings.TrimSpace(extractMapString(it, "id"))
 		if name == "" || id == "" {
 			continue
 		}
-		out = append(out, music.Playlist{ArtworkURL: normalizeArtworkURL(extractMapString(it, "attributes", "artwork", "url")), ID: id, Name: name, URL: strings.TrimSpace(extractMapString(it, "attributes", "url"))})
+		out = append(out, music.LegacyPlaylist{ArtworkURL: normalizeArtworkURL(extractMapString(it, "attributes", "artwork", "url")), ID: id, Name: name, URL: strings.TrimSpace(extractMapString(it, "attributes", "url"))})
 	}
 	return out, nil
 }
 
-func (c *Client) ListPlaylistTracks(playlistID string) ([]music.Track, error) {
+func (c *Client) ListPlaylistTracks(playlistID string) ([]music.LegacyTrack, error) {
 	id := strings.TrimSpace(playlistID)
 	if id == "" {
 		return nil, fmt.Errorf("missing playlist id")

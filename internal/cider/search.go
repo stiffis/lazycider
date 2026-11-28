@@ -80,15 +80,15 @@ func (c *Client) SearchDetail(kind, id string) (music.SearchDetail, error) {
 	}
 }
 
-func (c *Client) SearchSongs(query string, limit int) ([]music.Track, error) {
+func (c *Client) SearchSongs(query string, limit int) ([]music.LegacyTrack, error) {
 	buckets, err := c.SearchAll(query, limit)
 	if err != nil {
 		return nil, err
 	}
 	results := buckets["songs"]
-	out := make([]music.Track, 0, len(results))
+	out := make([]music.LegacyTrack, 0, len(results))
 	for _, r := range results {
-		out = append(out, music.Track{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, URL: r.URL, DurationMS: r.DurationMS})
+		out = append(out, music.LegacyTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, URL: r.URL, DurationMS: r.DurationMS})
 	}
 	return out, nil
 }
@@ -212,7 +212,7 @@ func (c *Client) fetchArtistDetail(storefront, id string) (music.SearchDetail, e
 	return detail, nil
 }
 
-func (c *Client) fetchTracksPage(path string) ([]music.Track, error) {
+func (c *Client) fetchTracksPage(path string) ([]music.LegacyTrack, error) {
 	items, err := c.resourcePages(path)
 	if err != nil {
 		return nil, err
@@ -220,7 +220,7 @@ func (c *Client) fetchTracksPage(path string) ([]music.Track, error) {
 	return tracksFromItems(items, path), nil
 }
 
-func (c *Client) fetchTracksPageLimit(path string, limit int) ([]music.Track, error) {
+func (c *Client) fetchTracksPageLimit(path string, limit int) ([]music.LegacyTrack, error) {
 	root, err := c.runV3(path)
 	if err != nil {
 		return nil, err
@@ -232,8 +232,8 @@ func (c *Client) fetchTracksPageLimit(path string, limit int) ([]music.Track, er
 	return tracksFromItems(items, path), nil
 }
 
-func tracksFromItems(items []map[string]any, path string) []music.Track {
-	out := make([]music.Track, 0, len(items))
+func tracksFromItems(items []map[string]any, path string) []music.LegacyTrack {
+	out := make([]music.LegacyTrack, 0, len(items))
 	for _, it := range items {
 		title := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)
 		if title == "" {
@@ -247,7 +247,7 @@ func tracksFromItems(items []map[string]any, path string) []music.Track {
 				kind = "library-songs"
 			}
 		}
-		out = append(out, music.Track{
+		out = append(out, music.LegacyTrack{
 			ID: strings.TrimSpace(extractMapString(it, "id")), Type: kind, Title: title,
 			Artist: text.Clean(extractMapString(it, "attributes", "artistName"), text.MaxName),
 			Album:  text.Clean(extractMapString(it, "attributes", "albumName"), text.MaxName),
