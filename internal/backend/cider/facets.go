@@ -68,38 +68,55 @@ func statusFromNowPlaying(np music.NowPlaying, at time.Time, want music.FieldMas
 		st.Known |= music.FieldShuffle
 	}
 	if want&music.FieldRepeat != 0 {
-		switch np.RepeatMode {
-		case 0:
-			st.Repeat = music.RepeatOff
-		case 1:
-			st.Repeat = music.RepeatOne
-		default:
-			st.Repeat = music.RepeatAll
-		}
+		st.Repeat = repeatMode(np.RepeatMode)
 		st.Known |= music.FieldRepeat
 	}
 	return st
 }
 
+const inferTol = time.Second
+
 func (a *Adapter) Status(ctx context.Context, req backend.StatusRequest) (music.Status, error) {
-	return call(ctx, func() (music.Status, error) { return a.status(req.Want) })
+	var st music.Status
+	err := a.c.tr.hold(ctx, prioPoll, func(ctx context.Context) error {
+		np, err := a.c.readNowPlaying(ctx)
+		if err != nil {
+			return err
+		}
+		st = statusFromNowPlaying(np, a.clock.Now(), req.Want)
+		a.secondary(ctx, &st, req)
+		return nil
+	})
+	if err != nil {
+		return music.Status{}, a.c.fail("status", err)
+	}
+	return st, nil
 }
 
-func (a *Adapter) status(want music.FieldMask) (music.Status, error) {
-	np, err := a.c.NowPlaying()
-	at := a.clock.Now()
-	if err != nil {
-		return music.Status{}, err
+func (a *Adapter) inferState(st *music.Status, req backend.StatusRequest) bool {
+	e := req.Expect
+	if !a.infer || e == nil || !st.HasTrack || st.Track.Ref.ID == "" {
+		return false
 	}
-	st := statusFromNowPlaying(np, at, want)
+	if !e.Consistent(st.Track.Ref.ID, st.Position, st.ObservedAt, inferTol) {
+		return false
+	}
+	st.State = e.State
+	st.Known |= music.FieldState
+	st.Inferred |= music.FieldState
+	return true
+}
+
+func (a *Adapter) secondary(ctx context.Context, st *music.Status, req backend.StatusRequest) {
+	want := req.Want
 	if want&music.FieldAutoplay != 0 {
-		if v, err := a.c.Autoplay(); err == nil {
+		if v, err := a.c.readAutoplay(ctx); err == nil {
 			st.Autoplay = v
 			st.Known |= music.FieldAutoplay
 		}
 	}
-	if want&music.FieldState != 0 {
-		if playing, err := a.c.IsPlaying(); err == nil {
+	if want&music.FieldState != 0 && !a.inferState(st, req) {
+		if playing, err := a.c.readIsPlaying(ctx); err == nil {
 			switch {
 			case playing:
 				st.State = music.StatePlaying
@@ -112,49 +129,77 @@ func (a *Adapter) status(want music.FieldMask) (music.Status, error) {
 		}
 	}
 	if want&music.FieldVolume != 0 {
-		if v, err := a.c.VolumePercent(); err == nil {
+		if v, err := a.c.readVolume(ctx); err == nil {
 			st.Volume = v
 			st.Known |= music.FieldVolume
 		}
 	}
-	return st, nil
+	if st.HasTrack {
+		return
+	}
+	if want&music.FieldShuffle != 0 {
+		st.Known &^= music.FieldShuffle
+		if v, err := a.c.readMode(ctx, "/api/v1/playback/shuffle-mode"); err == nil {
+			st.Shuffle = v != 0
+			st.Known |= music.FieldShuffle
+		}
+	}
+	if want&music.FieldRepeat != 0 {
+		st.Known &^= music.FieldRepeat
+		if v, err := a.c.readMode(ctx, "/api/v1/playback/repeat-mode"); err == nil {
+			st.Repeat = repeatMode(v)
+			st.Known |= music.FieldRepeat
+		}
+	}
 }
 
-func (a *Adapter) PlayPause(ctx context.Context) error { return do(ctx, a.c.PlayPause) }
+func repeatMode(v int) music.RepeatMode {
+	switch v {
+	case 0:
+		return music.RepeatOff
+	case 1:
+		return music.RepeatOne
+	}
+	return music.RepeatAll
+}
 
-func (a *Adapter) Next(ctx context.Context) error { return do(ctx, a.c.Next) }
+func (a *Adapter) PlayPause(ctx context.Context) error { return a.c.PlayPause(ctx) }
 
-func (a *Adapter) Previous(ctx context.Context) error { return do(ctx, a.c.Previous) }
+func (a *Adapter) Next(ctx context.Context) error { return a.c.Next(ctx) }
+
+func (a *Adapter) Previous(ctx context.Context) error { return a.c.Previous(ctx) }
 
 func clampPercent(p int) int { return max(0, min(100, p)) }
 
 func (a *Adapter) AdjustVolume(ctx context.Context, delta int) (int, error) {
-	return call(ctx, func() (int, error) {
-		a.volMu.Lock()
-		defer a.volMu.Unlock()
-		current, err := a.c.VolumePercent()
+	var target int
+	err := a.c.tr.hold(ctx, prioControl, func(ctx context.Context) error {
+		current, err := a.c.readVolume(ctx)
 		if err != nil {
-			return 0, err
+			return err
 		}
-		target := clampPercent(current + delta)
-		return target, a.c.SetVolumePercent(target)
+		target = clampPercent(current + delta)
+		return a.c.writeVolume(ctx, target)
 	})
+	if err != nil {
+		return 0, a.c.fail("volume", err)
+	}
+	return target, nil
 }
 
 func (a *Adapter) SetVolume(ctx context.Context, percent int) (int, error) {
-	return call(ctx, func() (int, error) {
-		a.volMu.Lock()
-		defer a.volMu.Unlock()
-		target := clampPercent(percent)
-		return target, a.c.SetVolumePercent(target)
-	})
+	target := clampPercent(percent)
+	if err := a.c.SetVolumePercent(ctx, target); err != nil {
+		return 0, a.c.fail("volume", err)
+	}
+	return target, nil
 }
 
-func (a *Adapter) ToggleShuffle(ctx context.Context) error { return do(ctx, a.c.ToggleShuffle) }
+func (a *Adapter) ToggleShuffle(ctx context.Context) error { return a.c.ToggleShuffle(ctx) }
 
-func (a *Adapter) CycleRepeat(ctx context.Context) error { return do(ctx, a.c.ToggleRepeat) }
+func (a *Adapter) CycleRepeat(ctx context.Context) error { return a.c.ToggleRepeat(ctx) }
 
-func (a *Adapter) ToggleAutoplay(ctx context.Context) error { return do(ctx, a.c.ToggleAutoplay) }
+func (a *Adapter) ToggleAutoplay(ctx context.Context) error { return a.c.ToggleAutoplay(ctx) }
 
 func (a *Adapter) CanPlay(ref music.ItemRef) bool {
 	_, ok := playType(ref)
@@ -174,7 +219,7 @@ func (a *Adapter) Play(ctx context.Context, req music.PlayRequest) error {
 		return backend.NewError("play", backend.KindUnsupported, 0, "item cannot be played")
 	}
 	id := strings.TrimSpace(req.Item.ID)
-	return do(ctx, func() error { return a.c.PlayItem(typ, id) })
+	return a.c.PlayItem(ctx, typ, id)
 }
 
 func trackFrom(t music.LegacyTrack) music.Track {
@@ -204,31 +249,27 @@ func tracksFrom(ts []music.LegacyTrack) []music.Track {
 }
 
 func (a *Adapter) Queue(ctx context.Context) (music.Queue, error) {
-	return call(ctx, func() (music.Queue, error) {
-		items, current, err := a.c.QueueTracks()
-		if err != nil {
-			return music.Queue{Current: -1}, err
-		}
-		return music.Queue{Items: tracksFrom(items), Current: current}.ResolveCurrent(""), nil
-	})
+	items, current, err := a.c.QueueTracks(ctx)
+	if err != nil {
+		return music.Queue{Current: -1}, a.c.fail("queue", err)
+	}
+	return music.Queue{Items: tracksFrom(items), Current: current}.ResolveCurrent(""), nil
 }
 
 func (a *Adapter) Playlists(ctx context.Context) ([]music.Playlist, error) {
-	return call(ctx, func() ([]music.Playlist, error) {
-		pls, err := a.c.ListLibraryPlaylists()
-		if err != nil {
-			return nil, err
+	pls, err := a.c.ListLibraryPlaylists(ctx)
+	if err != nil {
+		return nil, a.c.fail("playlists", err)
+	}
+	out := make([]music.Playlist, len(pls))
+	for i, p := range pls {
+		out[i] = music.Playlist{
+			Ref:  music.ItemRef{Kind: music.KindPlaylist, Origin: music.OriginLibrary, ID: p.ID},
+			Name: p.Name,
+			Art:  artRef(p.ArtworkURL),
 		}
-		out := make([]music.Playlist, len(pls))
-		for i, p := range pls {
-			out[i] = music.Playlist{
-				Ref:  music.ItemRef{Kind: music.KindPlaylist, Origin: music.OriginLibrary, ID: p.ID},
-				Name: p.Name,
-				Art:  artRef(p.ArtworkURL),
-			}
-		}
-		return out, nil
-	})
+	}
+	return out, nil
 }
 
 func (a *Adapter) Tracks(ctx context.Context, container music.ItemRef, page music.PageToken) (music.TrackPage, error) {
@@ -238,13 +279,11 @@ func (a *Adapter) Tracks(ctx context.Context, container music.ItemRef, page musi
 	if container.Kind != music.KindPlaylist || container.Origin != music.OriginLibrary {
 		return music.TrackPage{}, backend.NewError("tracks", backend.KindUnsupported, 0, "unsupported container")
 	}
-	return call(ctx, func() (music.TrackPage, error) {
-		ts, err := a.c.ListPlaylistTracks(container.ID)
-		if err != nil {
-			return music.TrackPage{}, err
-		}
-		return music.TrackPage{Tracks: tracksFrom(ts), Total: len(ts)}, nil
-	})
+	ts, err := a.c.ListPlaylistTracks(ctx, container.ID)
+	if err != nil {
+		return music.TrackPage{}, a.c.fail("tracks", err)
+	}
+	return music.TrackPage{Tracks: tracksFrom(ts), Total: len(ts)}, nil
 }
 
 func itemFrom(r music.SearchResult) music.Item {
@@ -267,25 +306,23 @@ func itemsFrom(rs []music.SearchResult) []music.Item {
 }
 
 func (a *Adapter) Search(ctx context.Context, q music.SearchQuery) (music.SearchResults, error) {
-	return call(ctx, func() (music.SearchResults, error) {
-		buckets, err := a.c.SearchAll(q.Text, q.Limit)
-		if err != nil {
-			return music.SearchResults{}, err
+	buckets, err := a.c.SearchAll(ctx, q.Text, q.Limit)
+	if err != nil {
+		return music.SearchResults{}, a.c.fail("search", err)
+	}
+	var res music.SearchResults
+	if songs := buckets["songs"]; songs != nil {
+		res.Songs = make([]music.Track, len(songs))
+		for i, r := range songs {
+			t := trackFrom(music.LegacyTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, DurationMS: r.DurationMS})
+			t.Art = artRef(r.ArtworkURL)
+			res.Songs[i] = t
 		}
-		var res music.SearchResults
-		if songs := buckets["songs"]; songs != nil {
-			res.Songs = make([]music.Track, len(songs))
-			for i, r := range songs {
-				t := trackFrom(music.LegacyTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, DurationMS: r.DurationMS})
-				t.Art = artRef(r.ArtworkURL)
-				res.Songs[i] = t
-			}
-		}
-		res.Artists = itemsFrom(buckets["artists"])
-		res.Albums = itemsFrom(buckets["albums"])
-		res.Playlists = itemsFrom(buckets["playlists"])
-		return res, nil
-	})
+	}
+	res.Artists = itemsFrom(buckets["artists"])
+	res.Albums = itemsFrom(buckets["albums"])
+	res.Playlists = itemsFrom(buckets["playlists"])
+	return res, nil
 }
 
 func (a *Adapter) Detail(ctx context.Context, ref music.ItemRef) (music.Detail, error) {
@@ -293,20 +330,18 @@ func (a *Adapter) Detail(ctx context.Context, ref music.ItemRef) (music.Detail, 
 	if !ok || (ref.Kind != music.KindAlbum && ref.Kind != music.KindArtist && ref.Kind != music.KindPlaylist) {
 		return music.Detail{}, backend.NewError("detail", backend.KindUnsupported, 0, "detail not supported for this item")
 	}
-	return call(ctx, func() (music.Detail, error) {
-		d, err := a.c.SearchDetail(typ, ref.ID)
-		if err != nil {
-			return music.Detail{}, err
-		}
-		return music.Detail{
-			Ref:      ref,
-			Title:    d.Title,
-			Subtitle: d.Subtitle,
-			WebURL:   d.Description,
-			Art:      artRef(d.ArtworkURL),
-			Tracks:   tracksFrom(d.Tracks),
-		}, nil
-	})
+	d, err := a.c.SearchDetail(ctx, typ, ref.ID)
+	if err != nil {
+		return music.Detail{}, a.c.fail("detail", err)
+	}
+	return music.Detail{
+		Ref:      ref,
+		Title:    d.Title,
+		Subtitle: d.Subtitle,
+		WebURL:   d.Description,
+		Art:      artRef(d.ArtworkURL),
+		Tracks:   tracksFrom(d.Tracks),
+	}, nil
 }
 
 func (a *Adapter) Lyrics(ctx context.Context, t music.Track) (music.Lyrics, error) {
@@ -314,11 +349,9 @@ func (a *Adapter) Lyrics(ctx context.Context, t music.Track) (music.Lyrics, erro
 	if id == "" {
 		return music.Lyrics{}, music.ErrMissingTrack
 	}
-	return call(ctx, func() (music.Lyrics, error) {
-		doc, err := a.c.LyricsDocument(id)
-		if errors.Is(err, ErrEmptyLyrics) {
-			return music.Lyrics{}, music.ErrNoLyrics
-		}
-		return doc, err
-	})
+	doc, err := a.c.LyricsDocument(ctx, id)
+	if errors.Is(err, ErrEmptyLyrics) {
+		return music.Lyrics{}, music.ErrNoLyrics
+	}
+	return doc, a.c.fail("lyrics", err)
 }

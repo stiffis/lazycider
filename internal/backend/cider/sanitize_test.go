@@ -1,11 +1,16 @@
 package cider
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
+	"unicode/utf8"
 
+	"github.com/stiffis/lazycider/internal/backend/backendtest"
+	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/text"
 )
 
@@ -63,40 +68,40 @@ func requireCleanName(t *testing.T, field, s string) {
 
 func TestTERM01_DecodersCleanDisplayFields(t *testing.T) {
 	c := hostileCider(t)
-	np, err := c.NowPlaying()
+	np, err := c.NowPlaying(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
 	requireCleanName(t, "NowPlaying.Track", np.Track)
 	requireCleanName(t, "NowPlaying.Artist", np.Artist)
 	requireCleanName(t, "NowPlaying.Album", np.Album)
-	head, err := c.QueueHeadWithArtwork()
+	head, err := c.QueueHeadWithArtwork(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
 	requireCleanName(t, "QueueHead.Track", head.Track)
 	requireCleanName(t, "QueueHead.Artist", head.Artist)
 	requireCleanName(t, "QueueHead.Album", head.Album)
-	queue, _, err := c.QueueTracks()
+	queue, _, err := c.QueueTracks(context.Background())
 	if err != nil || len(queue) != 1 {
 		t.Fatalf("QueueTracks = %v, %v", queue, err)
 	}
 	requireCleanName(t, "Queue.Title", queue[0].Title)
 	requireCleanName(t, "Queue.Artist", queue[0].Artist)
 	requireCleanName(t, "Queue.Album", queue[0].Album)
-	lists, err := c.ListLibraryPlaylists()
+	lists, err := c.ListLibraryPlaylists(context.Background())
 	if err != nil || len(lists) != 1 {
 		t.Fatalf("ListLibraryPlaylists = %v, %v", lists, err)
 	}
 	requireCleanName(t, "Playlist.Name", lists[0].Name)
-	tracks, err := c.ListPlaylistTracks("p1")
+	tracks, err := c.ListPlaylistTracks(context.Background(), "p1")
 	if err != nil || len(tracks) != 1 {
 		t.Fatalf("ListPlaylistTracks = %v, %v", tracks, err)
 	}
 	requireCleanName(t, "Track.Title", tracks[0].Title)
 	requireCleanName(t, "Track.Artist", tracks[0].Artist)
 	requireCleanName(t, "Track.Album", tracks[0].Album)
-	all, err := c.SearchAll("x", 5)
+	all, err := c.SearchAll(context.Background(), "x", 5)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +113,7 @@ func TestTERM01_DecodersCleanDisplayFields(t *testing.T) {
 		}
 	}
 	for _, kind := range []string{"albums", "playlists", "artists"} {
-		d, err := c.SearchDetail(kind, "id1")
+		d, err := c.SearchDetail(context.Background(), kind, "id1")
 		if err != nil {
 			t.Fatalf("SearchDetail(%s): %v", kind, err)
 		}
@@ -119,7 +124,7 @@ func TestTERM01_DecodersCleanDisplayFields(t *testing.T) {
 
 func TestNET16_LyricsAreCleanedPerLine(t *testing.T) {
 	c := hostileCider(t)
-	doc, err := c.LyricsDocument("t1")
+	doc, err := c.LyricsDocument(context.Background(), "t1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,6 +151,29 @@ func TestNET16_LyricsDocumentIsCapped(t *testing.T) {
 	for _, l := range strings.Split(got, "\n") {
 		if len([]rune(l)) > text.MaxLyricLine {
 			t.Fatalf("lyrics line has %d runes, cap is %d", len([]rune(l)), text.MaxLyricLine)
+		}
+	}
+}
+
+func TestTERM09_CiderTextClean(t *testing.T) {
+	backendtest.RunSuites(t, func(t *testing.T) backendtest.Harness {
+		h, _, _ := openHarness(t)
+		return h
+	}, "TextClean", "TextBounds")
+	h, d, _ := openHarness(t)
+	d.SetHostile(true)
+	tr := music.Track{Ref: music.ItemRef{Kind: music.KindSong, ID: "1"}, Title: "a", Duration: time.Minute}
+	d.SetPlaying(tr, time.Second, true)
+	doc, err := h.Backend.Facets().Lyrics.Lyrics(context.Background(), tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc.Source != displayName || len(doc.Lines) != 3 {
+		t.Fatalf("source %q, %d lines", doc.Source, len(doc.Lines))
+	}
+	for _, l := range doc.Lines {
+		if !text.IsClean(l.Text) || utf8.RuneCountInString(l.Text) > text.MaxLyricLine || strings.Contains(l.Text, "\x1b") {
+			t.Errorf("lyric line %q is not clean and capped", l.Text)
 		}
 	}
 }

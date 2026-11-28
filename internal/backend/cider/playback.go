@@ -1,15 +1,15 @@
 package cider
 
 import (
+	"context"
 	"encoding/json"
-	"fmt"
 	"math"
 	"net/url"
 	"strconv"
 	"strings"
 
+	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/music"
-	"github.com/stiffis/lazycider/internal/text"
 )
 
 type nowPlayingResponse struct {
@@ -31,22 +31,131 @@ type nowPlayingResponse struct {
 	} `json:"info"`
 }
 
-func (c *Client) NowPlaying() (music.NowPlaying, error) {
-	body, _, err := c.doGET("/api/v1/playback/now-playing")
+func playbackDecoder(path string, v any) func([]byte) error {
+	return func(b []byte) error {
+		if err := shapeOf(path, b); err != nil {
+			return err
+		}
+		if err := json.Unmarshal(b, v); err != nil {
+			return protocol("invalid response body")
+		}
+		return nil
+	}
+}
+
+const (
+	nowPlayingPath = "/api/v1/playback/now-playing"
+	isPlayingPath  = "/api/v1/playback/is-playing"
+	autoplayPath   = "/api/v1/playback/autoplay"
+	volumePath     = "/api/v1/playback/volume"
+)
+
+func held[T any](c *Client, ctx context.Context, p prio, op string, f func(context.Context) (T, error)) (T, error) {
+	var out T
+	err := c.tr.hold(ctx, p, func(ctx context.Context) error {
+		v, err := f(ctx)
+		out = v
+		return err
+	})
 	if err != nil {
-		return music.NowPlaying{}, err
+		var zero T
+		return zero, c.fail(op, err)
 	}
+	return out, nil
+}
 
+func (c *Client) read(ctx context.Context, path string, v any) error {
+	_, err := c.fetch(ctx, path, maxPlaybackBody, playbackDecoder(path, v))
+	return err
+}
+
+func (c *Client) readNowPlaying(ctx context.Context) (music.NowPlaying, error) {
 	var resp nowPlayingResponse
-	if err := json.Unmarshal(body, &resp); err != nil {
+	if err := c.read(ctx, nowPlayingPath, &resp); err != nil {
 		return music.NowPlaying{}, err
 	}
+	return nowPlayingFrom(&resp), nil
+}
 
+func (c *Client) readAutoplay(ctx context.Context) (bool, error) {
+	var obj struct {
+		Value bool `json:"value"`
+	}
+	err := c.read(ctx, autoplayPath, &obj)
+	return obj.Value, err
+}
+
+func (c *Client) readIsPlaying(ctx context.Context) (bool, error) {
+	var obj struct {
+		IsPlaying bool `json:"is_playing"`
+	}
+	err := c.read(ctx, isPlayingPath, &obj)
+	return obj.IsPlaying, err
+}
+
+func (c *Client) readMode(ctx context.Context, path string) (int, error) {
+	var obj struct {
+		Value float64 `json:"value"`
+	}
+	if err := c.read(ctx, path, &obj); err != nil {
+		return 0, err
+	}
+	if math.IsNaN(obj.Value) || obj.Value < 0 || obj.Value > 2 {
+		return 0, protocol("invalid playback mode")
+	}
+	return int(obj.Value), nil
+}
+
+func (c *Client) readVolume(ctx context.Context) (int, error) {
+	var payload struct {
+		Volume json.RawMessage `json:"volume"`
+	}
+	if err := c.read(ctx, volumePath, &payload); err != nil {
+		return 0, err
+	}
+	raw := strings.Trim(string(payload.Volume), "\"")
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 1 {
+		return 0, protocol("invalid playback volume")
+	}
+	return int(math.Round(v * 100)), nil
+}
+
+func (c *Client) writeVolume(ctx context.Context, percent int) error {
+	percent = max(0, min(100, percent))
+	_, err := c.push(ctx, volumePath, map[string]any{"volume": float64(percent) / 100}, nil)
+	return err
+}
+
+func (c *Client) NowPlaying(ctx context.Context) (music.NowPlaying, error) {
+	return held(c, ctx, prioPoll, opFor(nowPlayingPath), c.readNowPlaying)
+}
+
+func (c *Client) Autoplay(ctx context.Context) (bool, error) {
+	return held(c, ctx, prioPoll, opFor(autoplayPath), c.readAutoplay)
+}
+
+func (c *Client) IsPlaying(ctx context.Context) (bool, error) {
+	return held(c, ctx, prioPoll, opFor(isPlayingPath), c.readIsPlaying)
+}
+
+func (c *Client) VolumePercent(ctx context.Context) (int, error) {
+	return held(c, ctx, prioControl, opFor(volumePath), c.readVolume)
+}
+
+func (c *Client) SetVolumePercent(ctx context.Context, percent int) error {
+	_, err := held(c, ctx, prioControl, opFor(volumePath), func(ctx context.Context) (struct{}, error) {
+		return struct{}{}, c.writeVolume(ctx, percent)
+	})
+	return err
+}
+
+func nowPlayingFrom(resp *nowPlayingResponse) music.NowPlaying {
 	np := music.NowPlaying{
-		TrackID:      strings.TrimSpace(resp.Info.Play.ID),
-		Track:        text.Clean(resp.Info.Name, text.MaxName),
-		Artist:       text.Clean(resp.Info.Artist, text.MaxName),
-		Album:        text.Clean(resp.Info.Album, text.MaxName),
+		TrackID:      cleanID(resp.Info.Play.ID),
+		Track:        cleanName(resp.Info.Name),
+		Artist:       cleanName(resp.Info.Artist),
+		Album:        cleanName(resp.Info.Album),
 		ArtworkURL:   normalizeArtworkURL(resp.Info.Artwork.URL),
 		DurationMS:   resp.Info.DurationInMillis,
 		CurrentSec:   resp.Info.CurrentPlaybackTime,
@@ -54,60 +163,46 @@ func (c *Client) NowPlaying() (music.NowPlaying, error) {
 		ShuffleMode:  resp.Info.ShuffleMode,
 		RepeatMode:   resp.Info.RepeatMode,
 	}
-	return np, nil
+	return np
 }
 
-func (c *Client) Autoplay() (bool, error) {
-	body, _, err := c.doGET("/api/v1/playback/autoplay")
+func (c *Client) queueRows(ctx context.Context) ([]amResource, error) {
+	var rows []amResource
+	err := c.get(ctx, prioPoll, "/api/v1/playback/queue", maxQueueBody, func(b []byte) error {
+		var err error
+		rows, err = decodeQueue(b)
+		return err
+	})
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	var obj struct {
-		Status string `json:"status"`
-		Value  bool   `json:"value"`
-	}
-	if err := json.Unmarshal(body, &obj); err != nil {
-		return false, err
-	}
-	return obj.Value, nil
+	return rows, nil
 }
 
-func (c *Client) QueueHeadWithArtwork() (music.NowPlaying, error) {
-	body, _, err := c.doGET("/api/v1/playback/queue")
+func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, error) {
+	rows, err := c.queueRows(ctx)
 	if err != nil {
 		return music.NowPlaying{}, err
 	}
-
-	var raw []map[string]any
-	if err := json.Unmarshal(body, &raw); err != nil {
-		return music.NowPlaying{}, err
-	}
-
-	for _, item := range raw {
-		art := normalizeArtworkURL(extractArtworkURL(item))
+	for i := range rows {
+		it := &rows[i]
+		art := normalizeArtworkURL(it.artwork())
 		if art == "" {
 			continue
 		}
-		trackID := strings.TrimSpace(extractMapString(item, "attributes", "playParams", "id"))
-		if trackID == "" {
-			trackID = strings.TrimSpace(extractMapString(item, "id"))
-		}
-		track := text.Clean(extractMapString(item, "attributes", "name"), text.MaxName)
-		artist := text.Clean(extractMapString(item, "attributes", "artistName"), text.MaxName)
-		album := text.Clean(extractMapString(item, "attributes", "albumName"), text.MaxName)
 		return music.NowPlaying{
-			TrackID:    trackID,
-			Track:      track,
-			Artist:     artist,
-			Album:      album,
+			TrackID:    it.trackID(),
+			Track:      cleanName(it.Attributes.Name),
+			Artist:     cleanName(it.Attributes.ArtistName),
+			Album:      cleanName(it.Attributes.AlbumName),
 			ArtworkURL: art,
 		}, nil
 	}
 
-	return music.NowPlaying{}, fmt.Errorf("queue missing usable artwork")
+	return music.NowPlaying{}, backend.NewError("queue", backend.KindNotFound, 0, "queue missing usable artwork")
 }
 
-func (c *Client) PlayItem(itemType, id string) error {
+func (c *Client) PlayItem(ctx context.Context, itemType, id string) error {
 	t := strings.TrimSpace(itemType)
 	if t == "" {
 		t = "songs"
@@ -117,22 +212,22 @@ func (c *Client) PlayItem(itemType, id string) error {
 		"id":   strings.TrimSpace(id),
 	}
 	if payload["id"] == "" {
-		return fmt.Errorf("missing item id")
+		return backend.NewError("play", backend.KindUnsupported, 0, "missing item id")
 	}
-	_, _, err := c.doPOSTJSON("/api/v1/playback/play-item", payload)
+	err := c.post(ctx, "/api/v1/playback/play-item", payload)
 	return err
 }
 
-func (c *Client) PlayURL(rawURL string) error {
+func (c *Client) PlayURL(ctx context.Context, rawURL string) error {
 	u := strings.TrimSpace(rawURL)
 	if u == "" {
-		return fmt.Errorf("missing url")
+		return backend.NewError("play", backend.KindUnsupported, 0, "missing url")
 	}
-	_, _, err := c.doPOSTJSON("/api/v1/playback/play-url", map[string]string{"url": u})
+	err := c.post(ctx, "/api/v1/playback/play-url", map[string]string{"url": u})
 	return err
 }
 
-func (c *Client) PlayLater(itemType, id string) error {
+func (c *Client) PlayLater(ctx context.Context, itemType, id string) error {
 	t := strings.TrimSpace(itemType)
 	if t == "" {
 		t = "songs"
@@ -142,132 +237,54 @@ func (c *Client) PlayLater(itemType, id string) error {
 		"id":   strings.TrimSpace(id),
 	}
 	if payload["id"] == "" {
-		return fmt.Errorf("missing item id")
+		return backend.NewError("play", backend.KindUnsupported, 0, "missing item id")
 	}
-	_, _, err := c.doPOSTJSON("/api/v1/playback/play-later", payload)
+	err := c.post(ctx, "/api/v1/playback/play-later", payload)
 	return err
 }
 
-func (c *Client) ClearQueue() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/queue/clear-queue", map[string]any{})
+func (c *Client) ClearQueue(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/queue/clear-queue", map[string]any{})
 	return err
 }
 
-func (c *Client) ToggleShuffle() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/toggle-shuffle", map[string]any{})
+func (c *Client) ToggleShuffle(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/toggle-shuffle", map[string]any{})
 	return err
 }
 
-func (c *Client) ToggleRepeat() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/toggle-repeat", map[string]any{})
+func (c *Client) ToggleRepeat(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/toggle-repeat", map[string]any{})
 	return err
 }
 
-func (c *Client) ToggleAutoplay() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/toggle-autoplay", map[string]any{})
+func (c *Client) ToggleAutoplay(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/toggle-autoplay", map[string]any{})
 	return err
 }
 
-func (c *Client) PlayPause() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/playpause", map[string]any{})
+func (c *Client) PlayPause(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/playpause", map[string]any{})
 	return err
 }
 
-func (c *Client) IsPlaying() (bool, error) {
-	body, _, err := c.doGET("/api/v1/playback/is-playing")
-	if err != nil {
-		return false, err
-	}
-	var obj struct {
-		Status    string `json:"status"`
-		IsPlaying bool   `json:"is_playing"`
-	}
-	if err := json.Unmarshal(body, &obj); err != nil {
-		return false, err
-	}
-	return obj.IsPlaying, nil
-}
-
-func (c *Client) Next() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/next", map[string]any{})
+func (c *Client) Next(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/next", map[string]any{})
 	return err
 }
 
-func (c *Client) Previous() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/previous", map[string]any{})
+func (c *Client) Previous(ctx context.Context) error {
+	err := c.post(ctx, "/api/v1/playback/previous", map[string]any{})
 	return err
 }
 
-func (c *Client) VolumePercent() (int, error) {
-	body, _, err := c.doGET("/api/v1/playback/volume")
-	if err != nil {
-		return 0, err
-	}
-	var payload struct {
-		Volume json.RawMessage `json:"volume"`
-	}
-	if err := json.Unmarshal(body, &payload); err != nil {
-		return 0, err
-	}
-	raw := strings.Trim(string(payload.Volume), "\"")
-	v, err := strconv.ParseFloat(raw, 64)
-	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 1 {
-		return 0, fmt.Errorf("invalid playback volume")
-	}
-	return int(math.Round(v * 100)), nil
-}
-
-func (c *Client) SetVolumePercent(percent int) error {
-	percent = max(0, min(100, percent))
-	_, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": float64(percent) / 100})
-	return err
-}
-
-func (c *Client) QueueTracks() ([]music.LegacyTrack, int, error) {
-	body, _, err := c.doGET("/api/v1/playback/queue")
+func (c *Client) QueueTracks(ctx context.Context) ([]music.LegacyTrack, int, error) {
+	rows, err := c.queueRows(ctx)
 	if err != nil {
 		return nil, -1, err
 	}
-
-	var raw []map[string]any
-	if err := json.Unmarshal(body, &raw); err != nil {
-		return nil, -1, err
-	}
-
-	out := make([]music.LegacyTrack, 0, len(raw))
-	currentIndex := -1
-	for _, item := range raw {
-		title := text.Clean(extractMapString(item, "attributes", "name"), text.MaxName)
-		if title == "" {
-			continue
-		}
-		artist := text.Clean(extractMapString(item, "attributes", "artistName"), text.MaxName)
-		album := text.Clean(extractMapString(item, "attributes", "albumName"), text.MaxName)
-		id := strings.TrimSpace(extractMapString(item, "attributes", "playParams", "id"))
-		if id == "" {
-			id = strings.TrimSpace(extractMapString(item, "id"))
-		}
-		dur, _ := anyToInt64(extractMapAny(item, "attributes", "durationInMillis"))
-		url := strings.TrimSpace(extractMapString(item, "attributes", "url"))
-
-		isCurrent := false
-		if st, ok := extractMapAny(item, "_state").(map[string]any); ok {
-			if v, ok := anyToInt64(st["current"]); ok {
-				if v == 2 {
-					isCurrent = true
-				}
-			}
-			if s, ok := st["current"].(string); ok && strings.EqualFold(strings.TrimSpace(s), "current") {
-				isCurrent = true
-			}
-		}
-		out = append(out, music.LegacyTrack{ID: id, Title: title, Artist: artist, Album: album, DurationMS: dur, URL: url})
-		if isCurrent && currentIndex < 0 {
-			currentIndex = len(out) - 1
-		}
-	}
-
-	return out, currentIndex, nil
+	out, current := queueTracksFrom(rows)
+	return out, current, nil
 }
 
 func PlaylistTrackURL(playlistURL, trackID string) string {
@@ -286,15 +303,25 @@ func PlaylistTrackURL(playlistURL, trackID string) string {
 	return u.String()
 }
 
-func extractArtworkURL(m map[string]any) string {
-	if v := extractMapString(m, "attributes", "artwork", "url"); v != "" {
-		return v
+func queueTracksFrom(rows []amResource) ([]music.LegacyTrack, int) {
+	out := make([]music.LegacyTrack, 0, len(rows))
+	currentIndex := -1
+	for i := range rows {
+		it := &rows[i]
+		title := cleanName(it.Attributes.Name)
+		if title == "" {
+			continue
+		}
+		out = append(out, music.LegacyTrack{
+			ID: it.trackID(), Title: title,
+			Artist:     cleanName(it.Attributes.ArtistName),
+			Album:      cleanName(it.Attributes.AlbumName),
+			DurationMS: int64(it.Attributes.Duration),
+			URL:        cleanURL(it.Attributes.URL),
+		})
+		if bool(it.State.Current) && currentIndex < 0 {
+			currentIndex = len(out) - 1
+		}
 	}
-	if v := extractMapString(m, "artwork", "url"); v != "" {
-		return v
-	}
-	if v := extractMapString(m, "assets", "0", "artworkURL"); v != "" {
-		return v
-	}
-	return ""
+	return out, currentIndex
 }

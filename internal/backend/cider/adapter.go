@@ -1,9 +1,6 @@
 package cider
 
 import (
-	"context"
-	"sync"
-
 	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/caps"
 	"github.com/stiffis/lazycider/internal/clock"
@@ -17,7 +14,7 @@ const (
 type Adapter struct {
 	c      *Client
 	clock  clock.Clock
-	volMu  sync.Mutex
+	infer  bool
 	facets backend.Facets
 }
 
@@ -61,37 +58,3 @@ func (a *Adapter) Close() error {
 }
 
 func (a *Adapter) Warning() string { return a.c.Warning() }
-
-func call[T any](ctx context.Context, fn func() (T, error)) (T, error) {
-	var zero T
-	if err := ctx.Err(); err != nil {
-		return zero, err
-	}
-	if ctx.Done() == nil {
-		return fn()
-	}
-	type result struct {
-		v   T
-		err error
-	}
-	done := make(chan result, 1)
-	go func() {
-		if err := ctx.Err(); err != nil {
-			done <- result{zero, err}
-			return
-		}
-		v, err := fn()
-		done <- result{v, err}
-	}()
-	select {
-	case r := <-done:
-		return r.v, r.err
-	case <-ctx.Done():
-		return zero, ctx.Err()
-	}
-}
-
-func do(ctx context.Context, fn func() error) error {
-	_, err := call(ctx, func() (struct{}, error) { return struct{}{}, fn() })
-	return err
-}

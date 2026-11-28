@@ -26,6 +26,33 @@ const (
 	hostileText   = "\x1b]52;c;SGVsbG8=\x07\x1b[2J\u009b31m‮⁦\U0010eeee̅̅̅̅\x1bP+q\x1b\\\x1b_Ga=T\x1b\\\r\n\t"
 )
 
+func RunSuites(t *testing.T, open func(t *testing.T) Harness, names ...string) {
+	t.Helper()
+	want := make(map[string]bool, len(names))
+	for _, n := range names {
+		want[n] = true
+	}
+	ran := 0
+	for _, s := range suites() {
+		if !want[s.name] {
+			continue
+		}
+		ran++
+		t.Run(s.name, func(t *testing.T) {
+			h := open(t)
+			t.Cleanup(func() {
+				if err := h.Backend.Close(); err != nil {
+					t.Errorf("Close: %v", err)
+				}
+			})
+			s.run(t, h)
+		})
+	}
+	if ran != len(want) {
+		t.Fatalf("ran %d of the suites %q", ran, names)
+	}
+}
+
 func callCtx(t *testing.T) context.Context {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), callTimeout)
@@ -484,8 +511,17 @@ func suiteSerializedTransport(t *testing.T, h Harness) {
 }
 
 type textSink struct {
-	check func(where, s string)
-	lists func(where string, n int)
+	check  func(where, s string)
+	lists  func(where string, n int)
+	lyrics func(where string, d music.Lyrics)
+}
+
+func lyricLines(d music.Lyrics) []string {
+	out := strings.Split(d.Text, "\n")
+	for _, l := range d.Lines {
+		out = append(out, strings.Split(l.Text, "\n")...)
+	}
+	return out
 }
 
 func (k textSink) track(where string, tr music.Track) {
@@ -532,6 +568,15 @@ func walkText(t *testing.T, h Harness, k textSink) {
 	if st, err := status(t, f, music.FieldsAll); err == nil {
 		k.track("Status.Track", st.Track)
 		k.quality("Status.Quality", st.Quality)
+		if f.Lyrics != nil && st.HasTrack && k.lyrics != nil {
+			d, err := f.Lyrics.Lyrics(callCtx(t), st.Track)
+			switch {
+			case err == nil:
+				k.lyrics("Lyrics", d)
+			case !errors.Is(err, music.ErrNoLyrics):
+				t.Errorf("Lyrics: %v", err)
+			}
+		}
 	} else {
 		t.Errorf("Status: %v", err)
 	}
@@ -637,6 +682,14 @@ func suiteTextBounds(t *testing.T, h Harness) {
 				t.Errorf("%s has %d entries, cap %d", where, n, maxListLen)
 			}
 		},
+		lyrics: func(where string, d music.Lyrics) {
+			if len(d.Text) > 4*text.MaxLyricsDoc || !utf8.ValidString(d.Text) {
+				t.Errorf("%s text is %d bytes or not UTF-8", where, len(d.Text))
+			}
+			if len(d.Lines) > maxListLen {
+				t.Errorf("%s has %d lines, cap %d", where, len(d.Lines), maxListLen)
+			}
+		},
 	})
 }
 
@@ -655,6 +708,23 @@ func suiteTextClean(t *testing.T, h Harness) {
 			}
 		},
 		lists: func(string, int) {},
+		lyrics: func(where string, d music.Lyrics) {
+			checked++
+			if !text.IsClean(d.Source) || utf8.RuneCountInString(d.Source) > text.MaxLabel {
+				t.Errorf("%s.Source is not a clean label: %q", where, d.Source)
+			}
+			if n := utf8.RuneCountInString(d.Text); n > text.MaxLyricsDoc {
+				t.Errorf("%s.Text is %d runes, cap %d", where, n, text.MaxLyricsDoc)
+			}
+			for i, l := range lyricLines(d) {
+				if !text.IsClean(l) {
+					t.Errorf("%s line %d is not clean: %q", where, i, l)
+				}
+				if n := utf8.RuneCountInString(l); n > text.MaxLyricLine {
+					t.Errorf("%s line %d is %d runes, cap %d", where, i, n, text.MaxLyricLine)
+				}
+			}
+		},
 	})
 	if checked == 0 {
 		t.Fatal("no string was checked")
