@@ -780,3 +780,12 @@ func TestRES07_LegacyRefreshIgnoredWhileInFlight(t *testing.T) {
 		t.Fatalf("refresh while in flight restarted the playlists request %d times", m.requests["playlists"])
 	}
 }
+
+func SetPlaybackProfileForTest(tm tea.Model, p playback.Profile) (tea.Model, tea.Cmd, bool) {
+	m, ok := tm.(Model)
+	if !ok {
+		return tm, nil, false
+	}
+	cmd := m.playbackOut(m.play.SetProfile(p))
+	return m, cmd, true
+}

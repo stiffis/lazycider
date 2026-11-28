@@ -2,6 +2,7 @@ package tui_test
 
 import (
 	"fmt"
+	"net/http"
 	"reflect"
 	"sort"
 	"strings"
@@ -10,6 +11,9 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/stiffis/lazycider/internal/svc/playback"
+	"github.com/stiffis/lazycider/internal/tui"
 )
 
 var benchSizes = [][2]int{{120, 40}, {200, 60}}
@@ -140,36 +144,160 @@ func BenchmarkKaraokeFrame(b *testing.B) {
 	}
 }
 
+type budgetMode uint8
+
+const (
+	modePlaying budgetMode = iota
+	modePaused
+	modeStopped
+	modeDead
+)
+
+type modeCider struct {
+	fake *fakeCider
+	mode budgetMode
+}
+
+func (h *modeCider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	path := r.URL.Path
+	switch {
+	case h.mode == modeDead:
+		h.fake.count(r.Method + " " + path + " (dead)")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return
+	case h.mode >= modePaused && r.Method == http.MethodGet && path == "/api/v1/playback/is-playing":
+		h.fake.count("GET " + path)
+		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "is_playing": false})
+		return
+	case h.mode == modeStopped && r.Method == http.MethodGet && path == "/api/v1/playback/now-playing":
+		h.fake.count("GET " + path)
+		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "info": map[string]any{}})
+		return
+	}
+	h.fake.ServeHTTP(w, r)
+}
+
+type countingModel struct {
+	tea.Model
+	updates *int
+}
+
+func (c countingModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	*c.updates++
+	next, cmd := c.Model.Update(msg)
+	return countingModel{Model: next, updates: c.updates}, cmd
+}
+
 type pollBudget struct {
-	panel   string
-	setup   []string
-	maxReqs int
+	name       string
+	panel      string
+	setup      []string
+	mode       budgetMode
+	saver      bool
+	maxReqs    int
+	maxUpdates int
 }
 
 func TestPollingRequestBudgetSteadyPlayback60s(t *testing.T) {
 	for _, v := range variants {
 		for _, pb := range []pollBudget{
-			{panel: "queue", maxReqs: 270},
-			{panel: "lyrics", setup: []string{"open", "lyrics"}, maxReqs: 270},
+			{name: "queue", panel: "queue", maxReqs: 270},
+			{name: "lyrics", panel: "lyrics", setup: []string{"open", "lyrics"}, maxReqs: 270},
 		} {
-			t.Run(variantName(v, "%s", pb.panel), func(t *testing.T) {
+			t.Run(variantName(v, "%s", pb.name), func(t *testing.T) {
 				runPollingBudget(t, v, pb)
 			})
 		}
 	}
 }
 
+func TestPollingRequestBudgetSubCases(t *testing.T) {
+	for _, v := range variants {
+		for _, pb := range []pollBudget{
+			{name: "paused", panel: "queue", mode: modePaused, maxReqs: 270},
+			{name: "stopped", panel: "queue", mode: modeStopped, maxReqs: 270},
+			{name: "saver", panel: "queue", saver: true, maxReqs: 270},
+			{name: "disconnected", panel: "queue", mode: modeDead, maxReqs: 270},
+		} {
+			t.Run(variantName(v, "%s", pb.name), func(t *testing.T) {
+				runPollingBudget(t, v, pb)
+			})
+		}
+		t.Run(variantName(v, "burst-volume"), func(t *testing.T) {
+			runVolumeBurst(t, v, 270)
+		})
+	}
+}
+
+func runVolumeBurst(t *testing.T, v *variant, maxReqs int) {
+	be := startInProcessCider(t)
+	s := newVariantSession(t, be, v)
+	s.inline = true
+	s.boot(120, 40)
+	s.timers = nil
+	before := be.fake.snapshot()
+	var cmds []tea.Cmd
+	for range 30 {
+		next, cmd := s.model.Update(runes("+"))
+		s.model = next
+		cmds = append(cmds, cmd)
+	}
+	for _, c := range cmds {
+		s.run(c)
+	}
+	s.timers = nil
+	delta, total := countDelta(before, be.fake.snapshot())
+	perEndpoint := sortedCounts(delta)
+	t.Logf("30 presses of + made %d HTTP requests", total)
+	for _, line := range perEndpoint {
+		t.Log(line)
+	}
+	if total > maxReqs {
+		t.Fatalf("30 presses of + made %d requests, budget is %d:\n%s", total, maxReqs, strings.Join(perEndpoint, "\n"))
+	}
+}
+
+func countDelta(before, after map[string]int) (map[string]int, int) {
+	delta := make(map[string]int)
+	total := 0
+	for k, n := range after {
+		if d := n - before[k]; d > 0 {
+			delta[k] = d
+			total += d
+		}
+	}
+	return delta, total
+}
+
 func runPollingBudget(t *testing.T, v *variant, pb pollBudget) {
 	be := startInProcessCider(t)
+	if pb.mode != modePlaying {
+		be.transport.inProcess[inProcessHost] = &modeCider{fake: be.fake, mode: pb.mode}
+	}
 	synctest.Test(t, func(t *testing.T) {
 		s := newVariantSession(t, be, v)
+		updates := 0
+		s.model = countingModel{Model: s.model, updates: &updates}
 		s.inline = true
 		s.boot(120, 40)
 		for _, a := range pb.setup {
 			s.do(a)
 		}
+		if pb.saver {
+			inner := s.model.(countingModel)
+			next, cmd, ok := tui.SetPlaybackProfileForTest(inner.Model, playback.Saver())
+			if !ok {
+				t.Skipf("%s has no legacy playback profile switch", v.name)
+			}
+			s.model = countingModel{Model: next, updates: &updates}
+			s.run(cmd)
+		}
 		before := be.fake.snapshot()
-		if be.fake.servedCount() == 0 {
+		if pb.mode == modeDead {
+			if be.transport.routedCount() == 0 {
+				t.Fatal("startup never reached the dead fake Cider")
+			}
+		} else if be.fake.servedCount() == 0 {
 			t.Fatal("startup never reached the fake Cider; the model's HTTP clients no longer go through http.DefaultTransport")
 		}
 		const window = 60 * time.Second
@@ -179,6 +307,7 @@ func runPollingBudget(t *testing.T, v *variant, pb pollBudget) {
 		results := make(chan tea.Msg)
 		pending := 0
 		frames := 0
+		updates = 0
 		spawn := func() {
 			for _, c := range s.takeTimers() {
 				pending++
@@ -202,22 +331,17 @@ func runPollingBudget(t *testing.T, v *variant, pb pollBudget) {
 		for ; pending > 0; pending-- {
 			<-results
 		}
-		after := <-closed
-		delta := make(map[string]int)
-		total := 0
-		for k, n := range after {
-			if d := n - before[k]; d > 0 {
-				delta[k] = d
-				total += d
-			}
-		}
-		t.Logf("simulated %s of steady playback with the %s panel: %d HTTP requests (%.2f/s), %d karaoke frames", window, pb.panel, total, float64(total)/window.Seconds(), frames)
+		delta, total := countDelta(before, <-closed)
+		t.Logf("simulated %s of %s with the %s panel: %d HTTP requests (%.2f/s), %d updates, %d karaoke frames", window, pb.name, pb.panel, total, float64(total)/window.Seconds(), updates, frames)
 		perEndpoint := endpointLog(delta, window)
 		for _, line := range perEndpoint {
 			t.Log(line)
 		}
 		if total > pb.maxReqs {
-			t.Fatalf("steady playback made %d requests in 60s, budget is %d:\n%s", total, pb.maxReqs, strings.Join(perEndpoint, "\n"))
+			t.Fatalf("%s made %d requests in 60s, budget is %d:\n%s", pb.name, total, pb.maxReqs, strings.Join(perEndpoint, "\n"))
+		}
+		if pb.maxUpdates > 0 && updates > pb.maxUpdates {
+			t.Fatalf("%s ran %d updates in 60s, budget is %d", pb.name, updates, pb.maxUpdates)
 		}
 	})
 }
