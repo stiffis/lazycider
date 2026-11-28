@@ -1,0 +1,26 @@
+=== frame 1: search results ===
+navbar                                                      
+                                                            
+                                                            
+                                                            
+                                                            
+                   Searching for “tokyo”…                   
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 2: artist 東京事変 opened ===
+navbar                                                      
+                                                            
+                                                            
+                                                            
+                                                            
+                   Searching for “tokyo”…                   
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   

@@ -1,0 +1,50 @@
+=== frame 1: search results ===
+transport                                                                       
+navbar                                               │ «Queue»  History       ∞ 
+                                                     │▌     사랑하기 때문에     
+                                                     │▌     Junko Ohashi   3:39 
+                                                     │ ◆    Ride on Time        
+                                                     │      Tomoko Aran    4:32 
+                                                     │ ◆    La flor de la cane… 
+                                                     │      Earth, Wind &… 5:25 
+                                                     │ ◆    Sweet Memories      
+                                                     │      Taeko Ohnuki   3:18 
+                                                     │ ◆    September           
+               Searching for “tokyo”…                │      Los Shapis     4:11 
+                                                     │ ◆    青い珊瑚礁          
+                                                     │      Antônio Carlo… 5:04 
+                                                     │ ◆    Água de beber       
+                                                     │      유재하         2:57 
+                                                     │ ◆    Plastic Love        
+                                                     │      Mariya Takeuc… 3:50 
+                                                     │ ◆    夜に駆ける          
+                                                     │      Miki Matsubara 4:43 
+                                                     │ ◆    El cóndor pasa      
+                                                     │      Tatsuro Yamas… 2:36 
+bottombar                                                                       
+statusline                                                                      
+=== frame 2: artist 東京事変 opened ===
+transport                                                                       
+navbar                                               │ «Queue»  History       ∞ 
+                                                     │▌     사랑하기 때문에     
+                                                     │▌     Junko Ohashi   3:39 
+                                                     │ ◆    Ride on Time        
+                                                     │      Tomoko Aran    4:32 
+                                                     │ ◆    La flor de la cane… 
+                                                     │      Earth, Wind &… 5:25 
+                                                     │ ◆    Sweet Memories      
+                                                     │      Taeko Ohnuki   3:18 
+                                                     │ ◆    September           
+               Searching for “tokyo”…                │      Los Shapis     4:11 
+                                                     │ ◆    青い珊瑚礁          
+                                                     │      Antônio Carlo… 5:04 
+                                                     │ ◆    Água de beber       
+                                                     │      유재하         2:57 
+                                                     │ ◆    Plastic Love        
+                                                     │      Mariya Takeuc… 3:50 
+                                                     │ ◆    夜に駆ける          
+                                                     │      Miki Matsubara 4:43 
+                                                     │ ◆    El cóndor pasa      
+                                                     │      Tatsuro Yamas… 2:36 
+bottombar                                                                       
+statusline                                                                      

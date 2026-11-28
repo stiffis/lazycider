@@ -1,0 +1,39 @@
+=== frame 1: sidebar and home ===
+navbar                                                      
+ Pinned Items                                               
+ :pin pins a page                                           
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 2: playlist with emoji titles ===
+navbar                                                      
+ Pinned Items                                               
+ :pin pins a page                                           
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 3: lyrics ===
+navbar                                                      
+ Pinned Items                                               
+ :pin pins a page                                           
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
