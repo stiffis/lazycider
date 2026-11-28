@@ -96,6 +96,8 @@ func esSettings() []Entry {
 		SettingsErrTokenCmd & areaMask:        {Other: "E: edita el token en Ajustes"},
 		SettingsApplied & areaMask:            {Other: "{1} = {2}"},
 		SettingsKeptBase & areaMask:           {Other: "se mantuvo {1}; no se envió el token"},
-		SettingsHints & areaMask:              {Other: "h/l cambiar  Enter aplicar  dd restablecer  za plegar  q cerrar", Short: "h/l  Enter  dd  q"},
+		SettingsHints & areaMask:              {Other: "h/l cambiar  i editar  Enter aplicar  dd restablecer  za plegar  q cerrar", Short: "h/l  i  Enter  dd  q"},
+		SettingsBadgeDraft & areaMask:         {Other: "[sin aplicar]", Short: "borrador"},
+		SettingsLabelEditing & areaMask:       {Other: "Enter aplicar  Esc guardar borrador  C-u borrar", Short: "Enter  Esc"},
 	}
 }

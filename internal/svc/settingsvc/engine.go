@@ -93,8 +93,12 @@ func notice(sev event.Severity, key event.Notice, args ...string) event.Notice {
 	return key
 }
 
+func (e *Engine) Announce() svc.Out {
+	return svc.Out{Events: []event.Event{event.ConfigChanged{Eff: e.eff}, e.tokenEvent()}}
+}
+
 func (e *Engine) Start() svc.Out {
-	evs := []event.Event{event.ConfigChanged{Eff: e.eff}, e.tokenEvent()}
+	evs := e.Announce().Events
 	if e.deps.Secrets.Has(secret.ProblemExposed) {
 		evs = append(evs, notice(event.SevWarn, event.Notice{Key: event.NoticeTokenExposed}))
 	}
@@ -185,6 +189,9 @@ func (e *Engine) request(p pending, host string) event.ConfirmRequested {
 func (e *Engine) Pending() (uint64, bool) { return e.ask.token, e.ask.token != 0 }
 
 func (e *Engine) Apply(p config.Patch) svc.Out {
+	if p.Path == config.PathVersion && !p.Reset && p.Value == "" {
+		return e.Announce()
+	}
 	if p.Path == config.PathCiderAPIBase {
 		raw := secret.DefaultBase
 		if !p.Reset {

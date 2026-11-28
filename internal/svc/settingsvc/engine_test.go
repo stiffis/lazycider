@@ -338,3 +338,14 @@ func TestApplyWithoutChangeArmsNothing(t *testing.T) {
 		t.Fatal("saveDue is not addressed")
 	}
 }
+
+func TestEmptyVersionPatchReannouncesTheConfig(t *testing.T) {
+	e := engine(t, configDir(t), nil, nil)
+	out := e.Apply(config.Patch{Path: config.PathVersion})
+	if ch, ok := eventOf[event.ConfigChanged](out); !ok || ch.Eff != e.Effective() || ch.Areas != 0 {
+		t.Fatalf("announce: %+v", out)
+	}
+	if _, ok := eventOf[event.TokenChanged](out); !ok || out.Cmd != nil {
+		t.Fatalf("announce: %+v", out)
+	}
+}

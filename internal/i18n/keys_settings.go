@@ -96,6 +96,8 @@ const (
 	SettingsApplied
 	SettingsKeptBase
 	SettingsHints
+	SettingsBadgeDraft
+	SettingsLabelEditing
 )
 
 func settingsNames() []string {
@@ -195,5 +197,7 @@ func settingsNames() []string {
 		SettingsApplied & areaMask:            "settings.applied",
 		SettingsKeptBase & areaMask:           "settings.kept_base",
 		SettingsHints & areaMask:              "settings.hints",
+		SettingsBadgeDraft & areaMask:         "settings.badge.draft",
+		SettingsLabelEditing & areaMask:       "settings.hints.editing",
 	}
 }

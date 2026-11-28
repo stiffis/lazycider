@@ -96,6 +96,8 @@ func enSettings() []Entry {
 		SettingsErrTokenCmd & areaMask:        {Other: "E: edit the token in Settings"},
 		SettingsApplied & areaMask:            {Other: "{1} = {2}"},
 		SettingsKeptBase & areaMask:           {Other: "kept {1}; the token was not sent"},
-		SettingsHints & areaMask:              {Other: "h/l change  Enter apply  dd reset  za fold  q close", Short: "h/l  Enter  dd  q"},
+		SettingsHints & areaMask:              {Other: "h/l change  i edit  Enter apply  dd reset  za fold  q close", Short: "h/l  i  Enter  dd  q"},
+		SettingsBadgeDraft & areaMask:         {Other: "[not applied]", Short: "draft"},
+		SettingsLabelEditing & areaMask:       {Other: "Enter apply  Esc keep draft  C-u clear", Short: "Enter  Esc"},
 	}
 }
