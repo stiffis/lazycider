@@ -64,7 +64,7 @@ func TestTransportFullWidthMatchesTheMockup(t *testing.T) {
 	m.SetRight(intent.RightLyrics)
 	got := view(t, m, env, 120)
 	left := " ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻1"
-	right := "vol ━━━━━━━━━━────── 65   ▐ Lyrics ▌   Up Next   "
+	right := "vol ━━━━━━━━━━────── 65   ▐ Lyrics ▌   Up Next  "
 	if !strings.HasPrefix(got, left) || !strings.HasSuffix(got, right) {
 		t.Fatalf("transport row:\n%q\nwant prefix %q and suffix %q", got, left, right)
 	}

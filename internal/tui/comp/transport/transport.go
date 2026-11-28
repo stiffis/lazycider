@@ -255,9 +255,6 @@ func (m *Model) rightWidth(env *comp.Env, lk look) int {
 	if v > 0 && t > 0 {
 		n += 3
 	}
-	if n > 0 {
-		n++
-	}
 	return n
 }
 
@@ -273,7 +270,6 @@ func (m *Model) right(env *comp.Env, r *text.Row, lk look) {
 		r.Space(1)
 		m.toggle(env, r, m.label(env, i18n.ChromeUpNext, lk.short), m.st.right == intent.RightUpNext, true)
 	}
-	r.Space(1)
 }
 
 func (m *Model) volume(env *comp.Env, r *text.Row, lk look) {
@@ -294,7 +290,7 @@ func (m *Model) volume(env *comp.Env, r *text.Row, lk look) {
 	r.Space(1)
 	vol := min(max(st.volume, 0), 100)
 	if lk.slider > 0 {
-		fill := (vol*lk.slider + 50) / 100
+		fill := vol * lk.slider / 100
 		if vol > 0 {
 			fill = max(fill, 1)
 		}
