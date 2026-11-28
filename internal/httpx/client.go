@@ -17,6 +17,7 @@ type Opts struct {
 	CheckRedirect func(*http.Request, []*http.Request) error
 	DialControl   func(network, address string, c syscall.RawConn) error
 	DialTimeout   time.Duration
+	HeaderTimeout time.Duration
 	HTTPSOnly     bool
 	NoProxy       bool
 	RootCAs       *x509.CertPool
@@ -71,6 +72,9 @@ func tune(t *http.Transport, o Opts) *http.Transport {
 	}
 	t.TLSHandshakeTimeout = tlsHandshakeTimeout
 	t.ResponseHeaderTimeout = responseHeaderTimeout
+	if o.HeaderTimeout > 0 {
+		t.ResponseHeaderTimeout = o.HeaderTimeout
+	}
 	t.MaxIdleConnsPerHost = maxIdleConnsPerHost
 	t.IdleConnTimeout = idleConnTimeout
 	t.MaxResponseHeaderBytes = maxResponseHeaderBytes
