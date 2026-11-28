@@ -11,11 +11,14 @@ import (
 )
 
 const (
+	Budget   = 150 * time.Millisecond
 	maxReply = 4096
 	query    = "\x1b]11;?\x1b\\\x1b]10;?\x1b\\" +
 		"\x1b]4;0;?;1;?;2;?;3;?;4;?;5;?;6;?;7;?;8;?;9;?;10;?;11;?;12;?;13;?;14;?;15;?\x1b\\" +
 		"\x1b[?2031$p\x1b[c"
 )
+
+func Query() string { return query }
 
 func Wanted(getenv func(string) string) bool {
 	t := getenv("TERM")
