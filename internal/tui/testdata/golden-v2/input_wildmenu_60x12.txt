@@ -1,0 +1,52 @@
+=== frame 1: :set backg<Tab> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 2: =<Tab> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 3: <Tab> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 4: <S-Tab> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   

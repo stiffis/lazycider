@@ -1,0 +1,65 @@
+=== frame 1: : ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 2: set bg ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 3: <Left><Left> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 4: <Esc> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
+=== frame 5: :nosuch<CR> ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   

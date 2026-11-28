@@ -1,0 +1,244 @@
+=== frame 1: g? ===
+transport                                                                                                                                                                                               
+──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                  ╭─ Help · General ─────────────────────────────────────────────────────────────────────────────────╮                                                  
+                                                  │ COMMANDS                                        PANES                                            │                                                  
+                                                  │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │                                                  
+                                                  │  :           command line                        <C-j> <C-k> pane below / above                  │                                                  
+                                                  │  <Esc>       cancel                              <C-w>w      next / previous pane                │                                                  
+                                                  │  <C-z>       suspend                             <C-w>p      previous pane                       │                                                  
+                                                  │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │                                                  
+                                                  │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │                                                  
+                                                  │  g?          this help                           <C-w>o      content only (again restores)       │                                                  
+                                                  │  <C-g>       song and position                   <C-w><      narrower / wider side pane          │                                                  
+                                                  │  q           close or leave                      <C-w>=      reset the pane sizes                │                                                  
+                                                  │ SEARCH                                          PLAYBACK                                         │                                                  
+                                                  │  g/          search the catalog                  <Space>     play / pause                        │                                                  
+                                                  │ PAGES                                            > <         next / previous track               │                                                  
+                                                  │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │                                                  
+                                                  │  <C-o> <Tab> back / forward page                TOGGLES                                          │                                                  
+                                                  │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │                                                  
+                                                  │  gh          Home                                yor [or ]or repeat: cycle / all / off           │                                                  
+                                                  │  gc          go to the current song              yoa [oa ]oa autoplay ∞: toggle / on / off       │                                                  
+                                                  │  gs          Settings                            yom [om ]om mute: toggle / on / off             │                                                  
+                                                  │  R           refresh                             yof [of ]of follow lyrics: toggle / on / off    │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  ╰─ / find · q close ───────────────────────────────────────────────────────────────────────────────╯                                                  
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
+bottombar                                                                                                                                                                                               
+statusline                                                                                                                                                                                              
+=== frame 2: j ===
+transport                                                                                                                                                                                               
+──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                  ╭─ Help · General ─────────────────────────────────────────────────────────────────────────────────╮                                                  
+                                                  │ COMMANDS                                        PANES                                            │                                                  
+                                                  │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │                                                  
+                                                  │  :           command line                        <C-j> <C-k> pane below / above                  │                                                  
+                                                  │  <Esc>       cancel                              <C-w>w      next / previous pane                │                                                  
+                                                  │  <C-z>       suspend                             <C-w>p      previous pane                       │                                                  
+                                                  │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │                                                  
+                                                  │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │                                                  
+                                                  │  g?          this help                           <C-w>o      content only (again restores)       │                                                  
+                                                  │  <C-g>       song and position                   <C-w><      narrower / wider side pane          │                                                  
+                                                  │  q           close or leave                      <C-w>=      reset the pane sizes                │                                                  
+                                                  │ SEARCH                                          PLAYBACK                                         │                                                  
+                                                  │  g/          search the catalog                  <Space>     play / pause                        │                                                  
+                                                  │ PAGES                                            > <         next / previous track               │                                                  
+                                                  │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │                                                  
+                                                  │  <C-o> <Tab> back / forward page                TOGGLES                                          │                                                  
+                                                  │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │                                                  
+                                                  │  gh          Home                                yor [or ]or repeat: cycle / all / off           │                                                  
+                                                  │  gc          go to the current song              yoa [oa ]oa autoplay ∞: toggle / on / off       │                                                  
+                                                  │  gs          Settings                            yom [om ]om mute: toggle / on / off             │                                                  
+                                                  │  R           refresh                             yof [of ]of follow lyrics: toggle / on / off    │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  ╰─ / find · q close ───────────────────────────────────────────────────────────────────────────────╯                                                  
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
+bottombar                                                                                                                                                                                               
+statusline                                                                                                                                                                                              
+=== frame 3: G ===
+transport                                                                                                                                                                                               
+──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                  ╭─ Help · General ─────────────────────────────────────────────────────────────────────────────────╮                                                  
+                                                  │ COMMANDS                                        PANES                                            │                                                  
+                                                  │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │                                                  
+                                                  │  :           command line                        <C-j> <C-k> pane below / above                  │                                                  
+                                                  │  <Esc>       cancel                              <C-w>w      next / previous pane                │                                                  
+                                                  │  <C-z>       suspend                             <C-w>p      previous pane                       │                                                  
+                                                  │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │                                                  
+                                                  │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │                                                  
+                                                  │  g?          this help                           <C-w>o      content only (again restores)       │                                                  
+                                                  │  <C-g>       song and position                   <C-w><      narrower / wider side pane          │                                                  
+                                                  │  q           close or leave                      <C-w>=      reset the pane sizes                │                                                  
+                                                  │ SEARCH                                          PLAYBACK                                         │                                                  
+                                                  │  g/          search the catalog                  <Space>     play / pause                        │                                                  
+                                                  │ PAGES                                            > <         next / previous track               │                                                  
+                                                  │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │                                                  
+                                                  │  <C-o> <Tab> back / forward page                TOGGLES                                          │                                                  
+                                                  │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │                                                  
+                                                  │  gh          Home                                yor [or ]or repeat: cycle / all / off           │                                                  
+                                                  │  gc          go to the current song              yoa [oa ]oa autoplay ∞: toggle / on / off       │                                                  
+                                                  │  gs          Settings                            yom [om ]om mute: toggle / on / off             │                                                  
+                                                  │  R           refresh                             yof [of ]of follow lyrics: toggle / on / off    │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  │                                                                                                  │                                                  
+                                                  ╰─ / find · q close ───────────────────────────────────────────────────────────────────────────────╯                                                  
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
+bottombar                                                                                                                                                                                               
+statusline                                                                                                                                                                                              
+=== frame 4: q ===
+transport                                                                                                                                                                                               
+──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
+sidebar                       │navbar                                                                                                                    │upnext                                        
+                              │home                                                                                                                      │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
+bottombar                                                                                                                                                                                               
+statusline                                                                                                                                                                                              

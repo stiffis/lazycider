@@ -1,0 +1,125 @@
+=== frame 1: : ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      
+=== frame 2: set bg ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      
+=== frame 3: <Left><Left> ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      
+=== frame 4: <Esc> ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      
+=== frame 5: :nosuch<CR> ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      
