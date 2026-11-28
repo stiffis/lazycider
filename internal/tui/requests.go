@@ -33,15 +33,15 @@ func (m *Model) invalidate(keys ...string) {
 }
 
 func (m *Model) refreshPlayback() tea.Cmd {
-	return m.request("playback", fetchPlaybackCmd(m.cider))
+	return m.request("playback", fetchPlaybackCmd(m.facets.Player))
 }
 
 func (m *Model) refreshCover() tea.Cmd {
-	return m.request("cover", fetchCoverCmd(m.cider, m.coverURL, m.coverArt))
+	return m.request("cover", fetchCoverCmd(m.facets.Player, m.coverURL, m.coverArt))
 }
 
 func (m *Model) refreshQueue() tea.Cmd {
-	return m.request("queue", fetchQueueCmd(m.cider, m.trackID))
+	return m.request("queue", fetchQueueCmd(m.facets.Queue, m.trackID))
 }
 
 func (m *Model) refreshLyrics() tea.Cmd {
@@ -49,11 +49,11 @@ func (m *Model) refreshLyrics() tea.Cmd {
 	m.lyricsDocument = music.Lyrics{}
 	m.lyricsFollow = true
 	m.lyricsText, m.lyricsErr, m.lyricsTop = "", "", 0
-	return m.request("lyrics", fetchLyricsCmd(m.cider, m.trackID, m.track, m.artist, m.album))
+	return m.request("lyrics", fetchLyricsCmd(m.facets.Lyrics, m.trackID, m.track, m.artist, m.album))
 }
 
 func (m *Model) startRequests() tea.Cmd {
-	return tea.Batch(m.refreshPlayback(), m.refreshCover(), m.refreshQueue(), m.request("playlists", fetchPlaylistsCmd(m.cider)))
+	return tea.Batch(m.refreshPlayback(), m.refreshCover(), m.refreshQueue(), m.request("playlists", fetchPlaylistsCmd(m.facets.Library)))
 }
 
 type requestTickMsg struct {
@@ -102,21 +102,21 @@ func (m *Model) openPlaylist() tea.Cmd {
 	m.playlistLoading = true
 	m.playlistSelected = 0
 	m.playlistArt = nil
-	return tea.Batch(m.request("center", fetchPlaylistTracksCmd(m.cider, p.Name, p.ID)), m.request("playlist-art", fetchPlaylistArtCmd(p.ID, p.ArtworkURL)))
+	return tea.Batch(m.request("center", fetchPlaylistTracksCmd(m.facets.Library, p.Name, p.ID)), m.request("playlist-art", fetchPlaylistArtCmd(p.ID, p.ArtworkURL)))
 }
 
 func (m *Model) playSelected() tea.Cmd {
 	if _, ok := m.selectedCenterTrackID(); !ok {
 		return nil
 	}
-	return m.control(playSongCmd(m.cider, m.centerSongs[m.centerSelected]))
+	return m.control(playSongCmd(m.facets.Starter, m.centerSongs[m.centerSelected]))
 }
 
 func (m *Model) playActivePlaylist() tea.Cmd {
 	if m.activePlaylistID == "" {
 		return nil
 	}
-	return m.control(playPlaylistCmd(m.cider, m.activePlaylistID))
+	return m.control(playPlaylistCmd(m.facets.Starter, m.activePlaylistID))
 }
 
 func (m *Model) openCatalogDetail(row centerSongRow) tea.Cmd {
@@ -126,7 +126,7 @@ func (m *Model) openCatalogDetail(row centerSongRow) tea.Cmd {
 	}
 	m.beginCatalogDetail(row)
 	return tea.Batch(
-		m.request("detail", fetchSearchDetailCmd(m.cider, kind, row.ID)),
+		m.request("detail", fetchSearchDetailCmd(m.facets.Catalog, kind, row.ID)),
 		m.request("detail-art", fetchCatalogDetailArtCmd(kind, row.ID, row.ArtworkURL)),
 	)
 }

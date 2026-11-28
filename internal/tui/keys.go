@@ -223,29 +223,29 @@ func (m Model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			cmd := m.startRequests()
 			return m, cmd
 		case "n", "p":
-			cmd := nextCmd(m.cider)
+			cmd := nextCmd(m.facets.Player)
 			if key == "p" {
-				cmd = previousCmd(m.cider)
+				cmd = previousCmd(m.facets.Player)
 			}
 			cmd = m.control(cmd)
 			return m, cmd
 		case " ":
-			cmd := m.control(playPauseCmd(m.cider))
+			cmd := m.control(playPauseCmd(m.facets.Player))
 			return m, cmd
 		case "+", "=":
-			cmd := m.control(adjustVolumeCmd(m.cider, 5))
+			cmd := m.control(adjustVolumeCmd(m.facets.Volume, 5))
 			return m, cmd
 		case "-", "_":
-			cmd := m.control(adjustVolumeCmd(m.cider, -5))
+			cmd := m.control(adjustVolumeCmd(m.facets.Volume, -5))
 			return m, cmd
 		case "s":
-			cmd := m.control(toggleShuffleCmd(m.cider))
+			cmd := m.control(toggleShuffleCmd(m.facets.Modes))
 			return m, cmd
 		case "e":
-			cmd := m.control(toggleRepeatCmd(m.cider))
+			cmd := m.control(toggleRepeatCmd(m.facets.Modes))
 			return m, cmd
 		case "a":
-			cmd := m.control(toggleAutoplayCmd(m.cider))
+			cmd := m.control(toggleAutoplayCmd(m.facets.Autoplay))
 			return m, cmd
 		case "y":
 			if m.rightPanelMode == RightPanelLyrics {
@@ -317,7 +317,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.centerSongs = []centerSongRow{{Title: "Searching…"}}
 			m.centerTop, m.centerSelected = 0, 0
 			m.setSearchDetail("Detail", []string{"Searching…"})
-			cmd := m.request("center", searchSongsCmd(m.cider, q))
+			cmd := m.request("center", searchSongsCmd(m.facets.Catalog, q))
 			return m, cmd
 		case "esc":
 			m.state = StateNormal

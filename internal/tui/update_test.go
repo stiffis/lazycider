@@ -415,7 +415,7 @@ func TestPlaybackWithoutDurationStillAnchorsKaraokeClock(t *testing.T) {
 		}
 	})
 	m := readyModel()
-	msg := fetchPlaybackCmd(m.cider)().(playbackLoadedMsg)
+	msg := fetchPlaybackCmd(m.facets.Player)().(playbackLoadedMsg)
 	if !msg.valid || msg.currentSec != 12 || msg.totalSec != 0 || msg.total != "--:--" {
 		t.Fatalf("duration-less playback did not preserve position: %+v", msg)
 	}
@@ -550,8 +550,8 @@ func TestControlsExecuteInOrderAndVolumeUsesActualValue(t *testing.T) {
 		return jsonReply(`{}`), nil
 	})
 	m := readyModel()
-	first := m.control(adjustVolumeCmd(m.cider, 5))
-	second := m.control(adjustVolumeCmd(m.cider, 5))
+	first := m.control(adjustVolumeCmd(m.facets.Volume, 5))
+	second := m.control(adjustVolumeCmd(m.facets.Volume, 5))
 	if second != nil || len(writes) != 0 {
 		t.Fatal("queued command ran early")
 	}

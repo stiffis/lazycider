@@ -6,6 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stiffis/lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/backend/cider"
 	"github.com/stiffis/lazycider/internal/music"
 )
@@ -167,7 +168,7 @@ type Model struct {
 	coverH      int
 	coverErr    string
 
-	cider *cider.Client
+	facets *backend.Facets
 }
 
 func NewModel() Model {
@@ -178,6 +179,7 @@ func NewModelWithClient(client *cider.Client) Model {
 	if client == nil {
 		client = cider.NewFromEnv()
 	}
+	facets := cider.NewAdapter(client, nil).Facets()
 	return Model{
 		state:                 StateNormal,
 		focus:                 PanelCenter,
@@ -220,7 +222,7 @@ func NewModelWithClient(client *cider.Client) Model {
 		upNextSelected:        0,
 		upNextTop:             0,
 		statusError:           client.Warning(),
-		cider:                 client,
+		facets:                &facets,
 	}
 }
 

@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -8,7 +10,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stiffis/lazycider/internal/artwork"
-	"github.com/stiffis/lazycider/internal/backend/cider"
+	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/music"
 )
 
@@ -18,79 +20,167 @@ const (
 	queuePollInterval    = 3 * time.Second
 )
 
-func fetchCoverCmd(client *cider.Client, knownURL string, knownArt *artwork.Display) tea.Cmd {
+var (
+	errMissingID      = errors.New("missing id")
+	errMissingItemID  = errors.New("missing item id")
+	errNotASong       = errors.New("selection is not a song")
+	errUnknownItemRef = errors.New("unknown item")
+)
+
+var legacyKinds = []struct {
+	name   string
+	kind   music.Kind
+	origin music.Origin
+}{
+	{"songs", music.KindSong, music.OriginCatalog},
+	{"library-songs", music.KindSong, music.OriginLibrary},
+	{"albums", music.KindAlbum, music.OriginCatalog},
+	{"library-albums", music.KindAlbum, music.OriginLibrary},
+	{"artists", music.KindArtist, music.OriginCatalog},
+	{"library-artists", music.KindArtist, music.OriginLibrary},
+	{"playlists", music.KindPlaylist, music.OriginCatalog},
+	{"library-playlists", music.KindPlaylist, music.OriginLibrary},
+	{"music-videos", music.KindVideo, music.OriginCatalog},
+	{"library-music-videos", music.KindVideo, music.OriginLibrary},
+	{"stations", music.KindStation, music.OriginCatalog},
+}
+
+const unknownKind = "unknown"
+
+func legacyKind(ref music.ItemRef) string {
+	for _, k := range legacyKinds {
+		if k.kind == ref.Kind && k.origin == ref.Origin {
+			return k.name
+		}
+	}
+	return unknownKind
+}
+
+func legacyRef(kind, id string) (music.ItemRef, bool) {
+	kind = strings.TrimSpace(kind)
+	for _, k := range legacyKinds {
+		if k.name == kind {
+			return music.ItemRef{Kind: k.kind, Origin: k.origin, ID: strings.TrimSpace(id)}, true
+		}
+	}
+	return music.ItemRef{}, false
+}
+
+func durationSeconds(d time.Duration) float64 { return float64(d) / 1e9 }
+
+func formatDuration(d time.Duration) string {
+	return formatTrackDuration(music.LegacyTrack{DurationMS: d.Milliseconds()})
+}
+
+func subtitleOr(primary, fallback string) string {
+	if s := strings.TrimSpace(primary); s != "" {
+		return s
+	}
+	return strings.TrimSpace(fallback)
+}
+
+func trackRow(t music.Track) centerSongRow {
+	return centerSongRow{
+		ID:         strings.TrimSpace(t.Ref.ID),
+		ArtworkURL: strings.TrimSpace(t.Art.URL),
+		Title:      strings.TrimSpace(t.Title),
+		Artist:     subtitleOr(t.Artist, t.Album),
+		Duration:   formatDuration(t.Duration),
+		Kind:       legacyKind(t.Ref),
+	}
+}
+
+func legacyTracks(ts []music.Track) []music.LegacyTrack {
+	out := make([]music.LegacyTrack, 0, len(ts))
+	for _, t := range ts {
+		out = append(out, music.LegacyTrack{ID: t.Ref.ID, Type: legacyKind(t.Ref), Title: t.Title, Artist: t.Artist, Album: t.Album, DurationMS: t.Duration.Milliseconds()})
+	}
+	return out
+}
+
+func fetchCoverCmd(p backend.Player, knownURL string, knownArt *artwork.Display) tea.Cmd {
 	return func() tea.Msg {
-		np, err := client.NowPlaying()
+		st, err := p.Status(context.Background(), backend.StatusRequest{Want: music.FieldTrack})
 		if err != nil {
 			return coverLoadedMsg{err: err}
 		}
+		trackID, artURL := st.Track.Ref.ID, st.Track.Art.URL
 
-		if strings.TrimSpace(np.ArtworkURL) == "" {
-			return coverLoadedMsg{trackID: np.TrackID}
+		if strings.TrimSpace(artURL) == "" {
+			return coverLoadedMsg{trackID: trackID}
 		}
 
-		path, w, h, err := artwork.Cache(np.ArtworkURL)
+		path, w, h, err := artwork.Cache(artURL)
 		if err != nil {
-			return coverLoadedMsg{trackID: np.TrackID, err: err}
+			return coverLoadedMsg{trackID: trackID, err: err}
 		}
 
 		display := knownArt
-		if knownURL != np.ArtworkURL || display == nil {
+		if knownURL != artURL || display == nil {
 			display, err = artwork.LoadDisplay(path)
 			if err != nil {
-				return coverLoadedMsg{trackID: np.TrackID, err: err}
+				return coverLoadedMsg{trackID: trackID, err: err}
 			}
 		}
 		return coverLoadedMsg{
 			display:   display,
-			coverURL:  np.ArtworkURL,
+			coverURL:  artURL,
 			coverPath: path,
 			coverW:    w,
 			coverH:    h,
-			trackID:   np.TrackID,
-			track:     np.Track,
-			artist:    np.Artist,
-			album:     np.Album,
+			trackID:   trackID,
+			track:     st.Track.Title,
+			artist:    st.Track.Artist,
+			album:     st.Track.Album,
 		}
 	}
 }
 
-func fetchPlaybackCmd(client *cider.Client) tea.Cmd {
+func repeatModeOf(r music.RepeatMode) int {
+	switch r {
+	case music.RepeatOne:
+		return 1
+	case music.RepeatAll:
+		return 2
+	}
+	return 0
+}
+
+func fetchPlaybackCmd(p backend.Player) tea.Cmd {
 	return func() tea.Msg {
-		np, err := client.NowPlaying()
-		observedAt := time.Now()
+		st, err := p.Status(context.Background(), backend.StatusRequest{Want: music.FieldsAll})
 		if err != nil {
 			return playbackLoadedMsg{err: err}
 		}
-		autoplay, aErr := client.Autoplay()
-		isPlaying, pErr := client.IsPlaying()
-		volume, vErr := client.VolumePercent()
-
-		totalSec := float64(np.DurationMS) / 1000.0
-		if totalSec <= 0 && np.RemainingSec > 0 {
-			totalSec = np.CurrentSec + np.RemainingSec
+		observedAt := st.ObservedAt
+		shuffleMode := 0
+		if st.Shuffle {
+			shuffleMode = 1
 		}
-		currentSec := max(0, np.CurrentSec)
+		msg := playbackLoadedMsg{
+			trackID:       strings.TrimSpace(st.Track.Ref.ID),
+			track:         strings.TrimSpace(st.Track.Title),
+			artist:        strings.TrimSpace(st.Track.Artist),
+			album:         strings.TrimSpace(st.Track.Album),
+			shuffleMode:   shuffleMode,
+			repeatMode:    repeatModeOf(st.Repeat),
+			autoplay:      st.Autoplay,
+			autoplayKnown: st.Known&music.FieldAutoplay != 0,
+			volume:        st.Volume,
+			volumeKnown:   st.Known&music.FieldVolume != 0,
+			playing:       st.State == music.StatePlaying,
+			playingKnown:  st.Known&music.FieldState != 0,
+			observedAt:    observedAt,
+			valid:         true,
+		}
+
+		totalSec := durationSeconds(st.Duration)
+		currentSec := max(0, durationSeconds(st.Position))
 		if totalSec <= 0 {
-			return playbackLoadedMsg{
-				trackID:       strings.TrimSpace(np.TrackID),
-				track:         strings.TrimSpace(np.Track),
-				artist:        strings.TrimSpace(np.Artist),
-				album:         strings.TrimSpace(np.Album),
-				shuffleMode:   np.ShuffleMode,
-				repeatMode:    np.RepeatMode,
-				autoplay:      autoplay,
-				autoplayKnown: aErr == nil,
-				volume:        volume,
-				volumeKnown:   vErr == nil,
-				playing:       isPlaying,
-				playingKnown:  pErr == nil,
-				observedAt:    observedAt,
-				currentSec:    currentSec,
-				current:       formatClock(currentSec),
-				total:         "--:--",
-				valid:         true,
-			}
+			msg.currentSec = currentSec
+			msg.current = formatClock(currentSec)
+			msg.total = "--:--"
+			return msg
 		}
 
 		if currentSec > totalSec {
@@ -105,70 +195,53 @@ func fetchPlaybackCmd(client *cider.Client) tea.Cmd {
 			progress = 1
 		}
 
-		return playbackLoadedMsg{
-			trackID:       strings.TrimSpace(np.TrackID),
-			track:         strings.TrimSpace(np.Track),
-			artist:        strings.TrimSpace(np.Artist),
-			album:         strings.TrimSpace(np.Album),
-			shuffleMode:   np.ShuffleMode,
-			repeatMode:    np.RepeatMode,
-			autoplay:      autoplay,
-			autoplayKnown: aErr == nil,
-			volume:        volume,
-			volumeKnown:   vErr == nil,
-			playing:       isPlaying,
-			playingKnown:  pErr == nil,
-			observedAt:    observedAt,
-			currentSec:    currentSec,
-			totalSec:      totalSec,
-			current:       formatClock(currentSec),
-			total:         formatClock(totalSec),
-			progress:      progress,
-			valid:         true,
-		}
+		msg.currentSec = currentSec
+		msg.totalSec = totalSec
+		msg.current = formatClock(currentSec)
+		msg.total = formatClock(totalSec)
+		msg.progress = progress
+		return msg
 	}
 }
 
-func playPauseCmd(client *cider.Client) tea.Cmd {
+func playPauseCmd(p backend.Player) tea.Cmd {
 	return func() tea.Msg {
-		err := client.PlayPause()
+		err := p.PlayPause(context.Background())
 		return playbackControlMsg{action: "playpause", err: err}
 	}
 }
 
-func fetchPlaylistsCmd(client *cider.Client) tea.Cmd {
+func fetchPlaylistsCmd(l backend.Library) tea.Cmd {
 	return func() tea.Msg {
-		playlists, err := client.ListLibraryPlaylists()
-		return playlistsLoadedMsg{playlists: playlists, err: err}
+		pls, err := l.Playlists(context.Background())
+		if err != nil {
+			return playlistsLoadedMsg{err: err}
+		}
+		playlists := make([]music.LegacyPlaylist, 0, len(pls))
+		for _, p := range pls {
+			playlists = append(playlists, music.LegacyPlaylist{ArtworkURL: p.Art.URL, ID: p.Ref.ID, Name: p.Name})
+		}
+		return playlistsLoadedMsg{playlists: playlists}
 	}
 }
 
-func fetchPlaylistTracksCmd(client *cider.Client, name, playlistID string) tea.Cmd {
+func fetchPlaylistTracksCmd(l backend.Library, name, playlistID string) tea.Cmd {
 	return func() tea.Msg {
 		id := strings.TrimSpace(playlistID)
 		if id == "" {
 			return playlistTracksLoadedMsg{id: playlistID, name: name, err: fmt.Errorf("missing playlist id for %q", name)}
 		}
 
-		tracks, err := client.ListPlaylistTracks(id)
+		page, err := l.Tracks(context.Background(), music.ItemRef{Kind: music.KindPlaylist, Origin: music.OriginLibrary, ID: id}, "")
 		if err != nil {
 			return playlistTracksLoadedMsg{id: playlistID, name: name, err: err}
 		}
 
-		songs := make([]centerSongRow, 0, len(tracks))
-		for _, t := range tracks {
-			artist := strings.TrimSpace(t.Artist)
-			if artist == "" {
-				artist = strings.TrimSpace(t.Album)
-			}
-			songs = append(songs, centerSongRow{
-				ID:       strings.TrimSpace(t.ID),
-				URL:      strings.TrimSpace(t.URL),
-				Title:    t.Title,
-				Artist:   artist,
-				Duration: formatTrackDuration(t),
-				Kind:     t.Type,
-			})
+		songs := make([]centerSongRow, 0, len(page.Tracks))
+		for _, t := range page.Tracks {
+			row := trackRow(t)
+			row.Title, row.ArtworkURL = t.Title, ""
+			songs = append(songs, row)
 		}
 		if len(songs) == 0 {
 			songs = []centerSongRow{{Title: "Empty playlist", Artist: name, Duration: ""}}
@@ -178,66 +251,81 @@ func fetchPlaylistTracksCmd(client *cider.Client, name, playlistID string) tea.C
 	}
 }
 
-func fetchLyricsCmd(client *cider.Client, trackID, track, artist, album string) tea.Cmd {
+func fetchLyricsCmd(src backend.LyricsSource, trackID, track, artist, album string) tea.Cmd {
 	return func() tea.Msg {
 		if trackID == "" {
-			return lyricsLoadedMsg{trackID: trackID, err: cider.ErrMissingTrackID}
+			return lyricsLoadedMsg{trackID: trackID, err: music.ErrMissingTrack}
 		}
-		doc, err := client.LyricsDocument(trackID, track, artist, album)
+		t := music.Track{Ref: music.ItemRef{Kind: music.KindSong, ID: trackID}, Title: track, Artist: artist, Album: album}
+		doc, err := src.Lyrics(context.Background(), t)
 		return lyricsLoadedMsg{trackID: trackID, text: doc.Text, document: doc, err: err}
 	}
 }
 
-func searchSongsCmd(client *cider.Client, query string) tea.Cmd {
+func searchSongsCmd(c backend.Catalog, query string) tea.Cmd {
 	q := strings.TrimSpace(query)
 	return func() tea.Msg {
 		if q == "" {
 			return searchSongsLoadedMsg{query: q, sections: []searchSection{{Title: "Songs (0)", Expanded: true}, {Title: "Artists (0)", Expanded: true}, {Title: "Albums (0)", Expanded: true}, {Title: "Playlists (0)", Expanded: true}}}
 		}
 
-		results, err := client.SearchAll(q, 25)
+		res, err := c.Search(context.Background(), music.SearchQuery{Text: q, Limit: 25})
 		if err != nil {
 			return searchSongsLoadedMsg{query: q, err: err}
 		}
 
-		buildRows := func(kind string, items []music.SearchResult) []centerSongRow {
+		songs := make([]centerSongRow, 0, len(res.Songs))
+		for _, t := range res.Songs {
+			songs = append(songs, trackRow(t))
+		}
+		buildRows := func(items []music.Item) []centerSongRow {
 			rows := make([]centerSongRow, 0, len(items))
 			for _, it := range items {
-				artist := strings.TrimSpace(it.Artist)
-				if artist == "" {
-					artist = strings.TrimSpace(it.Album)
-				}
 				rows = append(rows, centerSongRow{
-					ID:         strings.TrimSpace(it.ID),
-					URL:        strings.TrimSpace(it.URL),
-					ArtworkURL: strings.TrimSpace(it.ArtworkURL),
+					ID:         strings.TrimSpace(it.Ref.ID),
+					ArtworkURL: strings.TrimSpace(it.Art.URL),
 					Title:      strings.TrimSpace(it.Title),
-					Artist:     artist,
-					Duration:   formatTrackDuration(music.LegacyTrack{DurationMS: it.DurationMS}),
-					Kind:       it.Type,
+					Artist:     strings.TrimSpace(it.Subtitle),
+					Kind:       legacyKind(it.Ref),
 				})
 			}
 			return rows
 		}
 
 		sections := []searchSection{
-			{Title: "Songs (" + strconv.Itoa(len(results["songs"])) + ")", Expanded: true, Songs: buildRows("songs", results["songs"])},
-			{Title: "Artists (" + strconv.Itoa(len(results["artists"])) + ")", Expanded: true, Songs: buildRows("artists", results["artists"])},
-			{Title: "Albums (" + strconv.Itoa(len(results["albums"])) + ")", Expanded: true, Songs: buildRows("albums", results["albums"])},
-			{Title: "Playlists (" + strconv.Itoa(len(results["playlists"])) + ")", Expanded: true, Songs: buildRows("playlists", results["playlists"])},
+			{Title: "Songs (" + strconv.Itoa(len(res.Songs)) + ")", Expanded: true, Songs: songs},
+			{Title: "Artists (" + strconv.Itoa(len(res.Artists)) + ")", Expanded: true, Songs: buildRows(res.Artists)},
+			{Title: "Albums (" + strconv.Itoa(len(res.Albums)) + ")", Expanded: true, Songs: buildRows(res.Albums)},
+			{Title: "Playlists (" + strconv.Itoa(len(res.Playlists)) + ")", Expanded: true, Songs: buildRows(res.Playlists)},
 		}
 		return searchSongsLoadedMsg{query: q, sections: sections}
 	}
 }
 
-func fetchSearchDetailCmd(client *cider.Client, kind, id string) tea.Cmd {
+func detailRef(kind, id string) (music.ItemRef, error) {
+	if id == "" {
+		return music.ItemRef{}, errMissingID
+	}
+	ref, ok := legacyRef(kind, id)
+	if !ok || (ref.Kind != music.KindArtist && ref.Kind != music.KindAlbum && ref.Kind != music.KindPlaylist) {
+		return music.ItemRef{}, fmt.Errorf("detail not supported for type %s", kind)
+	}
+	return ref, nil
+}
+
+func fetchSearchDetailCmd(c backend.Catalog, kind, id string) tea.Cmd {
 	k := strings.TrimSpace(kind)
 	itemID := strings.TrimSpace(id)
 	return func() tea.Msg {
-		detail, err := client.SearchDetail(k, itemID)
+		ref, err := detailRef(k, itemID)
 		if err != nil {
 			return searchDetailLoadedMsg{kind: k, id: itemID, err: err}
 		}
+		d, err := c.Detail(context.Background(), ref)
+		if err != nil {
+			return searchDetailLoadedMsg{kind: k, id: itemID, err: err}
+		}
+		detail := music.SearchDetail{Type: k, Title: d.Title, Subtitle: d.Subtitle, Description: d.WebURL, ArtworkURL: d.Art.URL, Tracks: legacyTracks(d.Tracks)}
 		return searchDetailLoadedMsg{kind: k, id: itemID, detail: detail}
 	}
 }
@@ -245,13 +333,9 @@ func fetchSearchDetailCmd(client *cider.Client, kind, id string) tea.Cmd {
 func centerRowsFromTracks(tracks []music.LegacyTrack, emptyTitle, emptySubtitle string) []centerSongRow {
 	rows := make([]centerSongRow, 0, len(tracks))
 	for _, t := range tracks {
-		artist := strings.TrimSpace(t.Artist)
-		if artist == "" {
-			artist = strings.TrimSpace(t.Album)
-		}
 		rows = append(rows, centerSongRow{
 			ID: strings.TrimSpace(t.ID), URL: strings.TrimSpace(t.URL), Title: strings.TrimSpace(t.Title),
-			Artist: artist, Duration: formatTrackDuration(t), Kind: strings.TrimSpace(t.Type),
+			Artist: subtitleOr(t.Artist, t.Album), Duration: formatTrackDuration(t), Kind: strings.TrimSpace(t.Type),
 		})
 	}
 	if len(rows) == 0 {
@@ -260,121 +344,102 @@ func centerRowsFromTracks(tracks []music.LegacyTrack, emptyTitle, emptySubtitle 
 	return rows
 }
 
-func playSongCmd(client *cider.Client, song centerSongRow) tea.Cmd {
+func playSongCmd(s backend.Starter, song centerSongRow) tea.Cmd {
 	return func() tea.Msg {
 		if !isSong(song) {
-			return playItemResultMsg{err: fmt.Errorf("selection is not a song")}
+			return playItemResultMsg{err: errNotASong}
 		}
 		kind := song.Kind
 		if kind == "" {
 			kind = "songs"
 		}
-		err := client.PlayItem(kind, song.ID)
+		ref, ok := legacyRef(kind, song.ID)
+		if !ok {
+			return playItemResultMsg{trackID: song.ID, err: errUnknownItemRef}
+		}
+		err := s.Play(context.Background(), music.PlayRequest{Item: ref})
 		return playItemResultMsg{trackID: song.ID, err: err}
 	}
 }
 
-func playPlaylistCmd(client *cider.Client, playlistID string) tea.Cmd {
+func playPlaylistCmd(s backend.Starter, playlistID string) tea.Cmd {
 	return func() tea.Msg {
-		err := client.PlayItem("library-playlists", playlistID)
+		id := strings.TrimSpace(playlistID)
+		if id == "" {
+			return playbackControlMsg{action: "playlist", err: errMissingItemID}
+		}
+		err := s.Play(context.Background(), music.PlayRequest{Item: music.ItemRef{Kind: music.KindPlaylist, Origin: music.OriginLibrary, ID: id}})
 		return playbackControlMsg{action: "playlist", err: err}
 	}
 }
 
-func fetchQueueCmd(client *cider.Client, nowPlayingTrackID string) tea.Cmd {
+func fetchQueueCmd(r backend.QueueReader, nowPlayingTrackID string) tea.Cmd {
 	nowID := strings.TrimSpace(nowPlayingTrackID)
 	return func() tea.Msg {
-		tracks, currentIdx, err := client.QueueTracks()
+		q, err := r.Queue(context.Background())
 		if err != nil {
 			return queueLoadedMsg{err: err}
 		}
-		if len(tracks) == 0 {
+		q = q.ResolveCurrent(nowID)
+		upcoming := q.Upcoming()
+		if len(upcoming) == 0 {
 			return queueLoadedMsg{items: nil}
 		}
 
-		start := 0
-		foundCurrent := false
-		if currentIdx >= 0 && currentIdx < len(tracks) {
-			start = currentIdx + 1
-			foundCurrent = true
-		} else if nowID != "" {
-			for i, t := range tracks {
-				if strings.TrimSpace(t.ID) == nowID {
-					start = i + 1
-					foundCurrent = true
-					break
-				}
-			}
-		}
-		if !foundCurrent {
-			return queueLoadedMsg{items: nil}
-		}
-		if start < 0 {
-			start = 0
-		}
-		if start > len(tracks) {
-			start = len(tracks)
-		}
-
-		rows := make([]upNextRow, 0, len(tracks)-start)
-		for _, t := range tracks[start:] {
-			sub := strings.TrimSpace(t.Artist)
-			if sub == "" {
-				sub = strings.TrimSpace(t.Album)
-			}
+		rows := make([]upNextRow, 0, len(upcoming))
+		for _, t := range upcoming {
+			sub := subtitleOr(t.Artist, t.Album)
 			if sub == "" {
 				sub = "Unknown artist"
 			}
-			rows = append(rows, upNextRow{ID: t.ID, Title: t.Title, Subtitle: sub})
+			rows = append(rows, upNextRow{ID: t.Ref.ID, Title: t.Title, Subtitle: sub})
 		}
 		return queueLoadedMsg{items: rows}
 	}
 }
 
-func toggleShuffleCmd(client *cider.Client) tea.Cmd {
+func toggleShuffleCmd(m backend.Modes) tea.Cmd {
 	return func() tea.Msg {
-		err := client.ToggleShuffle()
+		err := m.ToggleShuffle(context.Background())
 		return playbackControlMsg{action: "shuffle", err: err}
 	}
 }
 
-func toggleRepeatCmd(client *cider.Client) tea.Cmd {
+func toggleRepeatCmd(m backend.Modes) tea.Cmd {
 	return func() tea.Msg {
-		err := client.ToggleRepeat()
+		err := m.CycleRepeat(context.Background())
 		return playbackControlMsg{action: "repeat", err: err}
 	}
 }
 
-func toggleAutoplayCmd(client *cider.Client) tea.Cmd {
+func toggleAutoplayCmd(a backend.Autoplayer) tea.Cmd {
 	return func() tea.Msg {
-		err := client.ToggleAutoplay()
+		err := a.ToggleAutoplay(context.Background())
 		return playbackControlMsg{action: "autoplay", err: err}
 	}
 }
 
-func nextCmd(client *cider.Client) tea.Cmd {
+func nextCmd(p backend.Player) tea.Cmd {
 	return func() tea.Msg {
-		err := client.Next()
+		err := p.Next(context.Background())
 		return playbackControlMsg{action: "next", err: err}
 	}
 }
 
-func previousCmd(client *cider.Client) tea.Cmd {
+func previousCmd(p backend.Player) tea.Cmd {
 	return func() tea.Msg {
-		err := client.Previous()
+		err := p.Previous(context.Background())
 		return playbackControlMsg{action: "previous", err: err}
 	}
 }
 
-func adjustVolumeCmd(client *cider.Client, delta int) tea.Cmd {
+func adjustVolumeCmd(v backend.Volume, delta int) tea.Cmd {
 	return func() tea.Msg {
-		current, err := client.VolumePercent()
+		target, err := v.AdjustVolume(context.Background(), delta)
 		if err != nil {
 			return playbackControlMsg{action: "volume", err: err}
 		}
-		target := max(0, min(100, current+delta))
-		err = client.SetVolumePercent(target)
-		return playbackControlMsg{action: "volume", volume: target, setVolume: true, err: err}
+		return playbackControlMsg{action: "volume", volume: target, setVolume: true}
 	}
 }
 

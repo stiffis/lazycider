@@ -125,7 +125,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.restoreCenterSelected = msg.state.CenterSelected
 			m.playlistLoading = true
 			m.playlistSelected = msg.state.CenterSelected
-			cmd := tea.Batch(m.startRequests(), m.request("center", fetchPlaylistTracksCmd(m.cider, m.activePlaylistName, m.activePlaylistID)))
+			cmd := tea.Batch(m.startRequests(), m.request("center", fetchPlaylistTracksCmd(m.facets.Library, m.activePlaylistName, m.activePlaylistID)))
 			return m, cmd
 		}
 		cmd := m.startRequests()
