@@ -18,6 +18,7 @@ func (s *Service) succeeded(evs []event.Event) []event.Event {
 	s.health.Connected, s.health.EverConnected = true, true
 	s.health.Failures = 0
 	s.health.RetryAt = time.Time{}
+	s.step = 0
 	if flipped {
 		evs = append(evs, s.connection())
 	}
@@ -28,6 +29,7 @@ func (s *Service) failed(evs []event.Event) []event.Event {
 	flipped := s.health.Connected
 	s.health.Connected = false
 	s.health.Failures++
+	s.step = min(s.step+1, maxBackoff)
 	if flipped || s.health.Failures == failuresShown {
 		evs = append(evs, s.connection())
 	}
@@ -36,4 +38,12 @@ func (s *Service) failed(evs []event.Event) []event.Event {
 		evs = append(evs, event.PlaybackChanged{Changed: music.FieldState, Status: s.status})
 	}
 	return evs
+}
+
+func (s *Service) resetBackoff() bool {
+	if !s.disconnected() || s.step <= 1 {
+		return false
+	}
+	s.step = 1
+	return true
 }

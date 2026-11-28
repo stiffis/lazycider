@@ -29,38 +29,26 @@ type cycleMsg struct {
 
 func (cycleMsg) To() svc.ID { return svc.Playback }
 
-type tickMsg struct {
-	gen  uint64
-	plan plan
-}
-
-func (tickMsg) To() svc.ID { return svc.Playback }
-
 func (s *Service) arm(d time.Duration, p plan) tea.Cmd {
 	if s.facets.Player == nil {
 		return nil
 	}
 	gen := s.gen.Add(1)
+	s.armed, s.armedIn = p, max(0, d)
+	run := s.cycle(gen, p)
 	if d <= 0 {
-		return s.fetch(gen, p)
+		return run
 	}
-	return tea.Tick(d, func(time.Time) tea.Msg { return tickMsg{gen: gen, plan: p} })
+	return tea.Tick(d, func(time.Time) tea.Msg { return run() })
 }
 
-func (s *Service) onTick(m tickMsg) svc.Out {
-	if m.gen != s.gen.Load() {
-		return svc.Out{}
-	}
-	return svc.Out{Cmd: s.fetch(m.gen, m.plan)}
-}
-
-func (s *Service) fetch(gen uint64, p plan) tea.Cmd {
+func (s *Service) cycle(gen uint64, p plan) func() tea.Msg {
 	if s.facets.Queue == nil {
 		p.queue = false
 	}
 	player, queue, ctx, live, timeout := s.facets.Player, s.facets.Queue, s.ctx, &s.gen, s.timeout()
 	return func() tea.Msg {
-		if live.Load() != gen {
+		if live.Load() != gen || ctx.Err() != nil {
 			return nil
 		}
 		return runCycle(ctx, timeout, player, queue, gen, p)
@@ -84,8 +72,10 @@ func runCycle(ctx context.Context, timeout time.Duration, p backend.Player, q ba
 	return m
 }
 
+func (s *Service) disconnected() bool { return !s.health.Connected && s.health.Failures > 0 }
+
 func (s *Service) timeout() time.Duration {
-	if !s.health.Connected && s.health.Failures > 0 {
+	if s.disconnected() {
 		return s.prof.ProbeTimeout
 	}
 	return 0
@@ -98,11 +88,14 @@ func (s *Service) rand() float64 {
 	return s.opts.Rand()
 }
 
+func (s *Service) probe() plan {
+	return plan{req: backend.StatusRequest{Want: music.FieldTrack | music.FieldPosition | music.FieldState}}
+}
+
 func (s *Service) next(now time.Time) (time.Duration, plan) {
-	if !s.health.Connected {
-		if d, ok := s.prof.backoff(s.health.Failures); ok {
-			d = s.prof.jitter(d, s.rand())
-			return d, plan{req: backend.StatusRequest{Want: music.FieldTrack | music.FieldPosition | music.FieldState}}
+	if s.disconnected() {
+		if d, ok := s.prof.backoff(s.step); ok {
+			return max(PollFloor/2, s.prof.jitter(d, s.rand())), s.probe()
 		}
 	}
 	st := s.status.State
@@ -120,7 +113,7 @@ func (s *Service) next(now time.Time) (time.Duration, plan) {
 	if s.prof.EndWake > 0 && st == music.StatePlaying && s.status.Duration > 0 {
 		left := s.status.Duration - s.status.PositionAt(now)
 		if left > 0 && left+s.prof.EndWake < d {
-			d = left + s.prof.EndWake
+			d = max(PollFloor/2, left+s.prof.EndWake)
 		}
 	}
 	d = s.prof.jitter(d, s.rand())
@@ -144,7 +137,7 @@ func (s *Service) planAt(at time.Time, extra music.FieldMask, queue bool) plan {
 
 func (s *Service) armNext(now time.Time) tea.Cmd {
 	d, p := s.next(now)
-	if !s.health.Connected && s.health.Failures > 0 {
+	if s.disconnected() {
 		s.health.RetryAt = now.Add(d)
 	}
 	return s.arm(d, p)
@@ -156,7 +149,6 @@ func (s *Service) onCycle(m cycleMsg) svc.Out {
 	}
 	now := s.clk.Now()
 	var evs []event.Event
-	before := len(evs)
 	if m.plan.req.Want != 0 {
 		if m.err != nil {
 			evs = s.failed(evs)
@@ -176,7 +168,7 @@ func (s *Service) onCycle(m cycleMsg) svc.Out {
 		s.lastQueue = now
 		evs = s.applyQueue(*m.queue, m.qerr, evs)
 	}
-	if len(evs) == before {
+	if len(evs) == 0 {
 		s.quiet++
 	} else {
 		s.quiet = 0

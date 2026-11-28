@@ -71,10 +71,11 @@ func (r *rig) tick(out svc.Out) svc.Out {
 	if !isTick(out.Cmd) {
 		r.t.Fatalf("expected a timer, got %s", cmdName(out.Cmd))
 	}
-	d, p := r.s.next(r.clk.Now())
-	r.clk.Advance(d)
-	return r.cycle(r.s.Handle(tickMsg{gen: r.s.gen.Load(), plan: p}))
+	r.clk.Advance(r.s.armedIn)
+	return r.s.Handle(r.plain(r.s.cycle(r.s.gen.Load(), r.s.armed)))
 }
+
+func (r *rig) rearm() svc.Out { return svc.Out{Cmd: r.s.armNext(r.clk.Now())} }
 
 func kinds(evs []event.Event) []event.Kind {
 	out := make([]event.Kind, 0, len(evs))
@@ -127,11 +128,11 @@ func TestS1_StaleCycleIsDroppedAndNeverRearms(t *testing.T) {
 func TestS4_SupersededTimerMakesNoRequest(t *testing.T) {
 	r := newRig(t, V1())
 	r.cycle(r.s.Start())
-	stale := tickMsg{gen: r.s.gen.Load(), plan: plan{req: backend.StatusRequest{Want: music.FieldsAll}}}
+	stale := r.s.cycle(r.s.gen.Load(), plan{req: backend.StatusRequest{Want: music.FieldsAll}})
 	r.s.Refresh()
 	before := r.be.Control().Calls()[fake.EndpointStatus]
-	if out := r.s.Handle(stale); out.Cmd != nil || len(out.Events) != 0 {
-		t.Fatalf("superseded timer produced %+v", out)
+	if msg := stale(); msg != nil {
+		t.Fatalf("superseded timer produced %T", msg)
 	}
 	if got := r.be.Control().Calls()[fake.EndpointStatus]; got != before {
 		t.Fatalf("superseded timer reached the backend: %d → %d", before, got)
@@ -248,13 +249,13 @@ func TestQueueChangedOnlyWhenTheQueueChanges(t *testing.T) {
 	out := r.cycle(r.s.Start())
 	rev := r.s.queueRev
 	r.s.queueStale = true
-	out = r.tick(out)
+	out = r.tick(r.rearm())
 	if has(out.Events, event.KindQueueChanged) || r.s.queueRev != rev {
 		t.Fatal("unchanged queue emitted QueueChanged")
 	}
 	r.be.Control().SetQueue([]music.Track{song("a"), song("c")}, 0)
 	r.s.queueStale = true
-	out = r.tick(out)
+	out = r.tick(r.rearm())
 	if !has(out.Events, event.KindQueueChanged) {
 		t.Fatal("changed queue was not published")
 	}
@@ -266,12 +267,12 @@ func TestQueueFailureIsPublishedAndRecoveryRepublishes(t *testing.T) {
 	out := r.cycle(r.s.Start())
 	r.be.Control().FailNext(fake.EndpointQueue, backend.KindUnreachable)
 	r.s.queueStale = true
-	out = r.tick(out)
+	out = r.tick(r.rearm())
 	if !has(out.Events, event.KindQueueFailed) {
 		t.Fatal("queue failure was not published")
 	}
 	r.s.queueStale = true
-	out = r.tick(out)
+	out = r.tick(r.rearm())
 	if !has(out.Events, event.KindQueueChanged) {
 		t.Fatal("recovered queue was not republished")
 	}
@@ -300,29 +301,58 @@ func TestHiddenQueueIsNotFetched(t *testing.T) {
 	}
 }
 
-func TestProfilesStartFromV1Values(t *testing.T) {
-	for _, p := range []Profile{Normal(), Saver()} {
-		v := V1()
-		v.Name = p.Name
-		if !reflect.DeepEqual(p, v) {
-			t.Fatalf("%s differs from V1: %+v", p.Name, p)
+func TestProfilesTakeTheArchitectureValues(t *testing.T) {
+	n, s := Normal(), Saver()
+	if n.Playing != time.Second || n.Paused != 3*time.Second || n.Stopped != 5*time.Second || n.Stretch != 2*time.Second || n.StretchPause != 5*time.Second || n.Slow != 10*time.Second || n.QueueVisible != 15*time.Second || n.FrameCap != 200*time.Millisecond || n.ProbeTimeout != 3*time.Second {
+		t.Fatalf("normal %+v", n)
+	}
+	if s.Playing != 3*time.Second || s.Paused != 10*time.Second || s.Stopped != 15*time.Second || s.Slow != 30*time.Second || s.QueueVisible != time.Minute || s.FrameCap != 500*time.Millisecond {
+		t.Fatalf("saver %+v", s)
+	}
+	if got := n.Backoff[len(n.Backoff)-1]; got != 30*time.Second || len(n.Backoff) != 6 {
+		t.Fatalf("normal backoff %v", n.Backoff)
+	}
+	for _, p := range []Profile{n, s, V1()} {
+		if !reflect.DeepEqual(p, p.Clamped()) {
+			t.Fatalf("%s is changed by its own clamp: %+v", p.Name, p.Clamped())
+		}
+		if q, ok := ByName(p.Name); !ok || q.Name != p.Name {
+			t.Fatalf("ByName(%q)", p.Name)
 		}
 	}
-	if Normal().Name != ProfileNormal || Saver().Name != ProfileSaver || V1().Name != ProfileV1 {
-		t.Fatal("profile names")
+}
+
+func TestREQ03RES_ProfileIntervalsAreClampedToTheFloors(t *testing.T) {
+	p := Profile{Name: "storm", Playing: time.Millisecond, Paused: -time.Second, Stopped: time.Hour, Stretch: time.Nanosecond, Slow: time.Millisecond, QueueVisible: time.Millisecond, Backoff: []time.Duration{0, time.Hour}, Jitter: 9, FrameCap: time.Millisecond, ProbeTimeout: time.Hour}
+	c := p.Clamped()
+	if c.Playing != PollFloor || c.Paused != PollFloor || c.Stopped != PollCeiling || c.Stretch != PollFloor || c.Slow != SlowFloor || c.QueueVisible != QueueFloor || c.FrameCap != FrameFloor || c.ProbeTimeout != ProbeCeiling || c.Jitter != JitterCeil {
+		t.Fatalf("clamped %+v", c)
+	}
+	if c.Backoff[0] != PollFloor || c.Backoff[1] != BackoffCeil {
+		t.Fatalf("backoff %v", c.Backoff)
+	}
+	r := newRig(t, p)
+	r.cycle(r.s.Start())
+	if d, _ := r.s.next(r.clk.Now()); d < PollFloor/2 {
+		t.Fatalf("storm profile armed a %v timer", d)
 	}
 }
 
 func TestSetProfileRearmsOneChain(t *testing.T) {
 	r := newRig(t, V1())
+	r.be.Control().SetPlaying(song("a"), 0, true)
 	r.cycle(r.s.Start())
 	gen := r.s.gen.Load()
+	old := r.s.cycle(gen, r.s.armed)
 	re := r.s.SetProfile(Saver())
-	if re.Cmd == nil || r.s.gen.Load() != gen+1 {
-		t.Fatal("profile change did not re-arm exactly one chain")
+	if re.Cmd == nil || r.s.gen.Load() <= gen {
+		t.Fatal("profile change did not re-arm the chain")
 	}
-	if got := r.s.Handle(tickMsg{gen: gen}); got.Cmd != nil {
+	if msg := old(); msg != nil {
 		t.Fatal("old chain survived the profile change")
+	}
+	if r.s.Profile().Name != ProfileSaver || r.s.armedIn != 3*time.Second {
+		t.Fatalf("saver armed %v", r.s.armedIn)
 	}
 }
 

@@ -114,7 +114,10 @@ type Service struct {
 	lastSlow  time.Time
 	lastInput time.Time
 	quiet     int
+	step      int
 	started   bool
+	armed     plan
+	armedIn   time.Duration
 
 	lane lane
 }
@@ -126,6 +129,7 @@ func New(b backend.Backend, o Options) *Service {
 	if o.Profile.Name == "" {
 		o.Profile = Normal()
 	}
+	o.Profile = o.Profile.Clamped()
 	s := &Service{opts: o, prof: o.Profile, clk: o.Clock, vis: Visibility{Queue: true, TermFocus: true}}
 	s.bind(b)
 	return s
@@ -151,8 +155,6 @@ func (s *Service) Start() svc.Out {
 
 func (s *Service) Handle(m svc.Addressed) svc.Out {
 	switch m := m.(type) {
-	case tickMsg:
-		return s.onTick(m)
 	case cycleMsg:
 		return s.onCycle(m)
 	case laneMsg:
@@ -183,29 +185,49 @@ func (s *Service) Do(a Action) svc.Out {
 }
 
 func (s *Service) SetVisibility(v Visibility) svc.Out {
-	if v.Queue && !s.vis.Queue {
-		s.queueStale = true
-	}
+	prev := s.vis
 	s.vis = v
 	s.quiet = 0
+	if !s.started || s.lane.busy {
+		if v.Queue && !prev.Queue {
+			s.queueStale = true
+		}
+		return svc.Out{}
+	}
+	if v.TermFocus && !prev.TermFocus && s.resetBackoff() {
+		return svc.Out{Cmd: s.arm(0, s.probe())}
+	}
+	if v.Queue && !prev.Queue && !s.disconnected() {
+		if s.queueStale || !s.queueKnown || s.clk.Now().Sub(s.lastQueue) >= s.prof.QueueVisible {
+			return svc.Out{Cmd: s.arm(0, plan{queue: true})}
+		}
+	}
 	return svc.Out{}
 }
 
 func (s *Service) SetProfile(p Profile) svc.Out {
-	s.prof = p
+	s.gen.Add(1)
+	s.prof = p.Clamped()
+	s.quiet = 0
 	if !s.started || s.lane.busy {
 		return svc.Out{}
 	}
 	return svc.Out{Cmd: s.armNext(s.clk.Now())}
 }
 
+func (s *Service) Profile() Profile { return s.prof }
+
 func (s *Service) NoteInput() {
 	s.lastInput = s.clk.Now()
 	s.quiet = 0
+	s.resetBackoff()
 }
 
 func (s *Service) Refresh() svc.Out {
 	s.quiet = 0
+	if s.disconnected() {
+		s.step = min(s.step, 1)
+	}
 	if s.lane.busy {
 		s.lane.refresh |= music.FieldsAll
 		s.lane.queue = true
@@ -234,7 +256,7 @@ func (s *Service) swap(b backend.Backend) svc.Out {
 	s.bind(b)
 	s.status, s.queue, s.queueKnown, s.queueErr, s.queueStale = music.Status{}, music.Queue{}, false, false, false
 	s.health = event.Health{}
-	s.quiet = 0
+	s.quiet, s.step = 0, 0
 	if !wasStarted {
 		return svc.Out{}
 	}

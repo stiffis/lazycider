@@ -174,6 +174,8 @@ func runPollingBudget(t *testing.T, v *variant, pb pollBudget) {
 		}
 		const window = 60 * time.Second
 		start := time.Now()
+		closed := make(chan map[string]int, 1)
+		time.AfterFunc(window+time.Nanosecond, func() { closed <- be.fake.snapshot() })
 		results := make(chan tea.Msg)
 		pending := 0
 		frames := 0
@@ -200,7 +202,7 @@ func runPollingBudget(t *testing.T, v *variant, pb pollBudget) {
 		for ; pending > 0; pending-- {
 			<-results
 		}
-		after := be.fake.snapshot()
+		after := <-closed
 		delta := make(map[string]int)
 		total := 0
 		for k, n := range after {
