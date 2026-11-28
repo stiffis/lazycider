@@ -3,16 +3,21 @@ package settingsvc
 import (
 	"context"
 
+	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/clock"
 	"github.com/stiffis/lazycider/internal/config"
 	"github.com/stiffis/lazycider/internal/event"
+	"github.com/stiffis/lazycider/internal/secret"
 	"github.com/stiffis/lazycider/internal/svc"
 )
 
 type Deps struct {
-	Ctx   context.Context
-	Eff   *config.Effective
-	Clock clock.Clock
+	Ctx      context.Context
+	Eff      *config.Effective
+	Store    *config.Store
+	Secrets  *secret.Store
+	Backends []backend.Descriptor
+	Clock    clock.Clock
 }
 
 type Service struct {

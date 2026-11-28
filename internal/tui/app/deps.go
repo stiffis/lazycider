@@ -9,6 +9,7 @@ import (
 	"github.com/stiffis/lazycider/internal/config"
 	"github.com/stiffis/lazycider/internal/lyrics"
 	"github.com/stiffis/lazycider/internal/persist"
+	"github.com/stiffis/lazycider/internal/secret"
 	"github.com/stiffis/lazycider/internal/term/probe"
 	"github.com/stiffis/lazycider/internal/ui/image"
 )
@@ -17,6 +18,8 @@ type Deps struct {
 	Backend  backend.Backend
 	Backends []backend.Descriptor
 	Config   *config.Effective
+	Store    *config.Store
+	Secrets  *secret.Store
 	Lyrics   *lyrics.Chain
 	Artwork  *artwork.Store
 	Image    image.Renderer

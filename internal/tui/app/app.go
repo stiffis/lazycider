@@ -115,7 +115,7 @@ func New(d Deps) Model {
 	a.cat = catalog.New(catalog.Deps{Ctx: a.ctx, Backend: d.Backend, Clock: d.Clock})
 	a.lyr = lyricsvc.New(lyricsvc.Deps{Ctx: a.ctx, Chain: d.Lyrics, Clock: d.Clock})
 	a.art = artsvc.New(artsvc.Deps{Ctx: a.ctx, Store: d.Artwork, Backend: d.Backend})
-	a.set = settingsvc.New(settingsvc.Deps{Ctx: a.ctx, Eff: d.Config, Clock: d.Clock})
+	a.set = settingsvc.New(settingsvc.Deps{Ctx: a.ctx, Eff: d.Config, Store: d.Store, Secrets: d.Secrets, Backends: d.Backends, Clock: d.Clock})
 	a.per = persistsvc.New(persistsvc.Deps{Ctx: a.ctx, Store: d.State})
 	for _, s := range []svc.Service{a.play, a.lib, a.cat, a.lyr, a.art, a.set, a.per} {
 		a.svcs[s.ID()] = s
