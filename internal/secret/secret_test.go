@@ -134,3 +134,22 @@ func TestOrigin(t *testing.T) {
 		t.Fatal("origin of a relative URL must be empty")
 	}
 }
+
+func TestNET06_SecretInAnUnexportedFieldStaysHidden(t *testing.T) {
+	s, _ := New(sentinel)
+	type inner struct {
+		cred Bound
+		tok  Secret
+	}
+	holder := struct {
+		in  inner
+		ptr *inner
+	}{inner{Bound{Origin: "http://localhost:80", Value: s}, s}, &inner{tok: s}}
+	for _, verb := range []string{"%v", "%+v", "%#v", "%s", "%q", "%x"} {
+		for _, v := range []any{holder, &holder, holder.in, &holder.in} {
+			if out := fmt.Sprintf(verb, v); strings.Contains(out, sentinel) || strings.Contains(out, fmt.Sprintf("%x", sentinel)) {
+				t.Fatalf("%s leaked the secret: %s", verb, out)
+			}
+		}
+	}
+}

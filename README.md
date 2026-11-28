@@ -121,7 +121,7 @@ When search is active, focus order is:
 
 - State is loaded before network requests start, and saved with atomic replacement and restrictive permissions (`0700` directory, `0600` file). Unreadable or unsupported state is preserved rather than overwritten.
 - Authenticated API redirects are restricted to the original origin; API response bodies are limited to 8 MiB.
-- Display text is sanitized before rendering to reduce terminal control-sequence injection risk
+- Text from Cider, lyrics providers and saved state is stripped of control, format and private-use characters before it is shown; tests feed hostile strings through every view.
 - Artwork downloads are restricted to `http/https`, limited to 20 MiB and 25 million pixels, and cached privately in the OS user cache directory (`~/.cache/lazycider/artwork` on Linux).
 
 ## Project Structure

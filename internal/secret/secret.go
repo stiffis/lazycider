@@ -13,7 +13,7 @@ import (
 
 const redacted = "[redacted]"
 
-type Secret struct{ v string }
+type Secret struct{ v *string }
 
 var ErrInvalid = errors.New("secret: invalid value")
 
@@ -26,7 +26,7 @@ func New(v string) (Secret, error) {
 			return Secret{}, ErrInvalid
 		}
 	}
-	return Secret{v: v}, nil
+	return Secret{v: &v}, nil
 }
 
 func NewPassword(v string) (Secret, error) {
@@ -38,22 +38,30 @@ func NewPassword(v string) (Secret, error) {
 			return Secret{}, ErrInvalid
 		}
 	}
-	return Secret{v: v}, nil
+	return Secret{v: &v}, nil
 }
 
-func (s Secret) IsSet() bool { return s.v != "" }
+func (s Secret) IsSet() bool { return s.v != nil && *s.v != "" }
 
-func (s Secret) Reveal() string { return s.v }
+func (s Secret) Reveal() string {
+	if s.v == nil {
+		return ""
+	}
+	return *s.v
+}
 
 func (s Secret) Redact(text string) string {
-	if s.v == "" {
+	if !s.IsSet() {
 		return text
 	}
-	return strings.ReplaceAll(text, s.v, redacted)
+	return strings.ReplaceAll(text, *s.v, redacted)
 }
 
 func (s Secret) Equal(o Secret) bool {
-	return subtle.ConstantTimeCompare([]byte(s.v), []byte(o.v)) == 1
+	if s.IsSet() != o.IsSet() {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(s.Reveal()), []byte(o.Reveal())) == 1
 }
 
 func (s Secret) String() string { return redacted }

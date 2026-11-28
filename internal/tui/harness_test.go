@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -39,16 +40,19 @@ const (
 )
 
 type fakeCider struct {
-	base    string
-	mu      sync.Mutex
-	served  int
-	counts  map[string]int
-	unknown []string
-	art     map[string][]byte
+	base        string
+	token       string
+	hostile     bool
+	echoHeaders bool
+	mu          sync.Mutex
+	served      int
+	counts      map[string]int
+	unknown     []string
+	art         map[string][]byte
 }
 
 func newFakeCider(base string) *fakeCider {
-	return &fakeCider{base: base, counts: make(map[string]int), art: make(map[string][]byte)}
+	return &fakeCider{base: base, token: fakeToken, counts: make(map[string]int), art: make(map[string][]byte)}
 }
 
 func (f *fakeCider) count(key string) {
@@ -107,10 +111,19 @@ func (f *fakeCider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write(f.artwork(path))
 		return
 	}
-	if r.Header.Get("apptoken") != fakeToken {
+	if f.echoHeaders && path == "/api/v1/amapi/run-v3" {
+		f.count(r.Method + " " + path + " (echo)")
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = r.Header.Write(w)
+		return
+	}
+	if r.Header.Get("apptoken") != f.token {
 		f.count(r.Method + " " + path + " (unauthorized)")
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "unauthorized"})
 		return
+	}
+	if f.hostile {
+		w = &hostileWriter{ResponseWriter: w}
 	}
 	switch {
 	case r.Method == http.MethodGet && path == "/api/v1/playback/now-playing":
@@ -150,6 +163,11 @@ func (f *fakeCider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		f.count("run-v3 " + routeShape(u.Path))
+		if f.hostile && u.Path == "/v1/me/library/playlists/"+playlistID(hostileFailingPlaylist)+"/tracks" {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = io.WriteString(w, "HX-ERROR "+hostileFixture+" end")
+			return
+		}
 		status, body := f.runV3(u)
 		if status != http.StatusOK {
 			f.miss("run-v3 " + payload.Path)
