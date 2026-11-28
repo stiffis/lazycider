@@ -385,3 +385,26 @@ func TestInvariantV2_R8_KaraokeKeepsTheActiveCueAtAThirdOfTheBody(t *testing.T) 
 		t.Fatal("the previous cues must stay above the active one")
 	}
 }
+
+func TestSidebarPagesMatchTheRegistry(t *testing.T) {
+	var want []sidebar.Page
+	for _, sp := range pages.Registry() {
+		if sp.Sec == pages.SecAppleMusic || sp.Sec == pages.SecLibrary {
+			want = append(want, sidebar.Page{ID: sp.ID, Sec: sidebar.Section(sp.Sec), Title: sp.Title, Needs: sp.Needs})
+		}
+	}
+	got := sidebar.Pages()
+	if len(got) != len(want) {
+		t.Fatalf("sidebar lists %d pages, the registry %d", len(got), len(want))
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("sidebar page %d = %+v, registry says %+v", i, got[i], want[i])
+		}
+	}
+	for s := pages.SecAppleMusic; s < pages.SecNone; s++ {
+		if sidebar.SectionName(sidebar.Section(s)) == "" {
+			t.Errorf("section %d has no sidebar name", s)
+		}
+	}
+}
