@@ -1,6 +1,11 @@
 package event
 
-import "github.com/stiffis/lazycider/internal/music"
+import (
+	"time"
+
+	"github.com/stiffis/lazycider/internal/i18n"
+	"github.com/stiffis/lazycider/internal/music"
+)
 
 const (
 	KindPlaybackChanged Kind = basePlayback + iota
@@ -62,3 +67,9 @@ type ControlDone struct {
 
 func (QueueFailed) Kind() Kind { return KindQueueFailed }
 func (ControlDone) Kind() Kind { return KindControlDone }
+
+const NoticeTTL = 4 * time.Second
+
+func LaneOverflowNotice() Notice {
+	return Notice{Source: "playback", Severity: SevWarn, Key: i18n.CoreTooManyCommands, TTL: NoticeTTL}
+}

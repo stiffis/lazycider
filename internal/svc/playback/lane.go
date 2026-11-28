@@ -38,15 +38,71 @@ func (s *Service) enqueue(a Action) svc.Out {
 		cmd := s.begin(a, run)
 		return svc.Out{Cmd: cmd, Events: []event.Event{event.LaneChanged{Busy: true, Pending: s.Pending()}}}
 	}
+	limit := s.opts.LaneCap
+	if limit <= 0 {
+		s.lane.pending = append(s.lane.pending, a)
+		return svc.Out{}
+	}
+	if s.coalesce(a) {
+		return svc.Out{}
+	}
 	var evs []event.Event
-	if limit := s.opts.LaneCap; limit > 0 && len(s.lane.pending) >= limit {
+	if len(s.lane.pending) >= limit {
 		dropped := s.lane.pending[0]
 		s.lane.pending = append(s.lane.pending[:0], s.lane.pending[1:]...)
-		evs = append(evs, event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy})
+		evs = append(evs,
+			event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy},
+			event.LaneOverflowNotice())
 	}
 	s.lane.pending = append(s.lane.pending, a)
 	return svc.Out{Events: evs}
 }
+
+func (s *Service) dropLast(n int) {
+	s.lane.pending = s.lane.pending[:len(s.lane.pending)-n]
+}
+
+func (s *Service) coalesce(a Action) bool {
+	p := s.lane.pending
+	if len(p) == 0 {
+		return false
+	}
+	last := &p[len(p)-1]
+	switch a.Kind {
+	case ActVolume:
+		switch last.Kind {
+		case ActVolume:
+			last.Delta += a.Delta
+			return true
+		case ActSetVolume:
+			last.Value = clampPercent(last.Value + a.Delta)
+			return true
+		}
+	case ActSetVolume:
+		if last.Kind == ActVolume || last.Kind == ActSetVolume {
+			*last = a
+			return true
+		}
+	case ActToggleShuffle, ActToggleAutoplay:
+		if last.Kind == a.Kind {
+			s.dropLast(1)
+			return true
+		}
+	case ActCycleRepeat:
+		if len(p) >= 2 && last.Kind == ActCycleRepeat && p[len(p)-2].Kind == ActCycleRepeat {
+			s.dropLast(2)
+			return true
+		}
+	case ActSeek:
+		if last.Kind == ActSeek {
+			*last = a
+			return true
+		}
+	}
+	return false
+}
+
+func clampPercent(p int) int { return max(0, min(100, p)) }
 
 func (s *Service) begin(a Action, run func(context.Context) (int, error)) tea.Cmd {
 	s.gen.Add(1)

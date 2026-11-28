@@ -103,12 +103,12 @@ func TestLaneCapDropsTheOldestPending(t *testing.T) {
 	s := New(clkRig.be, Options{Profile: V1(), Clock: clkRig.clk, LaneCap: 2})
 	s.Do(Action{Kind: ActNext})
 	s.Do(Action{Kind: ActVolume, Delta: 1})
-	s.Do(Action{Kind: ActVolume, Delta: 2})
+	s.Do(Action{Kind: ActNext})
 	out := s.Do(Action{Kind: ActVolume, Delta: 3})
-	if len(out.Events) != 1 || !errors.Is(out.Events[0].(event.ControlFailed).Err, backend.ErrBusy) {
+	if len(out.Events) != 2 || !errors.Is(out.Events[0].(event.ControlFailed).Err, backend.ErrBusy) || out.Events[1].Kind() != event.KindNotice {
 		t.Fatalf("overflow events %v", kinds(out.Events))
 	}
-	if s.Pending() != 3 || s.lane.pending[0].Delta != 2 || s.lane.pending[1].Delta != 3 {
+	if s.Pending() != 3 || s.lane.pending[0].Kind != ActNext || s.lane.pending[1].Delta != 3 {
 		t.Fatalf("pending after overflow %+v", s.lane.pending)
 	}
 }
@@ -161,3 +161,136 @@ func TestLaneIdleRearmIsNeverATimer(t *testing.T) {
 type readOnly struct{ backend.Backend }
 
 func (r readOnly) Facets() backend.Facets { return backend.WithReadOnly(r.Backend.Facets()) }
+
+func bounded(t *testing.T) *rig {
+	t.Helper()
+	r := newRig(t, Normal())
+	r.s = New(r.be, Options{Profile: Normal(), Clock: r.clk, LaneCap: 16})
+	return r
+}
+
+func TestLaneCoalescingTable(t *testing.T) {
+	vol := func(d int) Action { return Action{Kind: ActVolume, Delta: d} }
+	set := func(v int) Action { return Action{Kind: ActSetVolume, Value: v} }
+	k := func(kind ActionKind) Action { return Action{Kind: kind} }
+	seek := func(s int) Action { return Action{Kind: ActSeek, Pos: time.Duration(s) * time.Second} }
+	cases := []struct {
+		name string
+		in   []Action
+		want []Action
+	}{
+		{"volume deltas sum", []Action{vol(5), vol(5), vol(-2)}, []Action{vol(8)}},
+		{"set replaces a pending delta", []Action{vol(5), set(30)}, []Action{set(30)}},
+		{"delta folds into a pending set", []Action{set(30), vol(5)}, []Action{set(35)}},
+		{"delta after set clamps", []Action{set(98), vol(10)}, []Action{set(100)}},
+		{"two shuffles cancel", []Action{k(ActToggleShuffle), k(ActToggleShuffle)}, nil},
+		{"three shuffles leave one", []Action{k(ActToggleShuffle), k(ActToggleShuffle), k(ActToggleShuffle)}, []Action{k(ActToggleShuffle)}},
+		{"two autoplays cancel", []Action{k(ActToggleAutoplay), k(ActToggleAutoplay)}, nil},
+		{"three repeats cancel", []Action{k(ActCycleRepeat), k(ActCycleRepeat), k(ActCycleRepeat)}, nil},
+		{"two repeats stay", []Action{k(ActCycleRepeat), k(ActCycleRepeat)}, []Action{k(ActCycleRepeat), k(ActCycleRepeat)}},
+		{"seek replaces seek", []Action{seek(10), seek(20)}, []Action{seek(20)}},
+		{"next stays n entries", []Action{k(ActNext), k(ActNext), k(ActNext)}, []Action{k(ActNext), k(ActNext), k(ActNext)}},
+		{"kinds never reorder", []Action{vol(5), k(ActNext), vol(5)}, []Action{vol(5), k(ActNext), vol(5)}},
+		{"shuffle across volume stays", []Action{k(ActToggleShuffle), vol(1), k(ActToggleShuffle)}, []Action{k(ActToggleShuffle), vol(1), k(ActToggleShuffle)}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := bounded(t)
+			r.s.Do(Action{Kind: ActPlayPause})
+			for _, a := range c.in {
+				r.s.Do(a)
+			}
+			got := r.s.lane.pending
+			if len(got) != len(c.want) {
+				t.Fatalf("pending %+v, want %+v", got, c.want)
+			}
+			for i := range got {
+				if got[i].Kind != c.want[i].Kind || got[i].Delta != c.want[i].Delta || got[i].Value != c.want[i].Value || got[i].Pos != c.want[i].Pos {
+					t.Fatalf("pending[%d] %+v, want %+v", i, got[i], c.want[i])
+				}
+			}
+		})
+	}
+}
+
+func TestRES08_LaneBoundedDropsOldest(t *testing.T) {
+	r := bounded(t)
+	r.s.Do(Action{Kind: ActPlayPause})
+	var notices int
+	for i := range 40 {
+		kind := ActNext
+		if i%2 == 1 {
+			kind = ActPrevious
+		}
+		out := r.s.Do(Action{Kind: kind})
+		for _, e := range out.Events {
+			if n, ok := e.(event.Notice); ok && n.Key == event.LaneOverflowNotice().Key {
+				notices++
+			}
+		}
+	}
+	if got := len(r.s.lane.pending); got != 16 {
+		t.Fatalf("pending %d, want the cap of 16", got)
+	}
+	if notices != 24 {
+		t.Fatalf("%d overflow notices, want 24", notices)
+	}
+	if r.s.lane.pending[0].Kind != ActNext || r.s.lane.pending[15].Kind != ActPrevious {
+		t.Fatalf("the newest entries were dropped: %+v", r.s.lane.pending)
+	}
+	if !r.s.lane.busy || r.s.Pending() != 17 {
+		t.Fatal("the entry in flight was dropped")
+	}
+}
+
+func TestRES08_BurstOfVolumeKeysIsOneReadModifyWrite(t *testing.T) {
+	r := bounded(t)
+	first := r.s.Do(Action{Kind: ActVolume, Delta: 5})
+	for range 29 {
+		r.s.Do(Action{Kind: ActVolume, Delta: 5})
+	}
+	if r.s.Pending() != 2 {
+		t.Fatalf("30 volume presses left %d lane entries", r.s.Pending())
+	}
+	out := r.s.Handle(r.plain(first.Cmd))
+	out = r.s.Handle(r.plain(out.Cmd))
+	if r.s.Status().Volume != 100 {
+		t.Fatalf("volume %d", r.s.Status().Volume)
+	}
+	if _, ok := r.plain(out.Cmd).(cycleMsg); !ok {
+		t.Fatal("drained lane did not re-arm the poll")
+	}
+	if got := r.be.Control().Calls()[fake.EndpointControl]; got > 2 {
+		t.Fatalf("%d control writes for one burst", got)
+	}
+}
+
+func TestLaneRefreshSets(t *testing.T) {
+	cases := []struct {
+		kind  ActionKind
+		want  music.FieldMask
+		queue bool
+	}{
+		{ActPlayPause, music.FieldState | music.FieldPosition, false},
+		{ActNext, music.FieldsFast, true},
+		{ActPrevious, music.FieldsFast, true},
+		{ActPlay, music.FieldsFast, true},
+		{ActVolume, 0, false},
+		{ActSetVolume, 0, false},
+		{ActToggleShuffle, music.FieldShuffle, true},
+		{ActCycleRepeat, music.FieldRepeat, false},
+		{ActToggleAutoplay, music.FieldAutoplay, false},
+		{ActSeek, music.FieldPosition, false},
+		{ActPlayNext, 0, true},
+		{ActPlayLater, 0, true},
+		{ActQueueClear, 0, true},
+		{ActQueueRemove, 0, true},
+		{ActQueueMove, 0, true},
+	}
+	for _, c := range cases {
+		f, q := refreshSet(c.kind)
+		if f != c.want || q != c.queue {
+			t.Fatalf("%s refreshes %b queue %v", c.kind, f, q)
+		}
+	}
+}
