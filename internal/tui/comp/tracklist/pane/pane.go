@@ -300,3 +300,12 @@ func OpenOrPlay(ref music.ItemRef) comp.Outcome {
 	}
 	return comp.Outcome{Handled: true, Effect: comp.Effect{Intent: intent.Play{Req: music.PlayRequest{Item: ref}}}}
 }
+
+func Width(s string) int { return text.Width(s) }
+
+func Repeat(s string, n int) string {
+	if n <= 0 {
+		return ""
+	}
+	return strings.Repeat(s, n)
+}
