@@ -16,8 +16,10 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
 	"github.com/stiffis/lazycider/internal/artwork"
+	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/backend/cider"
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/svc/playback"
 	"time"
 )
 
@@ -417,7 +419,11 @@ func TestPlaybackWithoutDurationStillAnchorsKaraokeClock(t *testing.T) {
 		}
 	})
 	m := readyModel()
-	msg := fetchPlaybackCmd(m.facets.Player)().(playbackLoadedMsg)
+	st, err := m.facets.Player.Status(context.Background(), backend.StatusRequest{Want: music.FieldsAll})
+	if err != nil {
+		t.Fatal(err)
+	}
+	msg := playbackLoaded(st)
 	if !msg.valid || msg.currentSec != 12 || msg.totalSec != 0 || msg.total != "--:--" {
 		t.Fatalf("duration-less playback did not preserve position: %+v", msg)
 	}
@@ -552,8 +558,8 @@ func TestControlsExecuteInOrderAndVolumeUsesActualValue(t *testing.T) {
 		return jsonReply(`{}`), nil
 	})
 	m := readyModel()
-	first := m.control(adjustVolumeCmd(m.facets.Volume, 5))
-	second := m.control(adjustVolumeCmd(m.facets.Volume, 5))
+	first := m.do(playback.Action{Kind: playback.ActVolume, Delta: 5})
+	second := m.do(playback.Action{Kind: playback.ActVolume, Delta: 5})
 	if second != nil || len(writes) != 0 {
 		t.Fatal("queued command ran early")
 	}
@@ -562,7 +568,6 @@ func TestControlsExecuteInOrderAndVolumeUsesActualValue(t *testing.T) {
 	if len(writes) != 1 || writes[0] != `{"volume":0.25}` {
 		t.Fatalf("first write: %v", writes)
 	}
-	// The continuation contains only the next queued mutation (no polling yet).
 	m.Update(batch())
 	if len(writes) != 2 || writes[1] != `{"volume":0.3}` {
 		t.Fatalf("second write: %v", writes)
@@ -616,17 +621,55 @@ func TestSearchPreservesPlaylistSelectionInSavedState(t *testing.T) {
 }
 
 func TestFailureOfControlRestartsPolling(t *testing.T) {
+	var polled []string
+	mockHTTP(t, func(r *http.Request) (*http.Response, error) {
+		if r.Method != http.MethodGet {
+			return &http.Response{StatusCode: http.StatusInternalServerError, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{}`))}, nil
+		}
+		polled = append(polled, r.URL.Path)
+		return jsonReply(`{}`), nil
+	})
 	m := readyModel()
-	cmd := m.control(func() tea.Msg { return playbackControlMsg{err: fmt.Errorf("failed")} })
-	next, _ := m.Update(cmd())
+	cmd := m.do(playback.Action{Kind: playback.ActPlayPause})
+	if !m.controlBusy || m.play.Pending() != 1 {
+		t.Fatal("control did not take the lane")
+	}
+	next, restart := m.Update(cmd())
 	m = next.(Model)
-	for _, k := range []string{"playback", "cover", "queue"} {
-		if !m.inFlight[k] {
-			t.Fatalf("%s polling was not restarted", k)
+	if m.controlBusy || m.play.Pending() != 0 {
+		t.Fatal("control remained busy")
+	}
+	if !strings.HasPrefix(m.statusError, "Playback: ") {
+		t.Fatalf("failure was not reported: %q", m.statusError)
+	}
+	if !m.inFlight["cover"] {
+		t.Fatal("cover polling was not restarted")
+	}
+	if restart == nil {
+		t.Fatal("playback polling was not restarted")
+	}
+	runBatch(restart)
+	want := map[string]bool{"/api/v1/playback/now-playing": false, "/api/v1/playback/queue": false}
+	for _, p := range polled {
+		if _, ok := want[p]; ok {
+			want[p] = true
 		}
 	}
-	if m.controlBusy {
-		t.Fatal("control remained busy")
+	for p, seen := range want {
+		if !seen {
+			t.Fatalf("restart after a failed control did not fetch %s: %v", p, polled)
+		}
+	}
+}
+
+func runBatch(cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	if batch, ok := cmd().(tea.BatchMsg); ok {
+		for _, c := range batch {
+			runBatch(c)
+		}
 	}
 }
 

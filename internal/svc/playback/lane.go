@@ -1,0 +1,194 @@
+package playback
+
+import (
+	"context"
+
+	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/stiffis/lazycider/internal/backend"
+	"github.com/stiffis/lazycider/internal/event"
+	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/svc"
+)
+
+type lane struct {
+	pending []Action
+	busy    bool
+	seq     uint64
+	refresh music.FieldMask
+	queue   bool
+	failed  bool
+}
+
+type laneMsg struct {
+	seq    uint64
+	act    Action
+	volume int
+	err    error
+}
+
+func (laneMsg) To() svc.ID { return svc.Playback }
+
+func (s *Service) enqueue(a Action) svc.Out {
+	run := s.runner(a)
+	if run == nil {
+		return svc.Out{Events: []event.Event{event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported}}}
+	}
+	if !s.lane.busy {
+		cmd := s.begin(a, run)
+		return svc.Out{Cmd: cmd, Events: []event.Event{event.LaneChanged{Busy: true, Pending: s.Pending()}}}
+	}
+	var evs []event.Event
+	if limit := s.opts.LaneCap; limit > 0 && len(s.lane.pending) >= limit {
+		dropped := s.lane.pending[0]
+		s.lane.pending = append(s.lane.pending[:0], s.lane.pending[1:]...)
+		evs = append(evs, event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy})
+	}
+	s.lane.pending = append(s.lane.pending, a)
+	return svc.Out{Events: evs}
+}
+
+func (s *Service) begin(a Action, run func(context.Context) (int, error)) tea.Cmd {
+	s.gen.Add(1)
+	s.lane.busy = true
+	s.lane.seq++
+	seq, ctx := s.lane.seq, s.ctx
+	return func() tea.Msg {
+		v, err := run(ctx)
+		return laneMsg{seq: seq, act: a, volume: v, err: err}
+	}
+}
+
+func (s *Service) onLane(m laneMsg) svc.Out {
+	if m.seq != s.lane.seq || !s.lane.busy {
+		return svc.Out{}
+	}
+	s.lane.busy = false
+	var evs []event.Event
+	name := m.act.Kind.String()
+	if m.err != nil {
+		s.lane.failed = true
+		evs = append(evs, event.ControlFailed{Action: name, Err: m.err})
+	} else {
+		evs = append(evs, event.ControlDone{Action: name, Ref: m.act.Req.Item})
+		if m.act.Kind == ActVolume || m.act.Kind == ActSetVolume {
+			evs, _ = s.apply(music.Status{Volume: m.volume, Known: music.FieldVolume}, evs)
+		}
+		f, q := refreshSet(m.act.Kind)
+		s.lane.refresh |= f
+		s.lane.queue = s.lane.queue || q
+	}
+	for len(s.lane.pending) > 0 {
+		a := s.lane.pending[0]
+		s.lane.pending = append(s.lane.pending[:0], s.lane.pending[1:]...)
+		if run := s.runner(a); run != nil {
+			return svc.Out{Cmd: s.begin(a, run), Events: evs}
+		}
+		evs = append(evs, event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported})
+	}
+	refresh, queue := s.lane.refresh, s.lane.queue
+	if s.lane.failed {
+		refresh, queue = music.FieldsAll, true
+	}
+	s.lane.refresh, s.lane.queue, s.lane.failed = 0, false, false
+	evs = append(evs, event.LaneChanged{Busy: false})
+	return svc.Out{Cmd: s.arm(0, s.planAt(s.clk.Now(), refresh, queue)), Events: evs}
+}
+
+func refreshSet(k ActionKind) (music.FieldMask, bool) {
+	switch k {
+	case ActPlayPause:
+		return music.FieldState | music.FieldPosition, false
+	case ActNext, ActPrevious, ActPlay:
+		return music.FieldsFast, true
+	case ActToggleShuffle:
+		return music.FieldShuffle, true
+	case ActCycleRepeat:
+		return music.FieldRepeat, false
+	case ActToggleAutoplay:
+		return music.FieldAutoplay, false
+	case ActSeek:
+		return music.FieldPosition, false
+	case ActPlayNext, ActPlayLater, ActQueueClear, ActQueueRemove, ActQueueMove:
+		return 0, true
+	}
+	return 0, false
+}
+
+func none(err error) (int, error) { return 0, err }
+
+func (s *Service) runner(a Action) func(context.Context) (int, error) {
+	f := s.facets
+	switch a.Kind {
+	case ActPlayPause, ActNext, ActPrevious:
+		if f.Player == nil {
+			return nil
+		}
+		p := f.Player
+		switch a.Kind {
+		case ActNext:
+			return func(ctx context.Context) (int, error) { return none(p.Next(ctx)) }
+		case ActPrevious:
+			return func(ctx context.Context) (int, error) { return none(p.Previous(ctx)) }
+		}
+		return func(ctx context.Context) (int, error) { return none(p.PlayPause(ctx)) }
+	case ActVolume, ActSetVolume:
+		if f.Volume == nil {
+			return nil
+		}
+		v := f.Volume
+		if a.Kind == ActSetVolume {
+			return func(ctx context.Context) (int, error) { return v.SetVolume(ctx, a.Value) }
+		}
+		return func(ctx context.Context) (int, error) { return v.AdjustVolume(ctx, a.Delta) }
+	case ActToggleShuffle, ActCycleRepeat:
+		if f.Modes == nil {
+			return nil
+		}
+		md := f.Modes
+		if a.Kind == ActCycleRepeat {
+			return func(ctx context.Context) (int, error) { return none(md.CycleRepeat(ctx)) }
+		}
+		return func(ctx context.Context) (int, error) { return none(md.ToggleShuffle(ctx)) }
+	case ActToggleAutoplay:
+		if f.Autoplay == nil {
+			return nil
+		}
+		ap := f.Autoplay
+		return func(ctx context.Context) (int, error) { return none(ap.ToggleAutoplay(ctx)) }
+	case ActPlay:
+		if f.Starter == nil {
+			return nil
+		}
+		st, req := f.Starter, a.Req
+		return func(ctx context.Context) (int, error) { return none(st.Play(ctx, req)) }
+	case ActSeek:
+		if f.Seeker == nil {
+			return nil
+		}
+		sk, pos := f.Seeker, a.Pos
+		return func(ctx context.Context) (int, error) { return none(sk.Seek(ctx, pos)) }
+	case ActPlayNext, ActPlayLater, ActQueueClear:
+		if f.Enqueuer == nil {
+			return nil
+		}
+		en, refs := f.Enqueuer, append([]music.ItemRef(nil), a.Refs...)
+		switch a.Kind {
+		case ActPlayNext:
+			return func(ctx context.Context) (int, error) { return none(en.PlayNext(ctx, refs)) }
+		case ActPlayLater:
+			return func(ctx context.Context) (int, error) { return none(en.PlayLater(ctx, refs)) }
+		}
+		return func(ctx context.Context) (int, error) { return none(en.Clear(ctx)) }
+	case ActQueueRemove, ActQueueMove:
+		if f.QueueEd == nil {
+			return nil
+		}
+		qe, from, to := f.QueueEd, a.From, a.To
+		if a.Kind == ActQueueMove {
+			return func(ctx context.Context) (int, error) { return none(qe.Move(ctx, from, to)) }
+		}
+		return func(ctx context.Context) (int, error) { return none(qe.Remove(ctx, from)) }
+	}
+	return nil
+}

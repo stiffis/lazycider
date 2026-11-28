@@ -2,6 +2,7 @@ package tui
 
 import (
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/svc"
 	"os"
 	"strconv"
 	"strings"
@@ -23,21 +24,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		delete(m.inFlight, msg.key)
-		if msg.key == "control" {
-			m.controlBusy = false
-		}
 		next, cmd := m.Update(msg.msg)
 		m = next.(Model)
-		if msg.key == "control" && len(m.controlQueue) > 0 {
-			queued := m.controlQueue[0]
-			m.controlQueue = m.controlQueue[1:]
-			follow := m.control(queued)
-			cmd := tea.Batch(cmd, follow)
-			return m, cmd
-		}
-		if msg.key == "control" {
-			cmd = tea.Batch(cmd, m.refreshPlayback(), m.refreshCover(), m.refreshQueue())
-		}
 		cmd = tea.Batch(cmd, pollTick(msg.key, msg.revision))
 		return m, cmd
 	case requestTickMsg:
@@ -45,14 +33,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		var cmd tea.Cmd
-		switch msg.key {
-		case "playback":
-			cmd = m.refreshPlayback()
-		case "cover":
+		if msg.key == "cover" {
 			cmd = m.refreshCover()
-		case "queue":
-			cmd = m.refreshQueue()
 		}
+		return m, cmd
+	case svc.Addressed:
+		if msg.To() != svc.Playback {
+			return m, nil
+		}
+		cmd := m.playbackOut(m.play.Handle(msg))
 		return m, cmd
 	case stateSavedMsg:
 		if msg.err != nil {
@@ -207,125 +196,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case playbackLoadedMsg:
-		prevTrackID := strings.TrimSpace(m.trackID)
-
-		if msg.err == nil {
-			m.playbackFailures = 0
-			m.ciderConnected = true
-			m.trackID = strings.TrimSpace(msg.trackID)
-			if strings.HasPrefix(m.statusError, "Cider") {
-				m.statusError = ""
-			}
-			m.track, m.artist, m.album = strings.TrimSpace(msg.track), strings.TrimSpace(msg.artist), strings.TrimSpace(msg.album)
-			if m.track == "" {
-				m.track = "Nothing playing"
-			}
-			if msg.volumeKnown {
-				m.volume, m.volumeKnown = msg.volume, true
-			}
-			m.shuffle = msg.shuffleMode != 0
-			m.repeat = msg.repeatMode
-			if msg.autoplayKnown {
-				m.autoplay = msg.autoplay
-				m.autoplayKnown = true
-			}
-			if msg.playingKnown {
-				m.playing = msg.playing
-			}
-			m.animationAt = time.Now()
-			if msg.valid {
-				if msg.current != "" {
-					m.current = msg.current
-				}
-				if msg.total != "" {
-					m.total = msg.total
-				}
-				m.progress = msg.progress
-				m.positionSec, m.durationSec = msg.currentSec, msg.totalSec
-				m.positionAt = msg.observedAt
-				if m.positionAt.IsZero() {
-					m.positionAt = time.Now()
-				}
-			}
-
-			if !msg.valid {
-				m.current, m.total, m.progress = "0:00", "0:00", 0
-				m.positionSec, m.durationSec = 0, 0
-			}
-			trackChanged := m.trackID != prevTrackID
-			var cmds []tea.Cmd
-			if trackChanged {
-				m.invalidate("lyrics", "cover", "queue")
-				m.lyricsTrackID, m.lyricsText, m.lyricsErr, m.lyricsTop = "", "", "", 0
-				m.lyricsDocument = music.Lyrics{}
-				m.lyricsFollow = true
-				m.coverPath, m.coverURL = "", ""
-				m.coverArt = nil
-				m.coverW, m.coverH = 0, 0
-				cmds = append(cmds, m.refreshCover(), m.refreshQueue(), m.saveStateCmd())
-			}
-			if m.rightPanelMode == RightPanelLyrics && m.trackID != "" && (m.lyricsTrackID != m.trackID || (m.lyricsText == "" && m.lyricsErr == "" && !m.inFlight["lyrics"])) {
-				cmds = append(cmds, m.refreshLyrics())
-			}
-			cmds = append(cmds, m.startKaraokeTick())
-
-			cmd := tea.Batch(cmds...)
-			return m, cmd
-
-		} else {
-			m.playbackFailures++
-			if !m.ciderConnected {
-				m.playing = false
-			}
-			if m.playbackFailures >= 2 {
-				m.statusError = "Cider is taking longer than usual · retrying…"
-			}
-		}
-		return m, nil
-
-	case playItemResultMsg:
-		if msg.err == nil && strings.TrimSpace(msg.trackID) != "" {
-			m.statusError = ""
-			return m, m.saveStateCmd()
-		}
 		if msg.err != nil {
-			m.statusError = "Playback: " + msg.err.Error()
-		}
-		return m, nil
-
-	case queueLoadedMsg:
-		if msg.err == nil {
-			m.queueError = ""
-			selectedID := ""
-			if m.upNextSelected >= 0 && m.upNextSelected < len(m.upNext) {
-				selectedID = m.upNext[m.upNextSelected].ID
-			}
-			m.upNext = append([]upNextRow(nil), msg.items...)
-			if selectedID != "" {
-				for i, row := range m.upNext {
-					if row.ID == selectedID {
-						m.upNextSelected = i
-						break
-					}
-				}
-			}
-			l := m.layoutInfo()
-			m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
-		} else {
-			m.queueError = msg.err.Error()
-		}
-		return m, nil
-
-	case playbackControlMsg:
-		if msg.err == nil {
-			m.statusError = ""
-			if msg.setVolume {
-				m.volume = msg.volume
-				m.volumeKnown = true
-			}
+			m.playbackFailed()
 			return m, nil
 		}
-		m.statusError = "Playback: " + msg.err.Error()
+		cmd := m.applyPlayback(msg)
+		return m, cmd
+
+	case playItemResultMsg:
+		cmd := m.playItemResult(msg.trackID, msg.err)
+		return m, cmd
+
+	case queueLoadedMsg:
+		m.applyQueue(msg.items, msg.err)
 		return m, nil
 
 	case playlistsLoadedMsg:
@@ -384,8 +267,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.restoreCenterSelected = -1
 			m.ensureCenterViewport(m.centerVisibleItems(l.panelHeight))
 		}
-		cmd := tea.Batch(m.refreshQueue(), m.saveStateCmd())
-		return m, cmd
+		return m, m.saveStateCmd()
 
 	case coverLoadedMsg:
 		if msg.trackID != m.trackID {
@@ -438,4 +320,112 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateKey(msg)
 	}
 	return m, nil
+}
+
+func (m *Model) applyPlayback(msg playbackLoadedMsg) tea.Cmd {
+	prevTrackID := strings.TrimSpace(m.trackID)
+	m.playbackFailures = 0
+	m.ciderConnected = true
+	m.trackID = strings.TrimSpace(msg.trackID)
+	if strings.HasPrefix(m.statusError, "Cider") {
+		m.statusError = ""
+	}
+	m.track, m.artist, m.album = strings.TrimSpace(msg.track), strings.TrimSpace(msg.artist), strings.TrimSpace(msg.album)
+	if m.track == "" {
+		m.track = "Nothing playing"
+	}
+	if msg.volumeKnown {
+		m.volume, m.volumeKnown = msg.volume, true
+	}
+	m.shuffle = msg.shuffleMode != 0
+	m.repeat = msg.repeatMode
+	if msg.autoplayKnown {
+		m.autoplay = msg.autoplay
+		m.autoplayKnown = true
+	}
+	if msg.playingKnown {
+		m.playing = msg.playing
+	}
+	m.animationAt = time.Now()
+	if msg.valid {
+		if msg.current != "" {
+			m.current = msg.current
+		}
+		if msg.total != "" {
+			m.total = msg.total
+		}
+		m.progress = msg.progress
+		m.positionSec, m.durationSec = msg.currentSec, msg.totalSec
+		m.positionAt = msg.observedAt
+		if m.positionAt.IsZero() {
+			m.positionAt = time.Now()
+		}
+	}
+
+	if !msg.valid {
+		m.current, m.total, m.progress = "0:00", "0:00", 0
+		m.positionSec, m.durationSec = 0, 0
+	}
+	trackChanged := m.trackID != prevTrackID
+	var cmds []tea.Cmd
+	if trackChanged {
+		m.invalidate("lyrics", "cover")
+		m.lyricsTrackID, m.lyricsText, m.lyricsErr, m.lyricsTop = "", "", "", 0
+		m.lyricsDocument = music.Lyrics{}
+		m.lyricsFollow = true
+		m.coverPath, m.coverURL = "", ""
+		m.coverArt = nil
+		m.coverW, m.coverH = 0, 0
+		cmds = append(cmds, m.refreshCover(), m.saveStateCmd())
+	}
+	if m.rightPanelMode == RightPanelLyrics && m.trackID != "" && (m.lyricsTrackID != m.trackID || (m.lyricsText == "" && m.lyricsErr == "" && !m.inFlight["lyrics"])) {
+		cmds = append(cmds, m.refreshLyrics())
+	}
+	cmds = append(cmds, m.startKaraokeTick())
+
+	return tea.Batch(cmds...)
+}
+
+func (m *Model) playbackFailed() {
+	m.playbackFailures++
+	if !m.ciderConnected {
+		m.playing = false
+	}
+	if m.playbackFailures >= 2 {
+		m.statusError = "Cider is taking longer than usual · retrying…"
+	}
+}
+
+func (m *Model) playItemResult(trackID string, err error) tea.Cmd {
+	if err == nil && strings.TrimSpace(trackID) != "" {
+		m.statusError = ""
+		return m.saveStateCmd()
+	}
+	if err != nil {
+		m.statusError = "Playback: " + err.Error()
+	}
+	return nil
+}
+
+func (m *Model) applyQueue(items []upNextRow, err error) {
+	if err != nil {
+		m.queueError = err.Error()
+		return
+	}
+	m.queueError = ""
+	selectedID := ""
+	if m.upNextSelected >= 0 && m.upNextSelected < len(m.upNext) {
+		selectedID = m.upNext[m.upNextSelected].ID
+	}
+	m.upNext = append([]upNextRow(nil), items...)
+	if selectedID != "" {
+		for i, row := range m.upNext {
+			if row.ID == selectedID {
+				m.upNextSelected = i
+				break
+			}
+		}
+	}
+	l := m.layoutInfo()
+	m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
 }

@@ -2,6 +2,7 @@ package tui
 
 import (
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stiffis/lazycider/internal/svc/playback"
 	"strings"
 )
 
@@ -223,29 +224,29 @@ func (m Model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			cmd := m.startRequests()
 			return m, cmd
 		case "n", "p":
-			cmd := nextCmd(m.facets.Player)
+			act := playback.Action{Kind: playback.ActNext}
 			if key == "p" {
-				cmd = previousCmd(m.facets.Player)
+				act.Kind = playback.ActPrevious
 			}
-			cmd = m.control(cmd)
+			cmd := m.do(act)
 			return m, cmd
 		case " ":
-			cmd := m.control(playPauseCmd(m.facets.Player))
+			cmd := m.do(playback.Action{Kind: playback.ActPlayPause})
 			return m, cmd
 		case "+", "=":
-			cmd := m.control(adjustVolumeCmd(m.facets.Volume, 5))
+			cmd := m.do(playback.Action{Kind: playback.ActVolume, Delta: 5})
 			return m, cmd
 		case "-", "_":
-			cmd := m.control(adjustVolumeCmd(m.facets.Volume, -5))
+			cmd := m.do(playback.Action{Kind: playback.ActVolume, Delta: -5})
 			return m, cmd
 		case "s":
-			cmd := m.control(toggleShuffleCmd(m.facets.Modes))
+			cmd := m.do(playback.Action{Kind: playback.ActToggleShuffle})
 			return m, cmd
 		case "e":
-			cmd := m.control(toggleRepeatCmd(m.facets.Modes))
+			cmd := m.do(playback.Action{Kind: playback.ActCycleRepeat})
 			return m, cmd
 		case "a":
-			cmd := m.control(toggleAutoplayCmd(m.facets.Autoplay))
+			cmd := m.do(playback.Action{Kind: playback.ActToggleAutoplay})
 			return m, cmd
 		case "y":
 			if m.rightPanelMode == RightPanelLyrics {

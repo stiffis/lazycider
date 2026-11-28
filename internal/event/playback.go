@@ -47,3 +47,18 @@ func (QueueChanged) Kind() Kind      { return KindQueueChanged }
 func (ConnectionChanged) Kind() Kind { return KindConnectionChanged }
 func (ControlFailed) Kind() Kind     { return KindControlFailed }
 func (LaneChanged) Kind() Kind       { return KindLaneChanged }
+
+const (
+	KindQueueFailed Kind = KindLaneChanged + 1 + iota
+	KindControlDone
+)
+
+type QueueFailed struct{ Err error }
+
+type ControlDone struct {
+	Action string
+	Ref    music.ItemRef
+}
+
+func (QueueFailed) Kind() Kind { return KindQueueFailed }
+func (ControlDone) Kind() Kind { return KindControlDone }

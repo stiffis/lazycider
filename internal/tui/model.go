@@ -4,11 +4,12 @@ import (
 	"strings"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stiffis/lazycider/internal/artwork"
 	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/backend/cider"
+	"github.com/stiffis/lazycider/internal/clock"
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/svc/playback"
 )
 
 type State int
@@ -82,7 +83,6 @@ type Model struct {
 	stateWriter      *stateWriter
 	requests         map[string]uint64
 	inFlight         map[string]bool
-	controlQueue     []tea.Cmd
 	controlBusy      bool
 	lyricsTrackID    string
 	lyricsDocument   music.Lyrics
@@ -169,6 +169,7 @@ type Model struct {
 	coverErr    string
 
 	facets *backend.Facets
+	play   *playback.Service
 }
 
 func NewModel() Model {
@@ -225,6 +226,7 @@ func NewModelWithClient(client *cider.Client) Model {
 		upNextTop:             0,
 		statusError:           client.Warning(),
 		facets:                &facets,
+		play:                  playback.New(adapter, playback.Options{Profile: playback.V1(), Clock: clock.Real{}}),
 	}
 }
 

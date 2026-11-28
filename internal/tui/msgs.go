@@ -78,13 +78,6 @@ type queueLoadedMsg struct {
 	err   error
 }
 
-type playbackControlMsg struct {
-	action    string
-	volume    int
-	setVolume bool
-	err       error
-}
-
 type lyricsLoadedMsg struct {
 	document music.Lyrics
 	trackID  string

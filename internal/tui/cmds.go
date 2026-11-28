@@ -16,11 +16,7 @@ import (
 	"github.com/stiffis/lazycider/internal/music"
 )
 
-const (
-	coverPollInterval    = 6 * time.Second
-	playbackPollInterval = 1 * time.Second
-	queuePollInterval    = 3 * time.Second
-)
+const coverPollInterval = 6 * time.Second
 
 var (
 	errMissingID      = errors.New("missing id")
@@ -165,69 +161,56 @@ func repeatModeOf(r music.RepeatMode) int {
 	return 0
 }
 
-func fetchPlaybackCmd(p backend.Player) tea.Cmd {
-	return func() tea.Msg {
-		st, err := p.Status(context.Background(), backend.StatusRequest{Want: music.FieldsAll})
-		if err != nil {
-			return playbackLoadedMsg{err: err}
-		}
-		observedAt := st.ObservedAt
-		shuffleMode := 0
-		if st.Shuffle {
-			shuffleMode = 1
-		}
-		msg := playbackLoadedMsg{
-			trackID:       strings.TrimSpace(st.Track.Ref.ID),
-			track:         strings.TrimSpace(st.Track.Title),
-			artist:        strings.TrimSpace(st.Track.Artist),
-			album:         strings.TrimSpace(st.Track.Album),
-			shuffleMode:   shuffleMode,
-			repeatMode:    repeatModeOf(st.Repeat),
-			autoplay:      st.Autoplay,
-			autoplayKnown: st.Known&music.FieldAutoplay != 0,
-			volume:        st.Volume,
-			volumeKnown:   st.Known&music.FieldVolume != 0,
-			playing:       st.State == music.StatePlaying,
-			playingKnown:  st.Known&music.FieldState != 0,
-			observedAt:    observedAt,
-			valid:         true,
-		}
+func playbackLoaded(st music.Status) playbackLoadedMsg {
+	observedAt := st.ObservedAt
+	shuffleMode := 0
+	if st.Shuffle {
+		shuffleMode = 1
+	}
+	msg := playbackLoadedMsg{
+		trackID:       strings.TrimSpace(st.Track.Ref.ID),
+		track:         strings.TrimSpace(st.Track.Title),
+		artist:        strings.TrimSpace(st.Track.Artist),
+		album:         strings.TrimSpace(st.Track.Album),
+		shuffleMode:   shuffleMode,
+		repeatMode:    repeatModeOf(st.Repeat),
+		autoplay:      st.Autoplay,
+		autoplayKnown: st.Known&music.FieldAutoplay != 0,
+		volume:        st.Volume,
+		volumeKnown:   st.Known&music.FieldVolume != 0,
+		playing:       st.State == music.StatePlaying,
+		playingKnown:  st.Known&music.FieldState != 0,
+		observedAt:    observedAt,
+		valid:         true,
+	}
 
-		totalSec := durationSeconds(st.Duration)
-		currentSec := max(0, durationSeconds(st.Position))
-		if totalSec <= 0 {
-			msg.currentSec = currentSec
-			msg.current = formatClock(currentSec)
-			msg.total = "--:--"
-			return msg
-		}
-
-		if currentSec > totalSec {
-			currentSec = totalSec
-		}
-
-		progress := currentSec / totalSec
-		if progress < 0 {
-			progress = 0
-		}
-		if progress > 1 {
-			progress = 1
-		}
-
+	totalSec := durationSeconds(st.Duration)
+	currentSec := max(0, durationSeconds(st.Position))
+	if totalSec <= 0 {
 		msg.currentSec = currentSec
-		msg.totalSec = totalSec
 		msg.current = formatClock(currentSec)
-		msg.total = formatClock(totalSec)
-		msg.progress = progress
+		msg.total = "--:--"
 		return msg
 	}
-}
 
-func playPauseCmd(p backend.Player) tea.Cmd {
-	return func() tea.Msg {
-		err := p.PlayPause(context.Background())
-		return playbackControlMsg{action: "playpause", err: err}
+	if currentSec > totalSec {
+		currentSec = totalSec
 	}
+
+	progress := currentSec / totalSec
+	if progress < 0 {
+		progress = 0
+	}
+	if progress > 1 {
+		progress = 1
+	}
+
+	msg.currentSec = currentSec
+	msg.totalSec = totalSec
+	msg.current = formatClock(currentSec)
+	msg.total = formatClock(totalSec)
+	msg.progress = progress
+	return msg
 }
 
 func fetchPlaylistsCmd(l backend.Library) tea.Cmd {
@@ -363,103 +346,35 @@ func centerRowsFromTracks(tracks []music.LegacyTrack, emptyTitle, emptySubtitle 
 	return rows
 }
 
-func playSongCmd(s backend.Starter, song centerSongRow) tea.Cmd {
-	return func() tea.Msg {
-		if !isSong(song) {
-			return playItemResultMsg{err: errNotASong}
-		}
-		kind := song.Kind
-		if kind == "" {
-			kind = "songs"
-		}
-		ref, ok := legacyRef(kind, song.ID)
-		if !ok {
-			return playItemResultMsg{trackID: song.ID, err: errUnknownItemRef}
-		}
-		err := s.Play(context.Background(), music.PlayRequest{Item: ref})
-		return playItemResultMsg{trackID: song.ID, err: err}
+func songRef(song centerSongRow) (music.ItemRef, error) {
+	if !isSong(song) {
+		return music.ItemRef{}, errNotASong
 	}
+	kind := song.Kind
+	if kind == "" {
+		kind = "songs"
+	}
+	ref, ok := legacyRef(kind, song.ID)
+	if !ok {
+		return music.ItemRef{}, errUnknownItemRef
+	}
+	return ref, nil
 }
 
-func playPlaylistCmd(s backend.Starter, playlistID string) tea.Cmd {
-	return func() tea.Msg {
-		id := strings.TrimSpace(playlistID)
-		if id == "" {
-			return playbackControlMsg{action: "playlist", err: errMissingItemID}
+func upNextRows(q music.Queue) []upNextRow {
+	upcoming := q.Upcoming()
+	if len(upcoming) == 0 {
+		return nil
+	}
+	rows := make([]upNextRow, 0, len(upcoming))
+	for _, t := range upcoming {
+		sub := subtitleOr(t.Artist, t.Album)
+		if sub == "" {
+			sub = "Unknown artist"
 		}
-		err := s.Play(context.Background(), music.PlayRequest{Item: music.ItemRef{Kind: music.KindPlaylist, Origin: music.OriginLibrary, ID: id}})
-		return playbackControlMsg{action: "playlist", err: err}
+		rows = append(rows, upNextRow{ID: t.Ref.ID, Title: t.Title, Subtitle: sub})
 	}
-}
-
-func fetchQueueCmd(r backend.QueueReader, nowPlayingTrackID string) tea.Cmd {
-	nowID := strings.TrimSpace(nowPlayingTrackID)
-	return func() tea.Msg {
-		q, err := r.Queue(context.Background())
-		if err != nil {
-			return queueLoadedMsg{err: err}
-		}
-		q = q.ResolveCurrent(nowID)
-		upcoming := q.Upcoming()
-		if len(upcoming) == 0 {
-			return queueLoadedMsg{items: nil}
-		}
-
-		rows := make([]upNextRow, 0, len(upcoming))
-		for _, t := range upcoming {
-			sub := subtitleOr(t.Artist, t.Album)
-			if sub == "" {
-				sub = "Unknown artist"
-			}
-			rows = append(rows, upNextRow{ID: t.Ref.ID, Title: t.Title, Subtitle: sub})
-		}
-		return queueLoadedMsg{items: rows}
-	}
-}
-
-func toggleShuffleCmd(m backend.Modes) tea.Cmd {
-	return func() tea.Msg {
-		err := m.ToggleShuffle(context.Background())
-		return playbackControlMsg{action: "shuffle", err: err}
-	}
-}
-
-func toggleRepeatCmd(m backend.Modes) tea.Cmd {
-	return func() tea.Msg {
-		err := m.CycleRepeat(context.Background())
-		return playbackControlMsg{action: "repeat", err: err}
-	}
-}
-
-func toggleAutoplayCmd(a backend.Autoplayer) tea.Cmd {
-	return func() tea.Msg {
-		err := a.ToggleAutoplay(context.Background())
-		return playbackControlMsg{action: "autoplay", err: err}
-	}
-}
-
-func nextCmd(p backend.Player) tea.Cmd {
-	return func() tea.Msg {
-		err := p.Next(context.Background())
-		return playbackControlMsg{action: "next", err: err}
-	}
-}
-
-func previousCmd(p backend.Player) tea.Cmd {
-	return func() tea.Msg {
-		err := p.Previous(context.Background())
-		return playbackControlMsg{action: "previous", err: err}
-	}
-}
-
-func adjustVolumeCmd(v backend.Volume, delta int) tea.Cmd {
-	return func() tea.Msg {
-		target, err := v.AdjustVolume(context.Background(), delta)
-		if err != nil {
-			return playbackControlMsg{action: "volume", err: err}
-		}
-		return playbackControlMsg{action: "volume", volume: target, setVolume: true}
-	}
+	return rows
 }
 
 func formatClock(seconds float64) string {

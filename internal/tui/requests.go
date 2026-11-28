@@ -5,7 +5,10 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stiffis/lazycider/internal/event"
 	"github.com/stiffis/lazycider/internal/music"
+	"github.com/stiffis/lazycider/internal/svc"
+	"github.com/stiffis/lazycider/internal/svc/playback"
 )
 
 type requestResultMsg struct {
@@ -14,7 +17,6 @@ type requestResultMsg struct {
 	msg      tea.Msg
 }
 
-// Only the most recently requested result for each area may update the model.
 func (m *Model) request(key string, cmd tea.Cmd) tea.Cmd {
 	if cmd == nil {
 		return nil
@@ -32,16 +34,8 @@ func (m *Model) invalidate(keys ...string) {
 	}
 }
 
-func (m *Model) refreshPlayback() tea.Cmd {
-	return m.request("playback", fetchPlaybackCmd(m.facets.Player))
-}
-
 func (m *Model) refreshCover() tea.Cmd {
 	return m.request("cover", fetchCoverCmd(m.facets.Player, m.coverURL, m.coverArt))
-}
-
-func (m *Model) refreshQueue() tea.Cmd {
-	return m.request("queue", fetchQueueCmd(m.facets.Queue, m.trackID))
 }
 
 func (m *Model) refreshLyrics() tea.Cmd {
@@ -53,7 +47,7 @@ func (m *Model) refreshLyrics() tea.Cmd {
 }
 
 func (m *Model) startRequests() tea.Cmd {
-	return tea.Batch(m.refreshPlayback(), m.refreshCover(), m.refreshQueue(), m.request("playlists", fetchPlaylistsCmd(m.facets.Library)))
+	return tea.Batch(m.playbackOut(m.play.Start()), m.refreshCover(), m.request("playlists", fetchPlaylistsCmd(m.facets.Library)))
 }
 
 type requestTickMsg struct {
@@ -62,29 +56,86 @@ type requestTickMsg struct {
 }
 
 func pollTick(key string, revision uint64) tea.Cmd {
-	var interval time.Duration
-	switch key {
-	case "playback":
-		interval = playbackPollInterval
-	case "cover":
-		interval = coverPollInterval
-	case "queue":
-		interval = queuePollInterval
-	default:
+	if key != "cover" {
 		return nil
 	}
-	return tea.Tick(interval, func(time.Time) tea.Msg { return requestTickMsg{key, revision} })
+	return tea.Tick(coverPollInterval, func(time.Time) tea.Msg { return requestTickMsg{key, revision} })
 }
 
-// Mutating requests run in keypress order, including volume read/modify/write.
-func (m *Model) control(cmd tea.Cmd) tea.Cmd {
-	if m.controlBusy {
-		m.controlQueue = append(m.controlQueue, cmd)
-		return nil
+func (m *Model) do(a playback.Action) tea.Cmd { return m.playbackOut(m.play.Do(a)) }
+
+func (m *Model) playbackOut(out svc.Out) tea.Cmd {
+	cmds := []tea.Cmd{out.Cmd}
+	applied := false
+	for _, ev := range out.Events {
+		switch e := ev.(type) {
+		case event.TrackChanged:
+			if !applied {
+				applied = true
+				cmds = append(cmds, m.applyPlayback(playbackLoaded(m.play.Status())))
+			}
+		case event.PlaybackChanged:
+			if e.Changed&^(music.FieldVolume|music.FieldAutoplay) == 0 {
+				m.applySlowFields(e.Status)
+			} else if !applied {
+				applied = true
+				cmds = append(cmds, m.applyPlayback(playbackLoaded(m.play.Status())))
+			}
+		case event.QueueChanged:
+			m.applyQueue(upNextRows(e.Queue), nil)
+		case event.QueueFailed:
+			m.applyQueue(nil, e.Err)
+		case event.ConnectionChanged:
+			m.applyConnection(e.Health)
+		case event.ControlDone:
+			cmds = append(cmds, m.controlDone(e))
+		case event.ControlFailed:
+			m.statusError = "Playback: " + e.Err.Error()
+		case event.LaneChanged:
+			m.controlBusy = e.Busy
+			if e.Busy {
+				m.invalidate("cover")
+			} else {
+				cmds = append(cmds, m.refreshCover())
+			}
+		}
 	}
-	m.controlBusy = true
-	m.invalidate("playback", "cover", "queue")
-	return m.request("control", cmd)
+	return tea.Batch(cmds...)
+}
+
+func (m *Model) applySlowFields(st music.Status) {
+	if st.Known&music.FieldVolume != 0 {
+		m.volume, m.volumeKnown = st.Volume, true
+	}
+	if st.Known&music.FieldAutoplay != 0 {
+		m.autoplay, m.autoplayKnown = st.Autoplay, true
+	}
+}
+
+func (m *Model) applyConnection(h event.Health) {
+	if h.Connected {
+		m.playbackFailures = 0
+		m.ciderConnected = true
+		if strings.HasPrefix(m.statusError, "Cider") {
+			m.statusError = ""
+		}
+		return
+	}
+	m.playbackFailures = h.Failures
+	if !m.ciderConnected {
+		m.playing = false
+	}
+	if m.playbackFailures >= 2 {
+		m.statusError = "Cider is taking longer than usual · retrying…"
+	}
+}
+
+func (m *Model) controlDone(e event.ControlDone) tea.Cmd {
+	if e.Action == playback.ActPlay.String() && e.Ref.Kind == music.KindSong {
+		return m.playItemResult(e.Ref.ID, nil)
+	}
+	m.statusError = ""
+	return nil
 }
 
 func (m *Model) openPlaylist() tea.Cmd {
@@ -109,14 +160,24 @@ func (m *Model) playSelected() tea.Cmd {
 	if _, ok := m.selectedCenterTrackID(); !ok {
 		return nil
 	}
-	return m.control(playSongCmd(m.facets.Starter, m.centerSongs[m.centerSelected]))
+	ref, err := songRef(m.centerSongs[m.centerSelected])
+	if err != nil {
+		m.statusError = "Playback: " + err.Error()
+		return nil
+	}
+	return m.do(playback.Action{Kind: playback.ActPlay, Req: music.PlayRequest{Item: ref}})
 }
 
 func (m *Model) playActivePlaylist() tea.Cmd {
 	if m.activePlaylistID == "" {
 		return nil
 	}
-	return m.control(playPlaylistCmd(m.facets.Starter, m.activePlaylistID))
+	id := strings.TrimSpace(m.activePlaylistID)
+	if id == "" {
+		m.statusError = "Playback: " + errMissingItemID.Error()
+		return nil
+	}
+	return m.do(playback.Action{Kind: playback.ActPlay, Req: music.PlayRequest{Item: music.ItemRef{Kind: music.KindPlaylist, Origin: music.OriginLibrary, ID: id}}})
 }
 
 func (m *Model) openCatalogDetail(row centerSongRow) tea.Cmd {
