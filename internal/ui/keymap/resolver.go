@@ -1,0 +1,162 @@
+package keymap
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/stiffis/lazycider/internal/caps"
+)
+
+const DefaultTimeout = time.Second
+
+type Options struct {
+	Timeout   time.Duration
+	NoTimeout bool
+	WhichKey  bool
+}
+
+type Resolver struct {
+	t        *Table
+	o        Options
+	keys     [8]Key
+	n        int
+	count    int
+	node     *node
+	mode     Mode
+	ctx      Context
+	deadline time.Time
+	armed    bool
+	show     string
+	showOK   bool
+}
+
+func NewResolver(t *Table, o Options) *Resolver {
+	r := &Resolver{t: t}
+	r.SetOptions(o)
+	return r
+}
+
+func (r *Resolver) SetOptions(o Options) {
+	if o.Timeout <= 0 {
+		o.Timeout = DefaultTimeout
+	}
+	r.o = o
+}
+
+func (r *Resolver) Reset() {
+	r.n, r.count, r.node, r.armed = 0, 0, nil, false
+	r.showOK = false
+}
+
+func (r *Resolver) Deadline() (time.Time, bool) { return r.deadline, r.armed }
+
+func (r *Resolver) Expire(now time.Time) bool {
+	if !r.armed || now.Before(r.deadline) {
+		return false
+	}
+	r.Reset()
+	return true
+}
+
+func counts(m Mode) bool { return m == ModeNormal || m == ModeOperator }
+
+func digit(k Key) (int, bool) {
+	if k.Type != tea.KeyRunes || k.Alt || k.Rune < '0' || k.Rune > '9' {
+		return 0, false
+	}
+	return int(k.Rune - '0'), true
+}
+
+func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time) Result {
+	if (r.n > 0 || r.count > 0) && (ctx != r.ctx || mode != r.mode) {
+		r.Reset()
+	}
+	r.ctx, r.mode = ctx, mode
+	root := r.t.root(mode, ctx)
+	if root == nil {
+		r.Reset()
+		return Result{Dropped: true}
+	}
+	if r.n == 0 && counts(mode) {
+		if d, ok := digit(k); ok && (d > 0 || r.count > 0) {
+			r.count = min(r.count*10+d, MaxCount)
+			r.showOK = false
+			return Result{Pending: true}
+		}
+	}
+	if k.Type == tea.KeyEsc && (r.n > 0 || r.count > 0) {
+		r.Reset()
+		return Result{Dropped: true}
+	}
+	cur := r.node
+	if cur == nil {
+		cur = root
+	}
+	next := cur.next[k]
+	if next == nil {
+		r.Reset()
+		return Result{Dropped: true}
+	}
+	if b := next.leaf; b != nil {
+		n := r.count
+		r.Reset()
+		inv := Invocation{Action: b.Action}
+		if b.Cap != 0 && !c.Has(b.Cap) {
+			return Result{Inv: inv, Unsupported: true}
+		}
+		switch b.Counts {
+		case CountRepeat:
+			inv.Count = n
+		case CountRequired:
+			if n == 0 {
+				return Result{Dropped: true}
+			}
+			inv.Count = n
+		}
+		return Result{Inv: inv}
+	}
+	if r.n == len(r.keys) {
+		r.Reset()
+		return Result{Dropped: true}
+	}
+	r.keys[r.n] = k
+	r.n++
+	r.node = next
+	r.showOK = false
+	r.armed = !r.o.NoTimeout
+	if r.armed {
+		r.deadline = now.Add(r.o.Timeout)
+	}
+	return Result{Pending: true}
+}
+
+func (r *Resolver) Pending() bool { return r.n > 0 || r.count > 0 }
+
+func (r *Resolver) Showcmd() string {
+	if r.showOK {
+		return r.show
+	}
+	var b strings.Builder
+	if r.count > 0 {
+		b.WriteString(strconv.Itoa(r.count))
+	}
+	b.WriteString(SeqString(r.keys[:r.n]))
+	r.show, r.showOK = b.String(), true
+	return r.show
+}
+
+func (r *Resolver) WhichKey(ctx Context) string {
+	if !r.o.WhichKey || r.node == nil || r.n == 0 || ctx != r.ctx {
+		return ""
+	}
+	next := make([]string, 0, len(r.node.next))
+	for k := range r.node.next {
+		next = append(next, k.String())
+	}
+	slices.Sort(next)
+	return SeqString(r.keys[:r.n]) + ": " + strings.Join(next, " · ")
+}
