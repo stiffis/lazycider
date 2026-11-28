@@ -3,29 +3,69 @@ package artwork
 import (
 	"bytes"
 	"encoding/base64"
-	"fmt"
 	"image"
 	"image/color"
 	"image/png"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
-// Display keeps immutable image data plus small, guarded render caches. It can
-// safely be shared by TUI snapshots without rebuilding art on every keypress.
+const (
+	renderCacheSize   = 2
+	transferSlotLimit = 4
+	transferWindow    = 250 * time.Millisecond
+)
+
+type lru2 struct {
+	keys [renderCacheSize]string
+	vals [renderCacheSize]string
+	n    int
+}
+
+func (c *lru2) get(k string) (string, bool) {
+	for i := 0; i < c.n; i++ {
+		if c.keys[i] != k {
+			continue
+		}
+		v := c.vals[i]
+		copy(c.keys[1:i+1], c.keys[:i])
+		copy(c.vals[1:i+1], c.vals[:i])
+		c.keys[0], c.vals[0] = k, v
+		return v, true
+	}
+	return "", false
+}
+
+func (c *lru2) put(k, v string) {
+	if _, ok := c.get(k); ok {
+		c.vals[0] = v
+		return
+	}
+	if c.n < renderCacheSize {
+		c.n++
+	}
+	copy(c.keys[1:c.n], c.keys[:c.n-1])
+	copy(c.vals[1:c.n], c.vals[:c.n-1])
+	c.keys[0], c.vals[0] = k, v
+}
+
+func (c *lru2) len() int { return c.n }
+
 type Display struct {
 	Image image.Image
 	PNG   string
 
-	mu              sync.Mutex
-	blocks          map[string]string
-	inlineTransfers map[string]inlineTransferState
-	renders         map[string]string
+	mu        sync.Mutex
+	blocks    lru2
+	renders   lru2
+	transfers []inlineTransferState
 }
 
 type inlineTransferState struct {
+	slot      string
 	placement string
 	startedAt time.Time
 }
@@ -67,93 +107,104 @@ func LoadDisplay(path string) (*Display, error) {
 	return &Display{Image: small, PNG: base64.StdEncoding.EncodeToString(pngData.Bytes())}, nil
 }
 
-// Blocks uses two sampled pixels per terminal cell. This keeps real cover art
-// visible in terminals without Kitty graphics, without an external executable.
+func sizeKey(w, h int) string { return strconv.Itoa(w) + "x" + strconv.Itoa(h) }
+
+func appendRGB(dst []byte, c color.NRGBA) []byte {
+	dst = strconv.AppendUint(dst, uint64(c.R), 10)
+	dst = append(dst, ';')
+	dst = strconv.AppendUint(dst, uint64(c.G), 10)
+	dst = append(dst, ';')
+	return strconv.AppendUint(dst, uint64(c.B), 10)
+}
+
 func (d *Display) Blocks(width, height int) string {
-	if d == nil || width < 1 || height < 1 {
+	if d == nil || d.Image == nil || width < 1 || height < 1 {
 		return ""
 	}
-	key := fmt.Sprintf("%dx%d", width, height)
+	key := sizeKey(width, height)
 	d.mu.Lock()
-	if cached, ok := d.blocks[key]; ok {
+	if cached, ok := d.blocks.get(key); ok {
 		d.mu.Unlock()
 		return cached
 	}
 	d.mu.Unlock()
 
 	b := d.Image.Bounds()
-	var out strings.Builder
+	out := make([]byte, 0, height*(width*40+8))
 	for y := 0; y < height; y++ {
 		if y > 0 {
-			out.WriteByte('\n')
+			out = append(out, '\n')
 		}
 		for x := 0; x < width; x++ {
 			sample := func(py int) color.NRGBA {
 				return color.NRGBAModel.Convert(d.Image.At(b.Min.X+(2*x+1)*b.Dx()/(2*width), b.Min.Y+(2*py+1)*b.Dy()/(4*height))).(color.NRGBA)
 			}
 			top, bottom := sample(2*y), sample(2*y+1)
-			fmt.Fprintf(&out, "\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm▀", top.R, top.G, top.B, bottom.R, bottom.G, bottom.B)
+			out = append(out, "\x1b[38;2;"...)
+			out = appendRGB(out, top)
+			out = append(out, "m\x1b[48;2;"...)
+			out = appendRGB(out, bottom)
+			out = append(out, "m▀"...)
 		}
-		out.WriteString("\x1b[0m")
+		out = append(out, "\x1b[0m"...)
 	}
-	result := out.String()
+	result := string(out)
 	d.mu.Lock()
-	if d.blocks == nil {
-		d.blocks = make(map[string]string)
-	}
-	if cached, ok := d.blocks[key]; ok {
-		result = cached
-	} else {
-		d.blocks[key] = result
-	}
+	d.blocks.put(key, result)
 	d.mu.Unlock()
 	return result
 }
 
-// InlineTransferNeeded keeps the payload in frames produced during a short
-// grace period so Bubble Tea cannot coalesce away the only transfer. Returning
-// to an earlier terminal size starts a new transfer because Kitty associates
-// the retained image ID with the most recent virtual-placement dimensions.
 func (d *Display) InlineTransferNeeded(slot, placement string, now time.Time) bool {
 	if d == nil || slot == "" || placement == "" {
 		return false
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.inlineTransfers == nil {
-		d.inlineTransfers = make(map[string]inlineTransferState)
+	for i := range d.transfers {
+		st := &d.transfers[i]
+		if st.slot != slot {
+			continue
+		}
+		if st.placement != placement {
+			st.placement, st.startedAt = placement, now
+			return true
+		}
+		return now.Sub(st.startedAt) <= transferWindow
 	}
-	state, ok := d.inlineTransfers[slot]
-	if !ok || state.placement != placement {
-		d.inlineTransfers[slot] = inlineTransferState{placement: placement, startedAt: now}
-		return true
+	if len(d.transfers) >= transferSlotLimit {
+		copy(d.transfers, d.transfers[1:])
+		d.transfers = d.transfers[:len(d.transfers)-1]
 	}
-	return now.Sub(state.startedAt) <= 250*time.Millisecond
+	d.transfers = append(d.transfers, inlineTransferState{slot: slot, placement: placement, startedAt: now})
+	return true
 }
 
-// CachedRender memoizes terminal-size-specific composition around the image.
-// The builder runs outside the lock because it may use another Display cache.
+func carriesPayload(s string) bool { return strings.Contains(s, "\x1b_") }
+
 func (d *Display) CachedRender(key string, build func() string) string {
 	if d == nil || key == "" || build == nil {
 		return ""
 	}
 	d.mu.Lock()
-	if cached, ok := d.renders[key]; ok {
+	if cached, ok := d.renders.get(key); ok {
 		d.mu.Unlock()
 		return cached
 	}
 	d.mu.Unlock()
 
 	result := build()
+	if carriesPayload(result) {
+		return result
+	}
 	d.mu.Lock()
-	if d.renders == nil {
-		d.renders = make(map[string]string)
-	}
-	if cached, ok := d.renders[key]; ok {
-		result = cached
-	} else {
-		d.renders[key] = result
-	}
+	d.renders.put(key, result)
 	d.mu.Unlock()
 	return result
+}
+
+func (d *Display) cacheSizes() (blocks, renders, transfers int) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.blocks.len(), d.renders.len(), len(d.transfers)
 }
