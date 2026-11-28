@@ -101,3 +101,21 @@ func TestRES05_FitCutsHugeInputBeforeSanitizing(t *testing.T) {
 		t.Fatalf("Fit on 8 MB allocates %v times", n)
 	}
 }
+
+func TestTERM04_WidthSkipsOnlySGR(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want int
+	}{
+		{"\x1b[1;38;2;1;2;3m東京\x1b[0m ab", 7},
+		{"\x1b[31m", 0},
+		{"\x1b[2Jx", 4},
+		{"\x1b]52;c;SGVsbG8=\x07ok", 16},
+		{"\x1b[", 1},
+		{"a\x1b[0m\x1b[90m❤️\x1b[0m", 3},
+	} {
+		if got := Width(tc.in); got != tc.want {
+			t.Errorf("Width(%q) = %d, want %d", tc.in, got, tc.want)
+		}
+	}
+}

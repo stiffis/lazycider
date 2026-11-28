@@ -96,7 +96,44 @@ func width(s string) int {
 	if ascii(s) {
 		return len(s)
 	}
+	n := 0
+	for s != "" {
+		i := strings.IndexByte(s, 0x1b)
+		if i < 0 {
+			return n + measureClean(s)
+		}
+		n += measureClean(s[:i])
+		s = s[i:]
+		if j := sgrLen(s); j > 0 {
+			s = s[j:]
+			continue
+		}
+		s = s[1:]
+	}
+	return n
+}
+
+func measureClean(s string) int {
+	if ascii(s) {
+		return len(s)
+	}
 	return ansi.StringWidth(core.Sanitize(s))
+}
+
+func sgrLen(s string) int {
+	if len(s) < 3 || s[1] != '[' {
+		return 0
+	}
+	for j := 2; j < len(s); j++ {
+		switch c := s[j]; {
+		case c >= '0' && c <= '9', c == ';', c == ':':
+		case c == 'm':
+			return j + 1
+		default:
+			return 0
+		}
+	}
+	return 0
 }
 
 func truncateTo(s string, w int) string {
