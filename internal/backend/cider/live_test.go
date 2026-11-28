@@ -48,6 +48,16 @@ func TestLiveReadAPI(t *testing.T) {
 		}
 		t.Logf("autoplay=%v", v)
 	})
+	t.Run("storefront", func(t *testing.T) {
+		v, err := c.discoverStorefront(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := normalizeStorefront(v); !ok {
+			t.Fatalf("discovered storefront %q is not two letters", v)
+		}
+		t.Logf("storefront=%s", v)
+	})
 	t.Run("queue", func(t *testing.T) {
 		tracks, index, err := c.QueueTracks(context.Background())
 		if err != nil {

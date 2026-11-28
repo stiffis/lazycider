@@ -91,6 +91,7 @@ func open(ctx context.Context, opts map[string]string, env backend.Env) (backend
 	c := newClient(env.HTTP)
 	c.auth.Header = header
 	c.configure(raw, "")
+	c.setStorefront(opts[OptStorefront])
 	if tok.IsSet() {
 		c.bind(tok)
 	}

@@ -184,6 +184,8 @@ func (f *fakeCider) runV3(u *url.URL) (int, any) {
 		return http.StatusOK, map[string]any{"data": map[string]any{"data": rows}}
 	}
 	switch {
+	case u.Path == "/v1/me/storefront":
+		return resource([]map[string]any{{"id": "us", "type": "storefronts"}})
 	case u.Path == "/v1/me/library/playlists":
 		return resource(f.libraryPlaylists())
 	case len(parts) == 6 && parts[0] == "v1" && parts[1] == "me" && parts[3] == "playlists" && parts[5] == "tracks":

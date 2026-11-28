@@ -25,6 +25,7 @@ type Client struct {
 	warning string
 	http    *http.Client
 	tr      *transport
+	sf      storefronts
 }
 
 func NewFromEnv() *Client {
@@ -38,6 +39,7 @@ func NewFromEnv() *Client {
 func New(baseURL, token string) *Client {
 	c := newClient(nil)
 	c.configure(strings.TrimSpace(baseURL), strings.TrimSpace(token))
+	c.setStorefront(os.Getenv("CIDER_STOREFRONT"))
 	return c
 }
 

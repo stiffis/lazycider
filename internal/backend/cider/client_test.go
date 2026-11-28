@@ -204,6 +204,7 @@ func TestCatalogSearchAndDetailsPreserveArtworkAndPlayableTracks(t *testing.T) {
 
 func TestArtistDetailReturnsArtworkGenreAndTopSongs(t *testing.T) {
 	c := New("http://cider.test", "")
+	c.setStorefront("us")
 	calls := 0
 	c.http.Transport = mockTransport(func(r *http.Request) (*http.Response, error) {
 		calls++
