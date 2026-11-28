@@ -44,7 +44,9 @@ func TestSearchConformsToTheComponentKit(t *testing.T) {
 		return []event.Event{event.SearchLoaded{Query: "tokyo", Results: r}, event.PreviewLoaded{Ref: r.Albums[0].Ref, Detail: music.Detail{Title: s, Subtitle: s, Tracks: []music.Track{{Title: s}}}}}
 	}
 	panetest.Run(t, comptest.Spec{
-		New: func(env *comp.Env) comp.Component { return ForRoute(env, intent.Route{Page: intent.PageSearch, Query: "tokyo"}) },
+		New: func(env *comp.Env) comp.Component {
+			return ForRoute(env, intent.Route{Page: intent.PageSearch, Query: "tokyo"})
+		},
 		Events: []event.Event{
 			event.SearchLoaded{Query: "tokyo", Results: results()},
 			event.PreviewLoaded{Ref: music.ItemRef{Kind: music.KindAlbum, ID: "al"}, Detail: music.Detail{Title: "教育", Tracks: []music.Track{{Title: "林檎の唄", Duration: time.Minute}}}},
