@@ -69,7 +69,7 @@ func TestLyricsConformsToTheComponentKit(t *testing.T) {
 	})
 }
 
-func TestInvariantR8_ActiveCueSitsAtATbirdOfTheBodyWithPausesAndAnIntro(t *testing.T) {
+func TestInvariantR8_ActiveCueSitsAtAThirdOfTheBodyWithPausesAndAnIntro(t *testing.T) {
 	env := comptest.Env()
 	box := comp.Box{W: 40, H: 22}
 	m := synced(env, box, 21*time.Second)
