@@ -1,6 +1,7 @@
 package httpx
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -43,22 +44,49 @@ func NewClient(o Opts) (*http.Client, error) {
 	return &http.Client{Timeout: o.Timeout, Transport: rt, CheckRedirect: redirect}, nil
 }
 
+const (
+	remoteDialTimeout      = 2 * time.Second
+	loopbackDialTimeout    = 500 * time.Millisecond
+	tlsHandshakeTimeout    = 5 * time.Second
+	responseHeaderTimeout  = 5 * time.Second
+	maxIdleConnsPerHost    = 2
+	idleConnTimeout        = 30 * time.Second
+	maxResponseHeaderBytes = 64 << 10
+)
+
 func tune(t *http.Transport, o Opts) *http.Transport {
 	if o.NoProxy {
 		t.Proxy = nil
 	}
-	if o.DialControl != nil || o.DialTimeout > 0 {
-		timeout := o.DialTimeout
+	d := &net.Dialer{KeepAlive: 30 * time.Second, Control: o.DialControl}
+	fixed := o.DialTimeout
+	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		timeout := fixed
 		if timeout <= 0 {
-			timeout = 30 * time.Second
+			timeout = dialTimeout(addr)
 		}
-		d := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second, Control: o.DialControl}
-		t.DialContext = d.DialContext
+		ctx, cancel := context.WithTimeout(ctx, timeout)
+		defer cancel()
+		return d.DialContext(ctx, network, addr)
 	}
-	if o.RootCAs != nil {
-		t.TLSClientConfig = &tls.Config{RootCAs: o.RootCAs, MinVersion: tls.VersionTLS12}
-	}
+	t.TLSHandshakeTimeout = tlsHandshakeTimeout
+	t.ResponseHeaderTimeout = responseHeaderTimeout
+	t.MaxIdleConnsPerHost = maxIdleConnsPerHost
+	t.IdleConnTimeout = idleConnTimeout
+	t.MaxResponseHeaderBytes = maxResponseHeaderBytes
+	t.TLSClientConfig = &tls.Config{RootCAs: o.RootCAs, MinVersion: tls.VersionTLS12}
 	return t
+}
+
+func dialTimeout(addr string) time.Duration {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		host = addr
+	}
+	if IsLoopbackHost(host) {
+		return loopbackDialTimeout
+	}
+	return remoteDialTimeout
 }
 
 type httpsOnly struct{ next http.RoundTripper }
