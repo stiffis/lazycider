@@ -8,7 +8,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stiffis/lazycider/internal/artwork"
-	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/backend/cider"
 	"github.com/stiffis/lazycider/internal/music"
 )
 

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/backend/cider"
 )
 
 const hostilePayload = "\x1b]52;c;SGVsbG8=\x07\x1b[2J\u009b31m\u202e\u2066\U0010eeee\u0305\u0305\u0305\u0305\x1bP+q\x1b\\\x1b_Ga=T\x1b\\"

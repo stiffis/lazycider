@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/backend/cider"
 )
 
 func TestSECFS02_StartupStatusShowsTheClientWarning(t *testing.T) {

@@ -93,8 +93,6 @@ func (c *Client) newRequest(method, path string, body io.Reader) (*http.Request,
 	return req, nil
 }
 
-// Cider 3.x resolves RPC reads on shared response channels. Concurrent API
-// requests can receive each other's values, so serialize access to the bridge.
 func (c *Client) doGET(path string) ([]byte, int, error) {
 	c.rpcMu.Lock()
 	defer c.rpcMu.Unlock()
@@ -158,8 +156,6 @@ func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
 	if resp.StatusCode >= 300 {
 		return body, resp.StatusCode, fmt.Errorf("http %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
-	// Playback POSTs acknowledge before their JavaScript operation has completed.
-	// Allow its response to drain before starting another bridge request.
 	time.Sleep(150 * time.Millisecond)
 	return body, resp.StatusCode, nil
 }
@@ -283,7 +279,6 @@ func readResponseBody(r io.Reader) ([]byte, error) {
 	return httpx.ReadCapped(r, maxResponseBytes)
 }
 
-// Retry only read responses with an impossible shape, never playback mutations.
 func validPlaybackResponse(path string, body []byte) bool {
 	field := ""
 	switch path {

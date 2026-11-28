@@ -34,7 +34,6 @@ func (c *Client) ListPlaylistTracks(playlistID string) ([]music.LegacyTrack, err
 	return c.fetchTracksPage("/v1/me/library/playlists/" + url.PathEscape(id) + "/tracks?limit=100")
 }
 
-// A bounded traversal detects broken next links instead of returning a silently truncated list.
 func (c *Client) resourcePages(path string) ([]map[string]any, error) {
 	var rows []map[string]any
 	seen := make(map[string]bool)

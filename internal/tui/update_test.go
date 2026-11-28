@@ -14,7 +14,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
 	"github.com/stiffis/lazycider/internal/artwork"
-	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/backend/cider"
 	"github.com/stiffis/lazycider/internal/music"
 	"time"
 )

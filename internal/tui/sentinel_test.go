@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/stiffis/lazycider/internal/cider"
+	"github.com/stiffis/lazycider/internal/backend/cider"
 )
 
 const sentinelToken = "SENTINEL-7f3a9c"

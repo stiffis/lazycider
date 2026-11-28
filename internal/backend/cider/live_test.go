@@ -10,7 +10,6 @@ import (
 	"time"
 )
 
-// Opt-in checks against a running Cider instance. Ordinary tests never use the network.
 func liveClient(t *testing.T) *Client {
 	t.Helper()
 	if os.Getenv("LAZYCIDER_LIVE_TEST") != "1" {
