@@ -135,7 +135,9 @@ func TestNET06_GoldenFilesNeverCarryASentinel(t *testing.T) {
 }
 
 func TestNET03_TokenEchoedInA401BodyNeverReachesTheScreen(t *testing.T) {
-	t.Skip("NET-03: owned by WP1")
+	if !net03Typed {
+		t.Skip("NET-03: owned by WP1")
+	}
 	for _, size := range goldenSizes {
 		be := startSentinelCider(t)
 		be.fake.echoHeaders = true
