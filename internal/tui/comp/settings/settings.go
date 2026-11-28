@@ -127,7 +127,7 @@ func (m *Model) sectionFields(s secID) []Field {
 	case secConnection:
 		return connectionFields(m.eff.Backend.Kind)
 	case secLyrics:
-		out := make([]Field, len(m.eff.Lyrics))
+		out := make([]Field, len(m.eff.LyricsProviders()))
 		for i := range out {
 			out[i] = Field{Path: config.PathLyricsProviders, Kind: rowProvider, Help: i18n.SettingsHelpLyrics, Option: "lyricsproviders"}
 		}
@@ -342,7 +342,7 @@ func (m *Model) apply(l line) comp.Outcome {
 	}
 	switch l.field.Kind {
 	case rowProvider:
-		return set(config.Patch{Path: l.field.Path, Value: toggleList(s.Lyrics, l.item)})
+		return set(config.Patch{Path: l.field.Path, Value: toggleList(m.eff.LyricsProviders(), l.item)})
 	case rowSectionItem:
 		return set(config.Patch{Path: l.field.Path, Value: toggleList(s.Layout.Sections, l.item)})
 	case rowField:
@@ -404,10 +404,11 @@ func (m *Model) cellsFor(env *comp.Env, l line, focused bool) cells {
 		}
 		return c
 	case rowProvider:
-		if l.item >= len(s.Lyrics) {
+		ps := m.eff.LyricsProviders()
+		if l.item >= len(ps) {
 			return c
 		}
-		p := s.Lyrics[l.item]
+		p := ps[l.item]
 		c.label = strconv.Itoa(l.item+1) + "  " + providerLabel(p.ID)
 		if p.ID == "backend" {
 			c.label = strconv.Itoa(l.item+1) + "  " + t.T(backendName(s.Backend.Kind))

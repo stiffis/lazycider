@@ -378,3 +378,21 @@ func TestConfigEveryPathHasASpecAndRoundTrips(t *testing.T) {
 		}
 	}
 }
+
+func TestRemoteLyricsOffByDefaultOutsideCider(t *testing.T) {
+	for kind, remote := range map[string]bool{"cider": true, "mpd": false, "mpris": false} {
+		e := Defaults()
+		e.Backend.Kind = kind
+		for _, p := range e.LyricsProviders() {
+			if p.ID != "backend" && p.On != remote {
+				t.Fatalf("%s: %s on=%v", kind, p.ID, p.On)
+			}
+		}
+	}
+	e := Defaults()
+	e.Backend.Kind = "mpd"
+	e.Origin[PathLyricsProviders] = SourceFile
+	if got := e.LyricsProviders(); !got[1].On {
+		t.Fatal("an explicit file value was overridden")
+	}
+}

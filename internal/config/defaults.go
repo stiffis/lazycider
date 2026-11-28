@@ -59,3 +59,14 @@ func Defaults() *Effective {
 		File:     FileStatus{State: FileAbsent},
 	}
 }
+
+func (e *Effective) LyricsProviders() []Toggle {
+	if e.SourceOf(PathLyricsProviders) != SourceDefault || e.Backend.Kind == "cider" {
+		return e.Lyrics
+	}
+	out := make([]Toggle, len(e.Lyrics))
+	for i, t := range e.Lyrics {
+		out[i] = Toggle{ID: t.ID, On: t.On && t.ID == "backend"}
+	}
+	return out
+}

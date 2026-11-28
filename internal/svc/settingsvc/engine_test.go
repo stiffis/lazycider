@@ -349,3 +349,38 @@ func TestEmptyVersionPatchReannouncesTheConfig(t *testing.T) {
 		t.Fatalf("announce: %+v", out)
 	}
 }
+
+func TestSECFS20_StorefrontChangeBuildsANewBackend(t *testing.T) {
+	var opts []map[string]string
+	d := backend.Descriptor{Kind: "cider", Name: "Cider", Open: func(ctx context.Context, o map[string]string, env backend.Env) (backend.Backend, error) {
+		opts = append(opts, o)
+		return &stub{id: len(opts)}, nil
+	}}
+	e := engine(t, configDir(t), nil, nil, d)
+	out := e.Apply(config.Patch{Path: config.PathCiderStorefront, Value: "jp"})
+	if out.Cmd == nil {
+		t.Fatal("storefront change armed nothing")
+	}
+	if _, ok := eventOf[event.TokenChanged](out); ok {
+		t.Fatal("storefront change re-announced the token")
+	}
+	runAll(t, e, out.Cmd)
+	if len(opts) != 1 || opts[0]["storefront"] != "jp" {
+		t.Fatalf("backend options %v", opts)
+	}
+}
+
+func runAll(t *testing.T, e *Engine, cmd tea.Cmd) {
+	t.Helper()
+	if cmd == nil {
+		return
+	}
+	switch m := cmd().(type) {
+	case tea.BatchMsg:
+		for _, c := range m {
+			runAll(t, e, c)
+		}
+	case backendReady:
+		e.Handle(m)
+	}
+}

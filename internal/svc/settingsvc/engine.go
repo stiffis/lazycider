@@ -259,8 +259,10 @@ func (e *Engine) commit(p config.Patch) svc.Out {
 	}
 	out := svc.Out{Events: []event.Event{event.ConfigChanged{Areas: areas, Eff: next}}}
 	cmds := []tea.Cmd{e.arm()}
-	if areas.Has(config.AreaBackend) {
+	if areas.Has(config.AreaBackend) || areas.Has(config.AreaStorefront) {
 		cmds = append(cmds, e.rebuild())
+	}
+	if areas.Has(config.AreaBackend) {
 		out.Events = append(out.Events, e.tokenEvent())
 	}
 	out.Cmd = tea.Batch(cmds...)
