@@ -9,6 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/stiffis/lazycider/internal/caps"
+	"github.com/stiffis/lazycider/internal/i18n"
 )
 
 const DefaultTimeout = time.Second
@@ -159,4 +160,35 @@ func (r *Resolver) WhichKey(ctx Context) string {
 	}
 	slices.Sort(next)
 	return SeqString(r.keys[:r.n]) + ": " + strings.Join(next, " · ")
+}
+
+func (r *Resolver) Table() *Table { return r.t }
+
+func (r *Resolver) WhichKeyText(ctx Context, cat *i18n.Catalog) string {
+	if !r.o.WhichKey || r.node == nil || r.n == 0 || ctx != r.ctx || cat == nil {
+		return ""
+	}
+	type item struct{ key, label string }
+	items := make([]item, 0, len(r.node.next))
+	for k, child := range r.node.next {
+		label := "…"
+		if child.leaf != nil {
+			label = cat.Short(child.leaf.Help)
+		}
+		items = append(items, item{k.String(), label})
+	}
+	slices.SortFunc(items, func(a, b item) int { return strings.Compare(a.key, b.key) })
+	var b strings.Builder
+	b.WriteString(SeqString(r.keys[:r.n]))
+	b.WriteString(":")
+	for i, it := range items {
+		if i > 0 {
+			b.WriteString(" ·")
+		}
+		b.WriteByte(' ')
+		b.WriteString(it.key)
+		b.WriteByte(' ')
+		b.WriteString(it.label)
+	}
+	return b.String()
 }

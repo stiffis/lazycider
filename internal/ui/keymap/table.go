@@ -43,6 +43,7 @@ type Table struct {
 	binds []Binding
 	roots [ModeCount][ContextCount]*node
 	err   error
+	full  bool
 }
 
 func NewTable(binds []Binding) *Table {
