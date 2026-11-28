@@ -271,7 +271,9 @@ func TestTracklistArtistPageShowsTopSongsThenShelvesAndOpensAlbums(t *testing.T)
 		t.Fatalf("Enter on the last shelf item = %#v, want Open album al.2", out.Intent)
 	}
 	panetest.Run(t, comptest.Spec{
-		New:         func(env *comp.Env) comp.Component { return ForRoute(env, intent.Route{Page: intent.PageArtist, Ref: ref}) },
+		New: func(env *comp.Env) comp.Component {
+			return ForRoute(env, intent.Route{Page: intent.PageArtist, Ref: ref})
+		},
 		Events:      []event.Event{artistDetail(ref)},
 		Invocations: panetest.Invocations(keymap.ActDown, keymap.ActUp, keymap.ActLast, keymap.ActFirst, keymap.ActHalfDown, keymap.ActScrollDown),
 	})
