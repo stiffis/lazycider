@@ -129,7 +129,7 @@ func TestNET06_SentinelTokenNeverLeaves(t *testing.T) {
 }
 
 func TestNET06_GoldenFilesNeverCarryASentinel(t *testing.T) {
-	if hits := filesContaining(t, goldenDir, "SENTINEL-"); len(hits) > 0 {
+	if hits := filesContaining(t, filepath.Dir(v1.goldenDir), "SENTINEL-"); len(hits) > 0 {
 		t.Fatalf("golden files carry a sentinel: %v", hits)
 	}
 }

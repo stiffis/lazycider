@@ -2,9 +2,7 @@ package tui_test
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
-	"net/http"
 	"strings"
 	"testing"
 	"unicode"
@@ -13,77 +11,6 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
-
-const (
-	hostileFixture         = "\x01\x02\x7f\u009b31m\x1b]52;c;SGVsbG8=\x07\x1bP+q544e\x1b\\\x1b_Ga=T,f=100,i=7;AAAA\x1b\\\x07\r‮⁦\U0010eeee\U0010eeee" + "é́́́́́" + "\tTAB\nNL"
-	hostileFailingPlaylist = 2
-	hostileLongTitle       = 10 << 10
-)
-
-var hostileKeys = map[string]bool{"name": true, "artistName": true, "albumName": true, "curatorName": true, "genreNames": true}
-
-type hostileWriter struct {
-	http.ResponseWriter
-}
-
-func (h *hostileWriter) Write(b []byte) (int, error) {
-	var v any
-	if json.Unmarshal(b, &v) != nil {
-		return h.ResponseWriter.Write(b)
-	}
-	out, err := json.Marshal(hostileValue("", v))
-	if err != nil {
-		return 0, err
-	}
-	if _, err := h.ResponseWriter.Write(out); err != nil {
-		return 0, err
-	}
-	return len(b), nil
-}
-
-func hostileString(key, s string) string {
-	marked := "HX-" + key + " " + s + hostileFixture + " end"
-	if key == "info.name" {
-		marked += strings.Repeat("長", hostileLongTitle/3)
-	}
-	return marked
-}
-
-func hostileLyrics(doc string) string {
-	lines := strings.Split(doc, "\n")
-	for i, l := range lines {
-		if l != "" {
-			lines[i] = l + " HX-LYRIC" + hostileFixture
-		}
-	}
-	return strings.Join(lines, "\n")
-}
-
-func hostileValue(key string, v any) any {
-	switch x := v.(type) {
-	case map[string]any:
-		for k, val := range x {
-			if lyrics, ok := val.(string); ok && k == "lyrics" {
-				x[k] = hostileLyrics(lyrics)
-				continue
-			}
-			child := k
-			if key == "info" {
-				child = "info." + k
-			}
-			x[k] = hostileValue(child, val)
-		}
-	case []any:
-		for i := range x {
-			x[i] = hostileValue(key, x[i])
-		}
-	case string:
-		if hostileKeys[strings.TrimPrefix(key, "info.")] {
-			return hostileString(key, x)
-		}
-	}
-	return v
-}
 
 func startHostileFake(tb testing.TB) *backend {
 	tb.Helper()

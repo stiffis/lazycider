@@ -9,7 +9,6 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -72,9 +71,20 @@ func scenarioByName(name string) scenario {
 	panic("unknown scenario " + name)
 }
 
+var extraScenarios = map[string][]scenario{}
+
+func variantScenarios(v *variant) []scenario {
+	return append(append([]scenario(nil), scenarios...), extraScenarios[v.name]...)
+}
+
 func playScenario(tb testing.TB, be *backend, sc scenario, w, h int, frame func(label, view string)) *session {
 	tb.Helper()
-	s := newSession(tb, be)
+	return playVariant(tb, be, v1, sc, w, h, frame)
+}
+
+func playVariant(tb testing.TB, be *backend, v *variant, sc scenario, w, h int, frame func(label, view string)) *session {
+	tb.Helper()
+	s := newVariantSession(tb, be, v)
 	s.boot(w, h)
 	for _, st := range sc.steps {
 		for _, a := range st.actions {
@@ -93,8 +103,45 @@ func playScenario(tb testing.TB, be *backend, sc scenario, w, h int, frame func(
 	return s
 }
 
+func frameLines(view string) []string {
+	if view == "" {
+		return nil
+	}
+	return strings.Split(view, "\n")
+}
+
+func frameFits(view string, w, h int) error {
+	lines := frameLines(view)
+	if len(lines) > max(h, 0) {
+		return fmt.Errorf("%d rows, terminal has %d", len(lines), h)
+	}
+	for i, l := range lines {
+		if got := ansi.StringWidth(l); got > max(w, 0) {
+			return fmt.Errorf("row %d is %d columns, terminal has %d", i+1, got, w)
+		}
+	}
+	return nil
+}
+
+func frameExact(view string, w, h int) error {
+	lines := frameLines(view)
+	if len(lines) != h {
+		return fmt.Errorf("%d rows, want exactly %d", len(lines), h)
+	}
+	for i, l := range lines {
+		if got := ansi.StringWidth(l); got != w {
+			return fmt.Errorf("row %d is %d columns, want exactly %d", i+1, got, w)
+		}
+	}
+	return nil
+}
+
 func TestGoldenScenarios(t *testing.T) {
-	for _, sc := range scenarios {
+	runGoldens(t, v1)
+}
+
+func runGoldens(t *testing.T, v *variant) {
+	for _, sc := range variantScenarios(v) {
 		for _, size := range goldenSizes {
 			w, h := size[0], size[1]
 			name := goldenName(sc.name, w, h)
@@ -102,20 +149,17 @@ func TestGoldenScenarios(t *testing.T) {
 				be := startLoopbackCider(t)
 				var out strings.Builder
 				n := 0
-				playScenario(t, be, sc, w, h, func(label, view string) {
+				playVariant(t, be, v, sc, w, h, func(label, view string) {
 					n++
-					if got := lipgloss.Width(view); got > w {
-						t.Errorf("frame %q is %d columns wide, terminal has %d", label, got, w)
-					}
-					if got := lipgloss.Height(view); got > h {
-						t.Errorf("frame %q is %d rows tall, terminal has %d", label, got, h)
+					if err := frameExact(view, w, h); err != nil {
+						t.Errorf("frame %q: %v", label, err)
 					}
 					if strings.Contains(view, be.host) || strings.Contains(view, "127.0.0.1") {
 						t.Errorf("frame %q leaks the test server address", label)
 					}
 					fmt.Fprintf(&out, "=== frame %d: %s ===\n%s\n", n, label, view)
 				})
-				compareGolden(t, name, out.String())
+				compareGolden(t, v, name, out.String())
 			})
 		}
 	}
@@ -125,44 +169,47 @@ func goldenName(scenario string, w, h int) string {
 	return fmt.Sprintf("%s_%dx%d", scenario, w, h)
 }
 
-const goldenDir = "testdata/golden"
-
-const regenerateHint = "go test ./internal/tui -run TestGoldenScenarios -update -count=1"
+func regenerateHint(v *variant) string {
+	return fmt.Sprintf("go test ./internal/tui -run %s -update -count=1", v.goldenTest)
+}
 
 func TestGoldenFilesMatchScenarios(t *testing.T) {
-	expected := make(map[string]bool)
-	for _, sc := range scenarios {
-		for _, size := range goldenSizes {
-			base := goldenName(sc.name, size[0], size[1])
-			expected[base+".golden"] = true
-			expected[base+".txt"] = true
+	for _, v := range variants {
+		expected := make(map[string]bool)
+		for _, sc := range variantScenarios(v) {
+			for _, size := range goldenSizes {
+				base := goldenName(sc.name, size[0], size[1])
+				expected[base+".golden"] = true
+				expected[base+".txt"] = true
+			}
 		}
-	}
-	entries, err := os.ReadDir(goldenDir)
-	if err != nil {
-		if *update && os.IsNotExist(err) {
-			return
+		entries, err := os.ReadDir(v.goldenDir)
+		if err != nil {
+			if *update && os.IsNotExist(err) {
+				continue
+			}
+			t.Fatal(err)
 		}
-		t.Fatal(err)
-	}
-	var orphans []string
-	for _, e := range entries {
-		if !expected[e.Name()] {
-			orphans = append(orphans, filepath.Join(goldenDir, e.Name()))
+		var orphans []string
+		for _, e := range entries {
+			if !expected[e.Name()] {
+				orphans = append(orphans, filepath.Join(v.goldenDir, e.Name()))
+			}
 		}
-	}
-	if len(orphans) > 0 {
-		t.Errorf("golden files that no scenario produces (renamed or removed scenario or size); delete them by hand:\n  %s", strings.Join(orphans, "\n  "))
+		if len(orphans) > 0 {
+			t.Errorf("golden files that no %s scenario produces (renamed or removed scenario or size); delete them by hand:\n  %s", v.name, strings.Join(orphans, "\n  "))
+		}
 	}
 }
 
-func compareGolden(t *testing.T, name, raw string) {
+func compareGolden(t testing.TB, v *variant, name, raw string) {
 	t.Helper()
-	rawPath := filepath.Join(goldenDir, name+".golden")
-	txtPath := filepath.Join(goldenDir, name+".txt")
+	rawPath := filepath.Join(v.goldenDir, name+".golden")
+	txtPath := filepath.Join(v.goldenDir, name+".txt")
 	plain := ansi.Strip(raw)
+	hint := regenerateHint(v)
 	if *update {
-		if err := os.MkdirAll(goldenDir, 0o755); err != nil {
+		if err := os.MkdirAll(v.goldenDir, 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(rawPath, []byte(raw), 0o644); err != nil {
@@ -175,23 +222,28 @@ func compareGolden(t *testing.T, name, raw string) {
 	}
 	want, err := os.ReadFile(rawPath)
 	if err != nil {
-		t.Fatalf("missing golden %s (regenerate with: %s): %v", rawPath, regenerateHint, err)
+		t.Fatalf("missing golden %s (regenerate with: %s): %v", rawPath, hint, err)
 	}
 	wantTxt, err := os.ReadFile(txtPath)
 	if err != nil {
-		t.Fatalf("missing companion %s (regenerate with: %s): %v", txtPath, regenerateHint, err)
+		t.Fatalf("missing companion %s (regenerate with: %s): %v", txtPath, hint, err)
 	}
 	if string(wantTxt) != ansi.Strip(string(want)) {
-		t.Errorf("%s is out of sync with %s; regenerate with: %s", txtPath, rawPath, regenerateHint)
+		t.Errorf("%s is out of sync with %s; regenerate with: %s", txtPath, rawPath, hint)
 	}
 	if string(want) == raw {
 		return
 	}
 	wantPlain := ansi.Strip(string(want))
 	if wantPlain != plain {
-		t.Fatalf("%s: visible text differs from %s\n%s\nIf the change is intended, regenerate with: %s", name, txtPath, describeDiff(wantPlain, plain), regenerateHint)
+		t.Fatalf("%s: visible text differs from %s\n%s\nIf the change is intended, regenerate with: %s", name, txtPath, describeDiff(wantPlain, plain), hint)
 	}
-	t.Fatalf("%s: styling differs from %s (visible text identical)\n%s\nIf the change is intended, regenerate with: %s", name, rawPath, describeDiff(string(want), raw), regenerateHint)
+	same, why := sameCellGrid(string(want), raw)
+	if same {
+		t.Logf("%s: SGR-only drift against %s (cell grid identical)", name, rawPath)
+		return
+	}
+	t.Fatalf("%s: styling differs from %s (visible text identical; %s)\n%s\nIf the change is intended, regenerate with: %s", name, rawPath, why, describeDiff(string(want), raw), hint)
 }
 
 const maxReportedDiffs = 8

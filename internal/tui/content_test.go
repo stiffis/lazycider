@@ -80,23 +80,25 @@ var contentChecks = []contentCheck{
 }
 
 func TestContentScenarios(t *testing.T) {
-	for _, cc := range contentChecks {
-		t.Run(cc.scenario, func(t *testing.T) {
-			be := startLoopbackCider(t)
-			found := false
-			playScenario(t, be, scenarioByName(cc.scenario), 200, 60, func(label, view string) {
-				if label != cc.frame {
-					return
-				}
-				found = true
-				if err := cc.check(plain(view)); err != nil {
-					t.Errorf("frame %q: %v\n%s", label, err, plain(view))
+	for _, v := range variants {
+		for _, cc := range contentChecks {
+			t.Run(variantName(v, "%s", cc.scenario), func(t *testing.T) {
+				be := startLoopbackCider(t)
+				found := false
+				playVariant(t, be, v, scenarioByName(cc.scenario), 200, 60, func(label, view string) {
+					if label != cc.frame {
+						return
+					}
+					found = true
+					if err := cc.check(plain(view)); err != nil {
+						t.Errorf("frame %q: %v\n%s", label, err, plain(view))
+					}
+				})
+				if !found {
+					t.Fatalf("scenario %s has no frame %q", cc.scenario, cc.frame)
 				}
 			})
-			if !found {
-				t.Fatalf("scenario %s has no frame %q", cc.scenario, cc.frame)
-			}
-		})
+		}
 	}
 }
 
