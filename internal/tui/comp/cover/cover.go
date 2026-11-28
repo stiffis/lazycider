@@ -3,7 +3,6 @@ package cover
 import (
 	"time"
 
-	"github.com/stiffis/lazycider/internal/artwork"
 	"github.com/stiffis/lazycider/internal/event"
 	"github.com/stiffis/lazycider/internal/intent"
 	"github.com/stiffis/lazycider/internal/music"
@@ -20,7 +19,7 @@ type Model struct {
 	held   bool
 	track  music.Track
 	has    bool
-	img    *artwork.Image
+	art    event.ArtReady
 	place  image.Placement
 	w, h   int
 	asked  music.ArtworkRef
@@ -64,7 +63,7 @@ func (m *Model) Handle(env *comp.Env, ev event.Event) comp.Effect {
 		if !m.held || e.Token != uint16(m.slot) || e.Ref != m.track.Art || e.Err != nil || e.Img == nil {
 			return comp.Effect{}
 		}
-		m.img = e.Img
+		m.art = e
 		m.place = image.Placement{}
 		m.layout(env)
 	}
@@ -76,8 +75,8 @@ func (m *Model) setTrack(env *comp.Env, t music.Track, has bool) comp.Effect {
 		return comp.Effect{}
 	}
 	m.track, m.has = t, has
-	if m.img != nil || m.place.Lines != nil {
-		m.img, m.place = nil, image.Placement{}
+	if m.art.Img != nil || m.place.Lines != nil {
+		m.art, m.place = event.ArtReady{}, image.Placement{}
 		if m.held && env.Img != nil {
 			env.Img.Place(m.slot, nil, 0, 0, env.Clock.Now())
 		}
@@ -114,10 +113,10 @@ func (m *Model) Resize(env *comp.Env, box comp.Box) {
 func (m *Model) Want(env *comp.Env) comp.Effect { return m.want(env) }
 
 func (m *Model) layout(env *comp.Env) {
-	if m.img == nil || !m.held || m.w <= 0 || m.h <= 0 {
+	if m.art.Img == nil || !m.held || m.w <= 0 || m.h <= 0 {
 		return
 	}
-	p := env.Img.Place(m.slot, m.img, m.w, m.h, env.Clock.Now())
+	p := env.Img.Place(m.slot, m.art.Img, m.w, m.h, env.Clock.Now())
 	if p.Rev != m.place.Rev || len(p.Lines) != len(m.place.Lines) {
 		m.place = p
 		m.rev++
@@ -137,7 +136,7 @@ func (m *Model) Tick(env *comp.Env, now time.Time) {
 		return
 	}
 	if env.Img.Settle(m.slot, now) {
-		m.place = env.Img.Place(m.slot, m.img, m.w, m.h, now)
+		m.place = env.Img.Place(m.slot, m.art.Img, m.w, m.h, now)
 		m.rev++
 		return
 	}
