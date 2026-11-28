@@ -116,8 +116,6 @@ func vimRows() []row {
 		{"<C-w>o", ActPaneOnly, n, i18n.InputHelpPaneOnly, all, nm, 0},
 		{"<C-w><lt>", ActPaneNarrower, r, i18n.InputHelpPaneWidth, all, nm, 0},
 		{"<C-w>>", ActPaneWider, r, i18n.InputHelpPaneWidth, all, nm, 0},
-		{"<C-w>+", ActPaneTaller, r, i18n.InputHelpPaneHeight, all, nm, 0},
-		{"<C-w>-", ActPaneShorter, r, i18n.InputHelpPaneHeight, all, nm, 0},
 		{"<C-w>=", ActPaneEqual, n, i18n.InputHelpPaneEqual, all, nm, 0},
 
 		{"<C-o>", ActBack, r, i18n.InputHelpHistory, all, nm, 0},

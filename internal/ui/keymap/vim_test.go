@@ -97,8 +97,6 @@ func appendixA() []vimCase {
 		{"<C-w>o", L, nm, ActPaneOnly, 0},
 		{"<C-w><lt>", T, nm, ActPaneNarrower, 0},
 		{"5<C-w>>", T, nm, ActPaneWider, 5},
-		{"<C-w>+", L, nm, ActPaneTaller, 0},
-		{"<C-w>-", L, nm, ActPaneShorter, 0},
 		{"<C-w>=", L, nm, ActPaneEqual, 0},
 		{"<C-o>", L, nm, ActBack, 0},
 		{"2<C-o>", L, nm, ActBack, 2},
@@ -244,7 +242,7 @@ func TestDefaultVimCoversEveryRowWithATableTest(t *testing.T) {
 
 func TestDeferredKeysStayUnbound(t *testing.T) {
 	r := NewResolver(DefaultVim(), Options{})
-	for _, seq := range []string{"V", "v", "gv", "yy", "Y", "yj", "p", "P", "u", "<C-r>", ".", "]e", "[e", "ma", "'a", "mA", "``", "''", `"a`} {
+	for _, seq := range []string{"V", "v", "gv", "yy", "Y", "yj", "p", "P", "u", "<C-r>", ".", "]e", "[e", "ma", "'a", "mA", "``", "''", `"a`, "<C-w>+", "<C-w>-"} {
 		r.Reset()
 		keys := MustSeq(seq)
 		first := r.Feed(keys[0], CtxQueue, ModeNormal, ^caps.Set(0), time.Time{})
