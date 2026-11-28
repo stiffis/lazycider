@@ -1,6 +1,10 @@
 package layout
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stiffis/lazycider/internal/ui/theme"
+)
 
 type tableRow struct {
 	w, h      int
@@ -172,5 +176,52 @@ func TestComputeIsPure(t *testing.T) {
 	b := Compute(Size{120, 40}, opts(true))
 	if a.Rects != b.Rects || len(a.Rows) != len(b.Rows) {
 		t.Fatal("Compute is not deterministic")
+	}
+}
+
+func TestComputeFocusedPaneOwnsTheHeavyRuleSegment(t *testing.T) {
+	for _, focus := range []Region{RegSidebar, RegPage, RegRight} {
+		o := opts(true)
+		o.Focus = focus
+		l := Compute(Size{120, 40}, o)
+		heavy := -1
+		col := 0
+		for _, s := range l.Rows[1].Segs {
+			if s.Glyph == GlyphFocusRule {
+				heavy = col
+			}
+			if s.Glyph != theme.GlyphTeeDown {
+				col++
+			}
+		}
+		want := map[Region]int{RegSidebar: 0, RegPage: 1, RegRight: 2}[focus]
+		if heavy != want {
+			t.Fatalf("focus %d: heavy segment in column %d, want %d", focus, heavy, want)
+		}
+		for _, s := range l.Rows[len(l.Rows)-3].Segs {
+			if s.Glyph == GlyphFocusRule {
+				t.Fatal("the bottom rule never shows focus")
+			}
+		}
+	}
+}
+
+func TestComputeCoverIsFollowedByARule(t *testing.T) {
+	o := opts(true)
+	l := Compute(Size{120, 40}, o)
+	cv, rt := l.Rects[RegCover], l.Rects[RegRight]
+	if cv.H != 10 || rt.Y != cv.Y+cv.H+1 || rt.Y+rt.H != cv.Y+35 {
+		t.Fatalf("cover %+v right %+v", cv, rt)
+	}
+	row := l.Rows[cv.Y+cv.H]
+	last := row.Segs[len(row.Segs)-1]
+	if !last.Div || last.Glyph != theme.GlyphHorizontal || last.Line != cv.W {
+		t.Fatalf("rule under the cover: %+v", last)
+	}
+	o.Focus = RegRight
+	l = Compute(Size{120, 40}, o)
+	row = l.Rows[cv.Y+cv.H]
+	if g := row.Segs[len(row.Segs)-1].Glyph; g != GlyphFocusRule {
+		t.Fatalf("focused right panel rule glyph %d", g)
 	}
 }

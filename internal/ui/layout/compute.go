@@ -21,6 +21,11 @@ const (
 	shelfMinBody       = 14
 )
 
+const (
+	GlyphFocusRule uint8 = theme.GlyphCount + iota
+	GlyphFocusEdge
+)
+
 func clamp(v, lo, hi int) int { return max(lo, min(hi, v)) }
 
 func width(w, pct, cols, lo, hi, def int) int {
@@ -112,8 +117,8 @@ func Compute(s Size, o Options) Layout {
 		if o.CoverMode != CoverOff && o.Artwork && o.HasSong && body >= coverMinBody && rw >= coverMinRight {
 			l.CoverRows = min(int(math.RoundToEven(float64(body)*0.30)), (rw-2)/2)
 			l.CoverCols = 2 * l.CoverRows
-			top = l.CoverRows
-			l.Rects[RegCover] = Rect{rx, bodyY, rw, top}
+			top = l.CoverRows + 1
+			l.Rects[RegCover] = Rect{rx, bodyY, rw, l.CoverRows}
 		}
 		l.Rects[RegRight] = Rect{rx, bodyY + top, rw, body - top}
 	}
@@ -159,13 +164,13 @@ func Compute(s Size, o Options) Layout {
 	}
 	cols := l.columns(showSide, showRight, stackedRight, drawer, sw, c, rw)
 	if l.Rules {
-		rows = append(rows, ruleRow(cols, theme.GlyphTeeDown))
+		rows = append(rows, ruleRow(cols, theme.GlyphTeeDown, o.Focus))
 	}
 	for i := 0; i < body; i++ {
-		rows = append(rows, l.bodyRow(i, bodyY, cols))
+		rows = append(rows, l.bodyRow(i, bodyY, cols, o.Focus))
 	}
 	if l.Rules {
-		rows = append(rows, ruleRow(cols, theme.GlyphTeeUp))
+		rows = append(rows, ruleRow(cols, theme.GlyphTeeUp, RegionCount))
 	}
 	rows = append(rows, Row{Segs: []Seg{{Region: RegBottombar}}})
 	if !l.MergedStatus {
@@ -200,18 +205,34 @@ func (l *Layout) columns(side, right, stacked, drawer bool, sw, c, rw int) []col
 	return cols
 }
 
-func ruleRow(cols []column, tee uint8) Row {
+func (c column) holds(r Region) bool {
+	for _, x := range c.regions {
+		if x == r {
+			return true
+		}
+	}
+	return false
+}
+
+func ruleGlyph(focused bool) uint8 {
+	if focused {
+		return GlyphFocusRule
+	}
+	return theme.GlyphHorizontal
+}
+
+func ruleRow(cols []column, tee uint8, focus Region) Row {
 	segs := make([]Seg, 0, 2*len(cols))
 	for i, col := range cols {
 		if i > 0 {
 			segs = append(segs, Seg{Div: true, Glyph: tee, Line: 1})
 		}
-		segs = append(segs, Seg{Div: true, Glyph: theme.GlyphHorizontal, Line: col.w})
+		segs = append(segs, Seg{Div: true, Glyph: ruleGlyph(col.holds(focus)), Line: col.w})
 	}
 	return Row{Segs: segs}
 }
 
-func (l *Layout) bodyRow(i, bodyY int, cols []column) Row {
+func (l *Layout) bodyRow(i, bodyY int, cols []column, focus Region) Row {
 	if l.Rects[RegOverlay].H > 0 {
 		return Row{Segs: []Seg{{Region: RegOverlay, Line: i}}}
 	}
@@ -220,6 +241,10 @@ func (l *Layout) bodyRow(i, bodyY int, cols []column) Row {
 	for n, col := range cols {
 		if n > 0 {
 			segs = append(segs, Seg{Div: true, Glyph: theme.GlyphVertical, Line: 1})
+		}
+		if cv := l.Rects[RegCover]; col.holds(RegCover) && cv.H > 0 && y == cv.Y+cv.H {
+			segs = append(segs, Seg{Div: true, Glyph: ruleGlyph(focus == RegRight), Line: col.w})
+			continue
 		}
 		for _, r := range col.regions {
 			rc := l.Rects[r]
