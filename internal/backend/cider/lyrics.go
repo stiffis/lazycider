@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"encoding/json"
 	"net/url"
 	"strings"
@@ -9,11 +10,11 @@ import (
 	"github.com/stiffis/lazycider/internal/text"
 )
 
-func (c *Client) LyricsDocument(trackID string) (music.Lyrics, error) {
+func (c *Client) LyricsDocument(ctx context.Context, trackID string) (music.Lyrics, error) {
 	if strings.TrimSpace(trackID) == "" {
 		return music.Lyrics{}, ErrMissingTrackID
 	}
-	raw, err := c.ciderLyrics(trackID)
+	raw, err := c.ciderLyrics(ctx, trackID)
 	if err != nil {
 		return music.Lyrics{}, err
 	}
@@ -32,8 +33,8 @@ func cleanLyricsText(s string) string {
 	return strings.TrimRight(text.Truncate(strings.Join(lines, "\n"), text.MaxLyricsDoc), " \n")
 }
 
-func (c *Client) ciderLyrics(trackID string) (string, error) {
-	body, _, err := c.doGET("/api/v1/lyrics/" + url.PathEscape(trackID))
+func (c *Client) ciderLyrics(ctx context.Context, trackID string) (string, error) {
+	body, err := c.get(ctx, prioBulk, "/api/v1/lyrics/"+url.PathEscape(trackID))
 	if err != nil {
 		return "", err
 	}

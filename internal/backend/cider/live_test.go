@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/stiffis/lazycider/internal/artwork"
@@ -21,41 +22,41 @@ func liveClient(t *testing.T) *Client {
 
 func TestLiveReadAPI(t *testing.T) {
 	c := liveClient(t)
-	np, err := c.NowPlaying()
+	np, err := c.NowPlaying(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Logf("now-playing: track_present=%v duration_ms=%d", np.TrackID != "", np.DurationMS)
 	t.Run("playing", func(t *testing.T) {
-		v, err := c.IsPlaying()
+		v, err := c.IsPlaying(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("playing=%v", v)
 	})
 	t.Run("volume", func(t *testing.T) {
-		v, err := c.VolumePercent()
+		v, err := c.VolumePercent(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("volume=%d%%", v)
 	})
 	t.Run("autoplay", func(t *testing.T) {
-		v, err := c.Autoplay()
+		v, err := c.Autoplay(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("autoplay=%v", v)
 	})
 	t.Run("queue", func(t *testing.T) {
-		tracks, index, err := c.QueueTracks()
+		tracks, index, err := c.QueueTracks(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("queue_tracks=%d current_index=%d", len(tracks), index)
 	})
 	t.Run("library", func(t *testing.T) {
-		playlists, err := c.ListLibraryPlaylists()
+		playlists, err := c.ListLibraryPlaylists(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -63,21 +64,21 @@ func TestLiveReadAPI(t *testing.T) {
 		if len(playlists) == 0 {
 			return
 		}
-		tracks, err := c.ListPlaylistTracks(playlists[0].ID)
+		tracks, err := c.ListPlaylistTracks(context.Background(), playlists[0].ID)
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("first_playlist_tracks=%d", len(tracks))
 	})
 	t.Run("search", func(t *testing.T) {
-		result, err := c.SearchAll("Daft Punk", 3)
+		result, err := c.SearchAll(context.Background(), "Daft Punk", 3)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, kind := range []string{"songs", "artists", "albums", "playlists"} {
 			t.Logf("%s=%d", kind, len(result[kind]))
 			if (kind == "albums" || kind == "artists") && len(result[kind]) > 0 {
-				d, err := c.SearchDetail(kind, result[kind][0].ID)
+				d, err := c.SearchDetail(context.Background(), kind, result[kind][0].ID)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -92,7 +93,7 @@ func TestLiveReadAPI(t *testing.T) {
 		if np.TrackID == "" {
 			t.Skip("no current track")
 		}
-		doc, err := c.LyricsDocument(np.TrackID)
+		doc, err := c.LyricsDocument(context.Background(), np.TrackID)
 		if err != nil {
 			t.Logf("lyrics provider unavailable: %v", err)
 			return
@@ -124,26 +125,26 @@ func TestLiveReversibleControls(t *testing.T) {
 			t.Errorf("RESTORE INITIAL VOLUME FAILED: %v", err)
 		}
 	})
-	np, err := c.NowPlaying()
+	np, err := c.NowPlaying(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if np.TrackID == "" {
-		tracks, _, err := c.QueueTracks()
+		tracks, _, err := c.QueueTracks(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		if len(tracks) != 0 {
 			t.Skip("stopped queue is nonempty; preserving it")
 		}
-		playlists, err := c.ListLibraryPlaylists()
+		playlists, err := c.ListLibraryPlaylists(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		if len(playlists) == 0 {
 			t.Skip("no library playlist for playback test")
 		}
-		songs, err := c.ListPlaylistTracks(playlists[0].ID)
+		songs, err := c.ListPlaylistTracks(context.Background(), playlists[0].ID)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -154,20 +155,20 @@ func TestLiveReversibleControls(t *testing.T) {
 			if _, _, err := c.doPOSTJSON("/api/v1/playback/stop", map[string]any{}); err != nil {
 				t.Errorf("RESTORE STOP FAILED: %v", err)
 			}
-			if err := c.ClearQueue(); err != nil {
+			if err := c.ClearQueue(context.Background()); err != nil {
 				t.Errorf("RESTORE EMPTY QUEUE FAILED: %v", err)
 			}
 		})
-		if err := c.PlayItem(songs[0].Type, songs[0].ID); err != nil {
+		if err := c.PlayItem(context.Background(), songs[0].Type, songs[0].ID); err != nil {
 			t.Fatal(err)
 		}
-		if err := waitLive(func() (bool, error) { v, err := c.NowPlaying(); return v.TrackID != "", err }); err != nil {
+		if err := waitLive(func() (bool, error) { v, err := c.NowPlaying(context.Background()); return v.TrackID != "", err }); err != nil {
 			t.Fatal("library song playback: ", err)
 		}
 		t.Log("library-songs play-item produced a current track")
 	}
 	t.Run("playback-metadata", func(t *testing.T) {
-		np, err := c.NowPlaying()
+		np, err := c.NowPlaying(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -186,7 +187,7 @@ func TestLiveReversibleControls(t *testing.T) {
 				t.Logf("artwork=%dx%d", w, h)
 			}
 		}
-		doc, err := c.LyricsDocument(np.TrackID)
+		doc, err := c.LyricsDocument(context.Background(), np.TrackID)
 		if err != nil {
 			t.Logf("lyrics unavailable: %v", err)
 		} else {
@@ -204,7 +205,7 @@ func TestLiveReversibleControls(t *testing.T) {
 		if err := json.Unmarshal(body, &before); err != nil {
 			t.Fatal(err)
 		}
-		original, err := c.VolumePercent()
+		original, err := c.VolumePercent(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -214,29 +215,29 @@ func TestLiveReversibleControls(t *testing.T) {
 				t.Errorf("RESTORE VOLUME FAILED: %v", err)
 			}
 		})
-		if err := c.SetVolumePercent(target); err != nil {
+		if err := c.SetVolumePercent(context.Background(), target); err != nil {
 			t.Fatal(err)
 		}
-		if err := waitLive(func() (bool, error) { v, err := c.VolumePercent(); return v == target, err }); err != nil {
+		if err := waitLive(func() (bool, error) { v, err := c.VolumePercent(context.Background()); return v == target, err }); err != nil {
 			t.Fatal(err)
 		}
 		if _, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": before.Volume}); err != nil {
 			t.Fatal(err)
 		}
-		if err := waitLive(func() (bool, error) { v, err := c.VolumePercent(); return v == original, err }); err != nil {
+		if err := waitLive(func() (bool, error) { v, err := c.VolumePercent(context.Background()); return v == original, err }); err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("volume %d -> %d -> %d verified", original, target, original)
 	})
 	t.Run("playpause", func(t *testing.T) {
-		np, err := c.NowPlaying()
+		np, err := c.NowPlaying(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
 		if np.TrackID == "" {
 			t.Skip("no track to pause/resume")
 		}
-		wasPlaying, err := c.IsPlaying()
+		wasPlaying, err := c.IsPlaying(context.Background())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -249,16 +250,16 @@ func TestLiveReversibleControls(t *testing.T) {
 				t.Errorf("RESTORE PLAYBACK FAILED: %v", err)
 			}
 		})
-		if err := c.PlayPause(); err != nil {
+		if err := c.PlayPause(context.Background()); err != nil {
 			t.Fatal(err)
 		}
-		if err := waitLive(func() (bool, error) { v, err := c.IsPlaying(); return v != wasPlaying, err }); err != nil {
+		if err := waitLive(func() (bool, error) { v, err := c.IsPlaying(context.Background()); return v != wasPlaying, err }); err != nil {
 			t.Fatal(err)
 		}
 		if _, _, err := c.doPOSTJSON(restore, map[string]any{}); err != nil {
 			t.Fatal(err)
 		}
-		if err := waitLive(func() (bool, error) { v, err := c.IsPlaying(); return v == wasPlaying, err }); err != nil {
+		if err := waitLive(func() (bool, error) { v, err := c.IsPlaying(context.Background()); return v == wasPlaying, err }); err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("playpause toggled and restored to playing=%v", wasPlaying)

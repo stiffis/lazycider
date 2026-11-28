@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -50,10 +51,10 @@ func TestAuthenticationForCider318AndLegacyOverride(t *testing.T) {
 			if _, _, err := c.doGET("/api/v1/playback/active"); err != nil {
 				t.Fatal(err)
 			}
-			if err := c.PlayPause(); err != nil {
+			if err := c.PlayPause(context.Background()); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := c.runV3("/v1/me/library/playlists"); err != nil {
+			if _, err := c.runV3(context.Background(), "/v1/me/library/playlists"); err != nil {
 				t.Fatal(err)
 			}
 		})
@@ -112,7 +113,7 @@ func TestVolumeFormatsAndValidation(t *testing.T) {
 		t.Run(tc.body, func(t *testing.T) {
 			c := New("http://cider.test", "")
 			c.http.Transport = mockTransport(func(*http.Request) (*http.Response, error) { return reply(200, tc.body), nil })
-			got, err := c.VolumePercent()
+			got, err := c.VolumePercent(context.Background())
 			if (err == nil) != tc.valid || (tc.valid && got != tc.want) {
 				t.Fatalf("got %d, %v", got, err)
 			}
@@ -131,7 +132,7 @@ func TestVolumeWritesNumberAndDoesNotRetryMutation(t *testing.T) {
 		}
 		return reply(500, `{}`), nil
 	})
-	if c.SetVolumePercent(85) == nil || calls != 1 {
+	if c.SetVolumePercent(context.Background(), 85) == nil || calls != 1 {
 		t.Fatal("failed volume mutation was retried")
 	}
 }
@@ -152,7 +153,7 @@ func TestPlayItemPreservesLibraryType(t *testing.T) {
 		}
 		return reply(200, `{}`), nil
 	})
-	if err := c.PlayItem("library-songs", "i.library"); err != nil {
+	if err := c.PlayItem(context.Background(), "library-songs", "i.library"); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -175,7 +176,7 @@ func TestCatalogSearchAndDetailsPreserveArtworkAndPlayableTracks(t *testing.T) {
 		}
 	})
 
-	results, err := c.SearchAll("Artist One", 5)
+	results, err := c.SearchAll(context.Background(), "Artist One", 5)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -186,7 +187,7 @@ func TestCatalogSearchAndDetailsPreserveArtworkAndPlayableTracks(t *testing.T) {
 		t.Fatalf("artist search artwork=%q", got)
 	}
 
-	detail, err := c.SearchDetail("albums", "album-1")
+	detail, err := c.SearchDetail(context.Background(), "albums", "album-1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +210,7 @@ func TestArtistDetailReturnsArtworkGenreAndTopSongs(t *testing.T) {
 		}
 		return reply(200, `{"data":{"data":[{"id":"artist-1","attributes":{"name":"Artist One","genreNames":["Rock"],"artwork":{"url":"https://img.test/artist/{w}x{h}.{f}"}}}]}}`), nil
 	})
-	detail, err := c.SearchDetail("artists", "artist-1")
+	detail, err := c.SearchDetail(context.Background(), "artists", "artist-1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +239,7 @@ func TestPlaylistTracksFollowPaginationAndPreserveTypes(t *testing.T) {
 		}
 		return reply(200, `{"data":{"data":[{"id":"i.two","type":"library-songs","attributes":{"name":"Two"}}]}}`), nil
 	})
-	tracks, err := c.ListPlaylistTracks("p")
+	tracks, err := c.ListPlaylistTracks(context.Background(), "p")
 	if err != nil || len(tracks) != 2 || tracks[1].ID != "i.two" || tracks[0].Type != "library-songs" {
 		t.Fatalf("%+v %v", tracks, err)
 	}
@@ -249,11 +250,11 @@ func TestPaginationRejectsCyclesAndEmptyLibraryIsValid(t *testing.T) {
 	c.http.Transport = mockTransport(func(*http.Request) (*http.Response, error) {
 		return reply(200, `{"data":{"data":[],"next":"/v1/me/library/playlists?limit=100"}}`), nil
 	})
-	if _, err := c.ListLibraryPlaylists(); err == nil {
+	if _, err := c.ListLibraryPlaylists(context.Background()); err == nil {
 		t.Fatal("pagination cycle accepted")
 	}
 	c.http.Transport = mockTransport(func(*http.Request) (*http.Response, error) { return reply(200, `{"data":{"data":[]}}`), nil })
-	p, err := c.ListLibraryPlaylists()
+	p, err := c.ListLibraryPlaylists(context.Background())
 	if err != nil || len(p) != 0 {
 		t.Fatalf("empty library rejected: %v", err)
 	}
@@ -269,7 +270,7 @@ func TestTransientCiderBridgeResponseIsRetried(t *testing.T) {
 		}
 		return reply(200, `{"status":"ok","info":{"name":"Current","playParams":{"id":"song"}}}`), nil
 	})
-	np, err := c.NowPlaying()
+	np, err := c.NowPlaying(context.Background())
 	if err != nil || calls != 2 || np.TrackID != "song" {
 		t.Fatalf("calls=%d track=%q err=%v", calls, np.TrackID, err)
 	}
@@ -279,7 +280,7 @@ func TestWrongBooleanBridgeResponseDoesNotBecomeFalse(t *testing.T) {
 	c := New("http://cider.test", "")
 	calls := 0
 	c.http.Transport = mockTransport(func(*http.Request) (*http.Response, error) { calls++; return reply(200, `{"is_playing":0.5}`), nil })
-	if _, err := c.IsPlaying(); err == nil || calls != 3 {
+	if _, err := c.IsPlaying(context.Background()); err == nil || calls != 3 {
 		t.Fatal("invalid bridge value silently became paused")
 	}
 }

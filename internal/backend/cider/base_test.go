@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -92,7 +93,7 @@ func TestNET04_RequestPathsAreJoinedToTheBase(t *testing.T) {
 		paths = append(paths, r.URL.Host+" "+r.URL.RequestURI())
 		return reply(200, `{"lyrics":""}`), nil
 	})
-	_, _ = c.LyricsDocument("a/b?c#d")
+	_, _ = c.LyricsDocument(context.Background(), "a/b?c#d")
 	if len(paths) == 0 || paths[0] != "localhost:10767 /api/v1/lyrics/a%2Fb%3Fc%23d" {
 		t.Fatalf("lyrics request = %v", paths)
 	}

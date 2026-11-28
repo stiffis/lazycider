@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"strings"
@@ -9,8 +10,8 @@ import (
 	"github.com/stiffis/lazycider/internal/text"
 )
 
-func (c *Client) ListLibraryPlaylists() ([]music.LegacyPlaylist, error) {
-	items, err := c.resourcePages("/v1/me/library/playlists?limit=100")
+func (c *Client) ListLibraryPlaylists(ctx context.Context) ([]music.LegacyPlaylist, error) {
+	items, err := c.resourcePages(ctx, "/v1/me/library/playlists?limit=100")
 	if err != nil {
 		return nil, err
 	}
@@ -26,15 +27,15 @@ func (c *Client) ListLibraryPlaylists() ([]music.LegacyPlaylist, error) {
 	return out, nil
 }
 
-func (c *Client) ListPlaylistTracks(playlistID string) ([]music.LegacyTrack, error) {
+func (c *Client) ListPlaylistTracks(ctx context.Context, playlistID string) ([]music.LegacyTrack, error) {
 	id := strings.TrimSpace(playlistID)
 	if id == "" {
 		return nil, fmt.Errorf("missing playlist id")
 	}
-	return c.fetchTracksPage("/v1/me/library/playlists/" + url.PathEscape(id) + "/tracks?limit=100")
+	return c.fetchTracksPage(ctx, "/v1/me/library/playlists/"+url.PathEscape(id)+"/tracks?limit=100")
 }
 
-func (c *Client) resourcePages(path string) ([]map[string]any, error) {
+func (c *Client) resourcePages(ctx context.Context, path string) ([]map[string]any, error) {
 	var rows []map[string]any
 	seen := make(map[string]bool)
 	for page := 0; page < 100; page++ {
@@ -42,7 +43,7 @@ func (c *Client) resourcePages(path string) ([]map[string]any, error) {
 			return nil, fmt.Errorf("invalid or repeated pagination path")
 		}
 		seen[path] = true
-		root, err := c.runV3(path)
+		root, err := c.runV3(ctx, path)
 		if err != nil {
 			return nil, err
 		}

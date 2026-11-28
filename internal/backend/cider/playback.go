@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -31,8 +32,8 @@ type nowPlayingResponse struct {
 	} `json:"info"`
 }
 
-func (c *Client) NowPlaying() (music.NowPlaying, error) {
-	body, _, err := c.doGET("/api/v1/playback/now-playing")
+func (c *Client) NowPlaying(ctx context.Context) (music.NowPlaying, error) {
+	body, err := c.get(ctx, prioPoll, "/api/v1/playback/now-playing")
 	if err != nil {
 		return music.NowPlaying{}, err
 	}
@@ -57,8 +58,8 @@ func (c *Client) NowPlaying() (music.NowPlaying, error) {
 	return np, nil
 }
 
-func (c *Client) Autoplay() (bool, error) {
-	body, _, err := c.doGET("/api/v1/playback/autoplay")
+func (c *Client) Autoplay(ctx context.Context) (bool, error) {
+	body, err := c.get(ctx, prioPoll, "/api/v1/playback/autoplay")
 	if err != nil {
 		return false, err
 	}
@@ -72,8 +73,8 @@ func (c *Client) Autoplay() (bool, error) {
 	return obj.Value, nil
 }
 
-func (c *Client) QueueHeadWithArtwork() (music.NowPlaying, error) {
-	body, _, err := c.doGET("/api/v1/playback/queue")
+func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, error) {
+	body, err := c.get(ctx, prioPoll, "/api/v1/playback/queue")
 	if err != nil {
 		return music.NowPlaying{}, err
 	}
@@ -107,7 +108,7 @@ func (c *Client) QueueHeadWithArtwork() (music.NowPlaying, error) {
 	return music.NowPlaying{}, fmt.Errorf("queue missing usable artwork")
 }
 
-func (c *Client) PlayItem(itemType, id string) error {
+func (c *Client) PlayItem(ctx context.Context, itemType, id string) error {
 	t := strings.TrimSpace(itemType)
 	if t == "" {
 		t = "songs"
@@ -119,20 +120,20 @@ func (c *Client) PlayItem(itemType, id string) error {
 	if payload["id"] == "" {
 		return fmt.Errorf("missing item id")
 	}
-	_, _, err := c.doPOSTJSON("/api/v1/playback/play-item", payload)
+	_, err := c.post(ctx, "/api/v1/playback/play-item", payload)
 	return err
 }
 
-func (c *Client) PlayURL(rawURL string) error {
+func (c *Client) PlayURL(ctx context.Context, rawURL string) error {
 	u := strings.TrimSpace(rawURL)
 	if u == "" {
 		return fmt.Errorf("missing url")
 	}
-	_, _, err := c.doPOSTJSON("/api/v1/playback/play-url", map[string]string{"url": u})
+	_, err := c.post(ctx, "/api/v1/playback/play-url", map[string]string{"url": u})
 	return err
 }
 
-func (c *Client) PlayLater(itemType, id string) error {
+func (c *Client) PlayLater(ctx context.Context, itemType, id string) error {
 	t := strings.TrimSpace(itemType)
 	if t == "" {
 		t = "songs"
@@ -144,37 +145,37 @@ func (c *Client) PlayLater(itemType, id string) error {
 	if payload["id"] == "" {
 		return fmt.Errorf("missing item id")
 	}
-	_, _, err := c.doPOSTJSON("/api/v1/playback/play-later", payload)
+	_, err := c.post(ctx, "/api/v1/playback/play-later", payload)
 	return err
 }
 
-func (c *Client) ClearQueue() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/queue/clear-queue", map[string]any{})
+func (c *Client) ClearQueue(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/queue/clear-queue", map[string]any{})
 	return err
 }
 
-func (c *Client) ToggleShuffle() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/toggle-shuffle", map[string]any{})
+func (c *Client) ToggleShuffle(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/toggle-shuffle", map[string]any{})
 	return err
 }
 
-func (c *Client) ToggleRepeat() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/toggle-repeat", map[string]any{})
+func (c *Client) ToggleRepeat(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/toggle-repeat", map[string]any{})
 	return err
 }
 
-func (c *Client) ToggleAutoplay() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/toggle-autoplay", map[string]any{})
+func (c *Client) ToggleAutoplay(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/toggle-autoplay", map[string]any{})
 	return err
 }
 
-func (c *Client) PlayPause() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/playpause", map[string]any{})
+func (c *Client) PlayPause(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/playpause", map[string]any{})
 	return err
 }
 
-func (c *Client) IsPlaying() (bool, error) {
-	body, _, err := c.doGET("/api/v1/playback/is-playing")
+func (c *Client) IsPlaying(ctx context.Context) (bool, error) {
+	body, err := c.get(ctx, prioPoll, "/api/v1/playback/is-playing")
 	if err != nil {
 		return false, err
 	}
@@ -188,18 +189,18 @@ func (c *Client) IsPlaying() (bool, error) {
 	return obj.IsPlaying, nil
 }
 
-func (c *Client) Next() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/next", map[string]any{})
+func (c *Client) Next(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/next", map[string]any{})
 	return err
 }
 
-func (c *Client) Previous() error {
-	_, _, err := c.doPOSTJSON("/api/v1/playback/previous", map[string]any{})
+func (c *Client) Previous(ctx context.Context) error {
+	_, err := c.post(ctx, "/api/v1/playback/previous", map[string]any{})
 	return err
 }
 
-func (c *Client) VolumePercent() (int, error) {
-	body, _, err := c.doGET("/api/v1/playback/volume")
+func (c *Client) VolumePercent(ctx context.Context) (int, error) {
+	body, err := c.get(ctx, prioControl, "/api/v1/playback/volume")
 	if err != nil {
 		return 0, err
 	}
@@ -217,14 +218,14 @@ func (c *Client) VolumePercent() (int, error) {
 	return int(math.Round(v * 100)), nil
 }
 
-func (c *Client) SetVolumePercent(percent int) error {
+func (c *Client) SetVolumePercent(ctx context.Context, percent int) error {
 	percent = max(0, min(100, percent))
-	_, _, err := c.doPOSTJSON("/api/v1/playback/volume", map[string]any{"volume": float64(percent) / 100})
+	_, err := c.post(ctx, "/api/v1/playback/volume", map[string]any{"volume": float64(percent) / 100})
 	return err
 }
 
-func (c *Client) QueueTracks() ([]music.LegacyTrack, int, error) {
-	body, _, err := c.doGET("/api/v1/playback/queue")
+func (c *Client) QueueTracks(ctx context.Context) ([]music.LegacyTrack, int, error) {
+	body, err := c.get(ctx, prioPoll, "/api/v1/playback/queue")
 	if err != nil {
 		return nil, -1, err
 	}

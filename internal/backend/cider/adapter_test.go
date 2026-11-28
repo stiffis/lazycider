@@ -333,7 +333,7 @@ func openHarness(t *testing.T) (backendtest.Harness, *driver, *Adapter) {
 		t.Fatal(err)
 	}
 	a := b.(*Adapter)
-	a.c.settle = 0
+	a.c.tr.settle = 0
 	return backendtest.Harness{Backend: b, Driver: d, Serialized: true}, d, a
 }
 

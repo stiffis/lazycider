@@ -1,6 +1,7 @@
 package cider
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"os"
@@ -11,7 +12,7 @@ import (
 	"github.com/stiffis/lazycider/internal/text"
 )
 
-func (c *Client) SearchAll(query string, limit int) (map[string][]music.SearchResult, error) {
+func (c *Client) SearchAll(ctx context.Context, query string, limit int) (map[string][]music.SearchResult, error) {
 	q := strings.TrimSpace(query)
 	if q == "" {
 		return map[string][]music.SearchResult{"songs": nil, "artists": nil, "albums": nil, "playlists": nil}, nil
@@ -38,13 +39,13 @@ func (c *Client) SearchAll(query string, limit int) (map[string][]music.SearchRe
 	}
 
 	libraryPath := "/v1/me/library/search?term=" + url.QueryEscape(q) + "&types=library-songs&limit=" + url.QueryEscape(strconv.Itoa(limit))
-	if root, err := c.runV3(libraryPath); err == nil {
+	if root, err := c.runV3(ctx, libraryPath); err == nil {
 		out["songs"] = appendSearchBucket(out["songs"], seen["songs"], root, "library-songs", "library-songs")
 	}
 
 	storefront := ciderStorefront()
 	catalogPath := "/v1/catalog/" + url.PathEscape(storefront) + "/search?term=" + url.QueryEscape(q) + "&types=songs,artists,albums,playlists&limit=" + url.QueryEscape(strconv.Itoa(limit))
-	root, err := c.runV3(catalogPath)
+	root, err := c.runV3(ctx, catalogPath)
 	if err != nil {
 		if len(out["songs"]) > 0 {
 			return out, nil
@@ -60,7 +61,7 @@ func (c *Client) SearchAll(query string, limit int) (map[string][]music.SearchRe
 	return out, nil
 }
 
-func (c *Client) SearchDetail(kind, id string) (music.SearchDetail, error) {
+func (c *Client) SearchDetail(ctx context.Context, kind, id string) (music.SearchDetail, error) {
 	k := strings.TrimSpace(kind)
 	cleanID := strings.TrimSpace(id)
 	if cleanID == "" {
@@ -70,18 +71,18 @@ func (c *Client) SearchDetail(kind, id string) (music.SearchDetail, error) {
 	sf := ciderStorefront()
 	switch k {
 	case "artists", "library-artists":
-		return c.fetchArtistDetail(sf, cleanID)
+		return c.fetchArtistDetail(ctx, sf, cleanID)
 	case "albums", "library-albums":
-		return c.fetchAlbumDetail(sf, cleanID)
+		return c.fetchAlbumDetail(ctx, sf, cleanID)
 	case "playlists", "library-playlists":
-		return c.fetchPlaylistDetail(sf, cleanID)
+		return c.fetchPlaylistDetail(ctx, sf, cleanID)
 	default:
 		return music.SearchDetail{}, fmt.Errorf("detail not supported for type %s", k)
 	}
 }
 
-func (c *Client) SearchSongs(query string, limit int) ([]music.LegacyTrack, error) {
-	buckets, err := c.SearchAll(query, limit)
+func (c *Client) SearchSongs(ctx context.Context, query string, limit int) ([]music.LegacyTrack, error) {
+	buckets, err := c.SearchAll(ctx, query, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -128,9 +129,9 @@ func appendSearchBucket(out []music.SearchResult, seen map[string]struct{}, root
 	return out
 }
 
-func (c *Client) fetchAlbumDetail(storefront, id string) (music.SearchDetail, error) {
+func (c *Client) fetchAlbumDetail(ctx context.Context, storefront, id string) (music.SearchDetail, error) {
 	metaPath := "/v1/catalog/" + url.PathEscape(storefront) + "/albums/" + url.PathEscape(id)
-	metaRoot, metaErr := c.runV3(metaPath)
+	metaRoot, metaErr := c.runV3(ctx, metaPath)
 	detail := music.SearchDetail{Type: "albums"}
 	if metaErr == nil {
 		items, _ := parseRunV3DataAndNext(metaRoot)
@@ -142,7 +143,7 @@ func (c *Client) fetchAlbumDetail(storefront, id string) (music.SearchDetail, er
 			detail.ArtworkURL = normalizeArtworkURL(extractArtworkURL(it))
 		}
 	}
-	tracks, err := c.fetchTracksPage("/v1/catalog/" + url.PathEscape(storefront) + "/albums/" + url.PathEscape(id) + "/tracks?limit=100")
+	tracks, err := c.fetchTracksPage(ctx, "/v1/catalog/"+url.PathEscape(storefront)+"/albums/"+url.PathEscape(id)+"/tracks?limit=100")
 	if err != nil {
 		if detail.Title != "" {
 			return detail, nil
@@ -156,9 +157,9 @@ func (c *Client) fetchAlbumDetail(storefront, id string) (music.SearchDetail, er
 	return detail, nil
 }
 
-func (c *Client) fetchPlaylistDetail(storefront, id string) (music.SearchDetail, error) {
+func (c *Client) fetchPlaylistDetail(ctx context.Context, storefront, id string) (music.SearchDetail, error) {
 	metaPath := "/v1/catalog/" + url.PathEscape(storefront) + "/playlists/" + url.PathEscape(id)
-	metaRoot, metaErr := c.runV3(metaPath)
+	metaRoot, metaErr := c.runV3(ctx, metaPath)
 	detail := music.SearchDetail{Type: "playlists"}
 	if metaErr == nil {
 		items, _ := parseRunV3DataAndNext(metaRoot)
@@ -170,7 +171,7 @@ func (c *Client) fetchPlaylistDetail(storefront, id string) (music.SearchDetail,
 			detail.ArtworkURL = normalizeArtworkURL(extractArtworkURL(it))
 		}
 	}
-	tracks, err := c.fetchTracksPage("/v1/catalog/" + url.PathEscape(storefront) + "/playlists/" + url.PathEscape(id) + "/tracks?limit=100")
+	tracks, err := c.fetchTracksPage(ctx, "/v1/catalog/"+url.PathEscape(storefront)+"/playlists/"+url.PathEscape(id)+"/tracks?limit=100")
 	if err != nil {
 		if detail.Title != "" {
 			return detail, nil
@@ -184,9 +185,9 @@ func (c *Client) fetchPlaylistDetail(storefront, id string) (music.SearchDetail,
 	return detail, nil
 }
 
-func (c *Client) fetchArtistDetail(storefront, id string) (music.SearchDetail, error) {
+func (c *Client) fetchArtistDetail(ctx context.Context, storefront, id string) (music.SearchDetail, error) {
 	metaPath := "/v1/catalog/" + url.PathEscape(storefront) + "/artists/" + url.PathEscape(id)
-	metaRoot, err := c.runV3(metaPath)
+	metaRoot, err := c.runV3(ctx, metaPath)
 	if err != nil {
 		return music.SearchDetail{}, err
 	}
@@ -205,23 +206,23 @@ func (c *Client) fetchArtistDetail(storefront, id string) (music.SearchDetail, e
 	urlStr := strings.TrimSpace(extractMapString(it, "attributes", "url"))
 	detail := music.SearchDetail{Type: "artists", Title: name, Subtitle: genre, Description: urlStr, ArtworkURL: normalizeArtworkURL(extractArtworkURL(it))}
 
-	top, topErr := c.fetchTracksPageLimit("/v1/catalog/"+url.PathEscape(storefront)+"/artists/"+url.PathEscape(id)+"/view/top-songs?limit=25", 25)
+	top, topErr := c.fetchTracksPageLimit(ctx, "/v1/catalog/"+url.PathEscape(storefront)+"/artists/"+url.PathEscape(id)+"/view/top-songs?limit=25", 25)
 	if topErr == nil {
 		detail.Tracks = top
 	}
 	return detail, nil
 }
 
-func (c *Client) fetchTracksPage(path string) ([]music.LegacyTrack, error) {
-	items, err := c.resourcePages(path)
+func (c *Client) fetchTracksPage(ctx context.Context, path string) ([]music.LegacyTrack, error) {
+	items, err := c.resourcePages(ctx, path)
 	if err != nil {
 		return nil, err
 	}
 	return tracksFromItems(items, path), nil
 }
 
-func (c *Client) fetchTracksPageLimit(path string, limit int) ([]music.LegacyTrack, error) {
-	root, err := c.runV3(path)
+func (c *Client) fetchTracksPageLimit(ctx context.Context, path string, limit int) ([]music.LegacyTrack, error) {
+	root, err := c.runV3(ctx, path)
 	if err != nil {
 		return nil, err
 	}

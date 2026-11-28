@@ -2,6 +2,7 @@ package cider
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,8 +12,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"sync"
-	"time"
 
 	"github.com/stiffis/lazycider/internal/httpx"
 	"github.com/stiffis/lazycider/internal/secret"
@@ -22,12 +21,11 @@ import (
 const defaultBase = "http://localhost:10767"
 
 type Client struct {
-	rpcMu   sync.Mutex
 	base    *url.URL
 	auth    httpx.Auth
 	warning string
 	http    *http.Client
-	settle  time.Duration
+	tr      *transport
 }
 
 func NewFromEnv() *Client {
@@ -45,11 +43,11 @@ func New(baseURL, token string) *Client {
 }
 
 func newClient(rt http.RoundTripper) *Client {
-	hc, err := httpx.NewClient(httpx.Opts{Timeout: 8 * time.Second, Transport: rt, CheckRedirect: httpx.SameOriginRedirect})
+	hc, err := httpx.NewClient(httpx.Opts{Timeout: defaultWire, Transport: rt, CheckRedirect: httpx.SameOriginRedirect})
 	if err != nil {
 		panic(err)
 	}
-	return &Client{http: hc, auth: httpx.Auth{Header: "apptoken"}, settle: 150 * time.Millisecond}
+	return &Client{http: hc, auth: httpx.Auth{Header: "apptoken"}, tr: newTransport()}
 }
 
 func (c *Client) configure(raw, token string) {
@@ -89,119 +87,152 @@ func (c *Client) bind(value secret.Secret) {
 
 func (c *Client) Warning() string { return c.warning }
 
-func (c *Client) newRequest(method, path string, body io.Reader) (*http.Request, error) {
-	req, err := http.NewRequest(method, httpx.Join(c.base, path).String(), body)
+func (c *Client) send(ctx context.Context, method, path string, payload []byte) ([]byte, int, error) {
+	wctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), c.tr.wire)
+	defer cancel()
+	var body io.Reader
+	if payload != nil {
+		body = bytes.NewReader(payload)
+	}
+	req, err := http.NewRequestWithContext(wctx, method, httpx.Join(c.base, path).String(), body)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	httpx.Authorize(req, c.auth)
 	req.Header.Set("Accept", "application/json")
-	if body != nil {
+	if payload != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	return req, nil
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer resp.Body.Close()
+	b, err := readResponseBody(resp.Body)
+	if err != nil {
+		return nil, resp.StatusCode, err
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return b, resp.StatusCode, fmt.Errorf("http %d: %s", resp.StatusCode, strings.TrimSpace(string(b)))
+	}
+	return b, resp.StatusCode, nil
 }
 
-func (c *Client) doGET(path string) ([]byte, int, error) {
-	c.rpcMu.Lock()
-	defer c.rpcMu.Unlock()
-	for attempt := 0; ; attempt++ {
-		body, status, err := c.doGETOnce(path)
+func (c *Client) fetch(ctx context.Context, path string) ([]byte, int, error) {
+	if err := c.tr.waitSettle(ctx); err != nil {
+		return nil, 0, err
+	}
+	for attempt := 1; ; attempt++ {
+		body, status, err := c.send(ctx, http.MethodGet, path, nil)
 		if err != nil || validPlaybackResponse(path, body) {
 			return body, status, err
 		}
-		if attempt == 2 {
+		if attempt == shapeAttempts {
 			return nil, status, fmt.Errorf("unexpected Cider response for %s", path)
 		}
-		time.Sleep(100 * time.Millisecond)
+		if err := c.tr.sleep(ctx, c.tr.retryGap); err != nil {
+			return nil, status, err
+		}
 	}
 }
 
-func (c *Client) doGETOnce(path string) ([]byte, int, error) {
-	req, err := c.newRequest(http.MethodGet, path, nil)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer resp.Body.Close()
-
-	body, err := readResponseBody(resp.Body)
-	if err != nil {
-		return nil, resp.StatusCode, err
-	}
-
-	if resp.StatusCode >= 300 {
-		return body, resp.StatusCode, fmt.Errorf("http %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-
-	return body, resp.StatusCode, nil
-}
-
-func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
-	c.rpcMu.Lock()
-	defer c.rpcMu.Unlock()
+func (c *Client) push(ctx context.Context, path string, payload any) ([]byte, int, error) {
 	b, err := json.Marshal(payload)
 	if err != nil {
 		return nil, 0, err
 	}
-	req, err := c.newRequest(http.MethodPost, path, bytes.NewReader(b))
-	if err != nil {
+	if err := c.tr.waitSettle(ctx); err != nil {
 		return nil, 0, err
 	}
-
-	resp, err := c.http.Do(req)
+	body, status, err := c.send(ctx, http.MethodPost, path, b)
 	if err != nil {
-		return nil, 0, err
+		return body, status, err
 	}
-	defer resp.Body.Close()
-	body, err := readResponseBody(resp.Body)
-	if err != nil {
-		return nil, resp.StatusCode, err
-	}
-	if resp.StatusCode >= 300 {
-		return body, resp.StatusCode, fmt.Errorf("http %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-	time.Sleep(c.settle)
-	return body, resp.StatusCode, nil
+	c.tr.settled()
+	return body, status, nil
 }
 
-func (c *Client) runV3(path string) (map[string]any, error) {
-	c.rpcMu.Lock()
-	defer c.rpcMu.Unlock()
-	payload := map[string]string{"path": path}
-	b, err := json.Marshal(payload)
+func (c *Client) amapi(ctx context.Context, path string) (map[string]any, error) {
+	b, err := json.Marshal(map[string]string{"path": path})
 	if err != nil {
 		return nil, err
 	}
-
-	req, err := c.newRequest(http.MethodPost, "/api/v1/amapi/run-v3", bytes.NewReader(b))
-	if err != nil {
+	if err := c.tr.waitSettle(ctx); err != nil {
 		return nil, err
 	}
-
-	resp, err := c.http.Do(req)
+	body, status, err := c.send(ctx, http.MethodPost, "/api/v1/amapi/run-v3", b)
 	if err != nil {
+		if status != 0 {
+			return nil, fmt.Errorf("amapi/run-v3 status %d: %s", status, strings.TrimSpace(string(body)))
+		}
 		return nil, err
 	}
-	defer resp.Body.Close()
-
-	body, err := readResponseBody(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("amapi/run-v3 status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-
 	var root map[string]any
 	if err := json.Unmarshal(body, &root); err != nil {
 		return nil, err
 	}
 	return root, nil
+}
+
+func (c *Client) get(ctx context.Context, p prio, path string) ([]byte, error) {
+	var out []byte
+	err := c.tr.hold(ctx, p, func(ctx context.Context) error {
+		b, _, err := c.fetch(ctx, path)
+		out = b
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *Client) post(ctx context.Context, path string, payload any) ([]byte, error) {
+	var out []byte
+	err := c.tr.hold(ctx, prioControl, func(ctx context.Context) error {
+		b, _, err := c.push(ctx, path, payload)
+		out = b
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *Client) doGET(path string) ([]byte, int, error) {
+	var body []byte
+	var status int
+	err := c.tr.hold(context.Background(), prioBulk, func(ctx context.Context) error {
+		var err error
+		body, status, err = c.fetch(ctx, path)
+		return err
+	})
+	return body, status, err
+}
+
+func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
+	var body []byte
+	var status int
+	err := c.tr.hold(context.Background(), prioBulk, func(ctx context.Context) error {
+		var err error
+		body, status, err = c.push(ctx, path, payload)
+		return err
+	})
+	return body, status, err
+}
+
+func (c *Client) runV3(ctx context.Context, path string) (map[string]any, error) {
+	var out map[string]any
+	err := c.tr.hold(ctx, prioBulk, func(ctx context.Context) error {
+		root, err := c.amapi(ctx, path)
+		out = root
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func normalizeArtworkURL(raw string) string {
