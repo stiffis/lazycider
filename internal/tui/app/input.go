@@ -1,7 +1,9 @@
 package app
 
 import (
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -849,31 +851,68 @@ func (a *App) helpContent(topic string, ctx keymap.Context) help.Content {
 	return help.Content{Title: cat.F(i18n.InputHelpTitle, cat.T(ctxName(ctx))), Groups: a.keyGroups(ctx)}
 }
 
+type helpKey struct {
+	act    keymap.Action
+	keys   string
+	weight int
+}
+
+func keyWeight(seq string) int {
+	w := len(seq)
+	for _, f := range strings.SplitAfter(seq, ">") {
+		if i := strings.IndexByte(f, '<'); i >= 0 && !strings.HasPrefix(f[i:], "<C-") && f[i:] != "<lt>" {
+			w += 100
+		}
+	}
+	return w
+}
+
+func lightestPerAction(ks []helpKey, k helpKey) []helpKey {
+	for i := range ks {
+		if ks[i].act == k.act {
+			if k.weight < ks[i].weight {
+				ks[i] = k
+			}
+			return ks
+		}
+	}
+	return append(ks, k)
+}
+
 func (a *App) keyGroups(ctx keymap.Context) []help.Group {
 	cat := a.env.Text
 	var groups []help.Group
 	at := map[uint8]int{}
 	type entry struct{ group, item int }
 	seen := map[i18n.Key]entry{}
+	keys := map[entry][]helpKey{}
 	for _, b := range keymap.Bindings(a.keys.Table(), ctx, a.env.Caps) {
 		if !b.Modes.Has(keymap.ModeNormal) {
 			continue
 		}
-		keys := keymap.SeqString(b.Seq)
-		if e, ok := seen[b.Help]; ok {
-			it := &groups[e.group].Items[e.item]
-			it.Keys += " " + keys
-			continue
-		}
-		area := b.Action.Area()
-		gi, ok := at[area]
+		e, ok := seen[b.Help]
 		if !ok {
-			gi = len(groups)
-			at[area] = gi
-			groups = append(groups, help.Group{Title: cat.T(groupTitle(area))})
+			area := b.Action.Area()
+			gi, ok := at[area]
+			if !ok {
+				gi = len(groups)
+				at[area] = gi
+				groups = append(groups, help.Group{Title: cat.T(groupTitle(area))})
+			}
+			e = entry{gi, len(groups[gi].Items)}
+			seen[b.Help] = e
+			groups[gi].Items = append(groups[gi].Items, help.Item{Text: cat.T(b.Help)})
 		}
-		seen[b.Help] = entry{gi, len(groups[gi].Items)}
-		groups[gi].Items = append(groups[gi].Items, help.Item{Keys: keys, Text: cat.T(b.Help)})
+		seq := keymap.SeqString(b.Seq)
+		keys[e] = lightestPerAction(keys[e], helpKey{b.Action, seq, keyWeight(seq)})
+	}
+	for e, ks := range keys {
+		slices.SortStableFunc(ks, func(x, y helpKey) int { return int(x.act) - int(y.act) })
+		parts := make([]string, len(ks))
+		for i, k := range ks {
+			parts[i] = k.keys
+		}
+		groups[e.group].Items[e.item].Keys = strings.Join(parts, " ")
 	}
 	return groups
 }

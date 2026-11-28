@@ -273,8 +273,22 @@ func (m *Model) cellText(env *comp.Env, c cell, w int) string {
 		return text.Pad("", w)
 	}
 	kw := min(keyCols, w)
-	keys := paint(env, theme.TextStrong, text.Fit(" "+c.keys, kw))
+	keys := paint(env, theme.TextStrong, text.Fit(" "+fitKeys(c.keys, kw-1), kw))
 	return keys + text.Fit(" "+c.text, w-kw)
+}
+
+func fitKeys(keys string, w int) string {
+	var b strings.Builder
+	for i, k := range strings.Fields(keymap.Display(keys)) {
+		if i > 0 && b.Len()+1+text.Width(k) > w {
+			break
+		}
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString(k)
+	}
+	return b.String()
 }
 
 func hint(env *comp.Env, a keymap.Action) string {
