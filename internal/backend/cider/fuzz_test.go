@@ -110,6 +110,8 @@ func FuzzCiderParsers(f *testing.F) {
 		{parseSearch, `{"data":{"results":{"songs":{"data":[{"id":"s","attributes":{"name":"S","artistName":"\u0000A"}}]},"albums":{"data":"x"}}}}`},
 		{parseLyrics, `{"lyrics":"[00:01.00]one\n[00:02.00]two"}`},
 		{parseLyrics, `[00:01.00]plain lrc`},
+		{parseLyrics, `<tt xmlns="http://www.w3.org/ns/ttml"><body><p begin="1.5s">one <span>two</span></p></body></tt>`},
+		{parseLyrics, `<html>error</html>`},
 	}
 	for _, s := range seeds {
 		f.Add(s.kind, []byte(s.body))
