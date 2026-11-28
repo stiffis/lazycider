@@ -2,6 +2,7 @@ package lyrics
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -96,23 +97,29 @@ func (c *Chain) Health() []ProviderHealth {
 }
 
 func (c *Chain) Lyrics(ctx context.Context, q Query) (music.Lyrics, []string, error) {
+	if err := ctx.Err(); err != nil {
+		return music.Lyrics{}, nil, err
+	}
 	key := cacheKey(q)
 	c.mu.Lock()
 	now := c.env.Clock.Now()
-	if doc, ok := c.cache.get(key); ok {
+	cache := c.cache
+	if doc, ok := cache.get(key); ok {
 		c.mu.Unlock()
 		return doc, nil, nil
 	}
-	if c.cache.missed(key, now) {
+	if cache.missed(key, now) {
 		c.mu.Unlock()
 		return music.Lyrics{}, nil, music.ErrNoLyrics
 	}
 	slots := c.slots
 	timeout := c.cfg.Timeout
+	halfOpen := c.cfg.HalfOpen
 	c.mu.Unlock()
 
 	var held music.Lyrics
 	have := false
+	throttled := false
 	var tried []string
 	for _, s := range slots {
 		if !s.enabled || s.provider == nil {
@@ -138,15 +145,19 @@ func (c *Chain) Lyrics(ctx context.Context, q Query) (music.Lyrics, []string, er
 		if ctx.Err() != nil {
 			return music.Lyrics{}, tried, ctx.Err()
 		}
+		if errors.Is(err, errRateLimited) {
+			throttled = true
+			continue
+		}
 		c.mu.Lock()
 		if err != nil || Empty(doc) {
-			s.breaker.miss(c.env.Clock.Now(), c.cfg.HalfOpen)
+			s.breaker.miss(c.env.Clock.Now(), halfOpen)
 			c.mu.Unlock()
 			continue
 		}
 		s.breaker.hit()
 		if len(doc.Lines) > 0 {
-			c.cache.put(key, doc)
+			cache.put(key, doc)
 			c.mu.Unlock()
 			return doc, tried, nil
 		}
@@ -158,10 +169,14 @@ func (c *Chain) Lyrics(ctx context.Context, q Query) (music.Lyrics, []string, er
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if have {
-		c.cache.put(key, held)
+		if !throttled {
+			cache.put(key, held)
+		}
 		return held, tried, nil
 	}
-	c.cache.miss(key, c.env.Clock.Now())
+	if !throttled {
+		cache.miss(key, c.env.Clock.Now())
+	}
 	return music.Lyrics{}, tried, music.ErrNoLyrics
 }
 

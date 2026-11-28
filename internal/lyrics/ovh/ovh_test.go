@@ -63,6 +63,7 @@ func TestMissesAndHostileBodies(t *testing.T) {
 		}
 	}
 	body = `{"lyrics":"a\u001b]0;x\u0007‮\nb\u0000\u009b2J"}`
+	p = newProvider(func(*http.Request) (*http.Response, error) { return reply(200, body), nil })
 	doc, err := p.Lyrics(context.Background(), query())
 	if err != nil {
 		t.Fatal(err)
