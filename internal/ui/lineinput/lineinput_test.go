@@ -167,3 +167,29 @@ func TestViewKeepsTheCursorVisibleByCells(t *testing.T) {
 		t.Fatalf("masked view shows the text: %q", s)
 	}
 }
+
+func TestTypedSpacesAreKept(t *testing.T) {
+	m := New()
+	m.Reset("", Options{})
+	m.Update(runes("set"))
+	m.Update(tea.KeyMsg{Type: tea.KeySpace, Runes: []rune(" ")})
+	m.Update(runes(" "))
+	m.Update(runes("bg"))
+	if m.Value() != "set  bg" {
+		t.Fatalf("spaces lost: %q", m.Value())
+	}
+}
+
+func TestWindowMatchesTheModelView(t *testing.T) {
+	m := New()
+	m.Reset("日本語のタイトル and more", Options{Masked: false})
+	m.Update(key(tea.KeyCtrlLeft))
+	view, caret := m.View(9)
+	wv, wc := Window(m.Value(), m.Cursor(), 9, false)
+	if view != wv || caret != wc {
+		t.Fatalf("Window %q %d, View %q %d", wv, wc, view, caret)
+	}
+	if mv, _ := Window("secret", 6, 20, true); strings.Contains(mv, "secret") || uitext.Width(mv) != 6 {
+		t.Fatalf("masked window leaks: %q", mv)
+	}
+}

@@ -128,7 +128,7 @@ func clean(s string) string {
 		}
 		return r
 	}, s)
-	return text.Clean(s, MaxRunes)
+	return text.Truncate(text.Sanitize(s), MaxRunes)
 }
 
 func (m *Model) insert(s string) bool {
@@ -356,15 +356,23 @@ func cells(rs []rune) int {
 }
 
 func (m *Model) View(w int) (string, int) {
+	return window(m.buf, m.cur, w, m.opts.Masked)
+}
+
+func Window(value string, cursor, w int, masked bool) (string, int) {
+	rs := []rune(value)
+	return window(rs, min(max(cursor, 0), len(rs)), w, masked)
+}
+
+func window(rs []rune, cur, w int, masked bool) (string, int) {
 	if w <= 0 {
 		return "", 0
 	}
-	rs := m.buf
-	if m.opts.Masked {
-		rs = []rune(strings.Repeat(string(maskRune), len(m.buf)))
+	if masked {
+		rs = []rune(strings.Repeat(string(maskRune), len(rs)))
 	}
 	start := 0
-	for start < m.cur && cells(rs[start:m.cur]) >= w {
+	for start < cur && cells(rs[start:cur]) >= w {
 		start++
 	}
 	end, used := start, 0
@@ -376,5 +384,5 @@ func (m *Model) View(w int) (string, int) {
 		used += cw
 		end++
 	}
-	return string(rs[start:end]), cells(rs[start:m.cur])
+	return string(rs[start:end]), cells(rs[start:cur])
 }
