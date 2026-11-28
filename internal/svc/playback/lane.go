@@ -32,7 +32,7 @@ func (laneMsg) To() svc.ID { return svc.Playback }
 func (s *Service) enqueue(a Action) svc.Out {
 	run := s.runner(a)
 	if run == nil {
-		return svc.Out{Events: []event.Event{event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported}}}
+		return svc.Out{Events: []event.Event{event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported, Backend: s.info.Name}}}
 	}
 	if !s.lane.busy {
 		cmd := s.begin(a, run)
@@ -51,7 +51,7 @@ func (s *Service) enqueue(a Action) svc.Out {
 		dropped := s.lane.pending[0]
 		s.lane.pending = append(s.lane.pending[:0], s.lane.pending[1:]...)
 		evs = append(evs,
-			event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy},
+			event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy, Backend: s.info.Name},
 			event.LaneOverflowNotice())
 	}
 	s.lane.pending = append(s.lane.pending, a)
@@ -124,7 +124,7 @@ func (s *Service) onLane(m laneMsg) svc.Out {
 	name := m.act.Kind.String()
 	if m.err != nil {
 		s.lane.failed = true
-		evs = append(evs, event.ControlFailed{Action: name, Err: m.err})
+		evs = append(evs, event.ControlFailed{Action: name, Err: m.err, Backend: s.info.Name})
 	} else {
 		evs = append(evs, event.ControlDone{Action: name, Ref: m.act.Req.Item})
 		if m.act.Kind == ActVolume || m.act.Kind == ActSetVolume {
@@ -140,7 +140,7 @@ func (s *Service) onLane(m laneMsg) svc.Out {
 		if run := s.runner(a); run != nil {
 			return svc.Out{Cmd: s.begin(a, run), Events: evs}
 		}
-		evs = append(evs, event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported})
+		evs = append(evs, event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported, Backend: s.info.Name})
 	}
 	refresh, queue := s.lane.refresh, s.lane.queue
 	if s.lane.failed {
