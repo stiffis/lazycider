@@ -201,8 +201,8 @@ type pollBudget struct {
 func TestPollingRequestBudgetSteadyPlayback60s(t *testing.T) {
 	for _, v := range variants {
 		for _, pb := range []pollBudget{
-			{name: "queue", panel: "queue", maxReqs: 270},
-			{name: "lyrics", panel: "lyrics", setup: []string{"open", "lyrics"}, maxReqs: 270},
+			{name: "queue", panel: "queue", maxReqs: 136, maxUpdates: 135},
+			{name: "lyrics", panel: "lyrics", setup: []string{"open", "lyrics"}, maxReqs: 132},
 		} {
 			t.Run(variantName(v, "%s", pb.name), func(t *testing.T) {
 				runPollingBudget(t, v, pb)
@@ -214,17 +214,17 @@ func TestPollingRequestBudgetSteadyPlayback60s(t *testing.T) {
 func TestPollingRequestBudgetSubCases(t *testing.T) {
 	for _, v := range variants {
 		for _, pb := range []pollBudget{
-			{name: "paused", panel: "queue", mode: modePaused, maxReqs: 270},
-			{name: "stopped", panel: "queue", mode: modeStopped, maxReqs: 270},
-			{name: "saver", panel: "queue", saver: true, maxReqs: 270},
-			{name: "disconnected", panel: "queue", mode: modeDead, maxReqs: 270},
+			{name: "paused", panel: "queue", mode: modePaused, maxReqs: 60},
+			{name: "stopped", panel: "queue", mode: modeStopped, maxReqs: 40},
+			{name: "saver", panel: "queue", saver: true, maxReqs: 50},
+			{name: "disconnected", panel: "queue", mode: modeDead, maxReqs: 8},
 		} {
 			t.Run(variantName(v, "%s", pb.name), func(t *testing.T) {
 				runPollingBudget(t, v, pb)
 			})
 		}
 		t.Run(variantName(v, "burst-volume"), func(t *testing.T) {
-			runVolumeBurst(t, v, 270)
+			runVolumeBurst(t, v, 6)
 		})
 	}
 }
