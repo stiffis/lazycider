@@ -1,8 +1,11 @@
 package all
 
-import "github.com/stiffis/lazycider/internal/backend"
+import (
+	"github.com/stiffis/lazycider/internal/backend"
+	"github.com/stiffis/lazycider/internal/backend/cider"
+)
 
-func Backends() []backend.Descriptor { return nil }
+func Backends() []backend.Descriptor { return []backend.Descriptor{cider.Descriptor()} }
 
 func Lookup(kind string) (backend.Descriptor, bool) {
 	for _, d := range Backends() {

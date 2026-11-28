@@ -27,6 +27,7 @@ type Client struct {
 	auth    httpx.Auth
 	warning string
 	http    *http.Client
+	settle  time.Duration
 }
 
 func NewFromEnv() *Client {
@@ -38,13 +39,17 @@ func NewFromEnv() *Client {
 }
 
 func New(baseURL, token string) *Client {
-	hc, err := httpx.NewClient(httpx.Opts{Timeout: 8 * time.Second, CheckRedirect: httpx.SameOriginRedirect})
+	c := newClient(nil)
+	c.configure(strings.TrimSpace(baseURL), strings.TrimSpace(token))
+	return c
+}
+
+func newClient(rt http.RoundTripper) *Client {
+	hc, err := httpx.NewClient(httpx.Opts{Timeout: 8 * time.Second, Transport: rt, CheckRedirect: httpx.SameOriginRedirect})
 	if err != nil {
 		panic(err)
 	}
-	c := &Client{http: hc, auth: httpx.Auth{Header: "apptoken"}}
-	c.configure(strings.TrimSpace(baseURL), strings.TrimSpace(token))
-	return c
+	return &Client{http: hc, auth: httpx.Auth{Header: "apptoken"}, settle: 150 * time.Millisecond}
 }
 
 func (c *Client) configure(raw, token string) {
@@ -71,11 +76,15 @@ func (c *Client) configure(raw, token string) {
 		c.warning = "CIDER_API_TOKEN rejected: use 1-4096 visible ASCII characters"
 		return
 	}
-	if base.Scheme == "http" && !httpx.IsLoopbackHost(base.Hostname()) {
-		c.warning = "token not sent over plain http to " + text.Clean(base.Host, text.MaxLabel)
+	c.bind(value)
+}
+
+func (c *Client) bind(value secret.Secret) {
+	if c.base.Scheme == "http" && !httpx.IsLoopbackHost(c.base.Hostname()) {
+		c.warning = "token not sent over plain http to " + text.Clean(c.base.Host, text.MaxLabel)
 		return
 	}
-	c.auth.Cred = secret.Bound{Origin: secret.Origin(base), Value: value}
+	c.auth.Cred = secret.Bound{Origin: secret.Origin(c.base), Value: value}
 }
 
 func (c *Client) Warning() string { return c.warning }
@@ -156,7 +165,7 @@ func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
 	if resp.StatusCode >= 300 {
 		return body, resp.StatusCode, fmt.Errorf("http %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
-	time.Sleep(150 * time.Millisecond)
+	time.Sleep(c.settle)
 	return body, resp.StatusCode, nil
 }
 
