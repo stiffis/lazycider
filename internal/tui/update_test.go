@@ -6,6 +6,8 @@ import (
 	"image"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -663,5 +665,20 @@ func BenchmarkViewAfterNavigation(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		m.centerSelected = i % len(m.centerSongs)
 		_ = m.View()
+	}
+}
+
+func TestStateSaveFailureIsVisibleAndDoesNotQuit(t *testing.T) {
+	base := t.TempDir()
+	blocked := filepath.Join(base, "file")
+	os.WriteFile(blocked, []byte("x"), 0600)
+	t.Setenv("XDG_CONFIG_HOME", blocked)
+	m := readyModel()
+	m.state = StateCommand
+	m.cmdInput = ":q"
+	m.statusError = "Cider: offline"
+	next, cmd := m.Update(m.quitCmd()())
+	if cmd != nil || next.(Model).stateError == "" || next.(Model).state != StateNormal {
+		t.Fatal("failed save silently quit")
 	}
 }
