@@ -225,8 +225,6 @@ func (s *Service) SetProfile(p Profile) svc.Out {
 	return svc.Out{Cmd: s.armNext(s.clk.Now())}
 }
 
-func (s *Service) Profile() Profile { return s.prof }
-
 func (s *Service) NoteInput() {
 	s.lastInput = s.clk.Now()
 	s.quiet = 0

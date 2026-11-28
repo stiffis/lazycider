@@ -352,7 +352,7 @@ func TestSetProfileRearmsOneChain(t *testing.T) {
 	if msg := old(); msg != nil {
 		t.Fatal("old chain survived the profile change")
 	}
-	if r.s.Profile().Name != ProfileSaver || r.s.armedIn != 3*time.Second {
+	if r.s.prof.Name != ProfileSaver || r.s.armedIn != 3*time.Second {
 		t.Fatalf("saver armed %v", r.s.armedIn)
 	}
 }
