@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	uitext "github.com/stiffis/lazycider/internal/ui/text"
 )
 
 func key(t tea.KeyType) tea.KeyMsg { return tea.KeyMsg{Type: t} }
@@ -128,5 +130,40 @@ func TestViewKeepsTheCursorVisible(t *testing.T) {
 	s, col := m.View(10)
 	if len(s) != 9 || col != 9 {
 		t.Fatalf("view %q col %d", s, col)
+	}
+}
+
+func TestFilteredHistoryNeverStoresRejectedLines(t *testing.T) {
+	h := NewFilteredHistory(3, func(s string) bool { return strings.HasPrefix(s, "set token") })
+	m := New()
+	for _, line := range []string{"set token=abc", "set bg=dark", "q", "e", "w"} {
+		m.Reset(line, Options{History: h})
+		m.Update(key(tea.KeyEnter))
+	}
+	if h.Len() != 3 || h.At(0) != "w" || h.At(2) != "q" {
+		t.Fatalf("history = %d %q", h.Len(), h.items)
+	}
+	for _, s := range h.items {
+		if strings.Contains(s, "token") {
+			t.Fatalf("rejected line stored: %q", s)
+		}
+	}
+}
+
+func TestViewKeepsTheCursorVisibleByCells(t *testing.T) {
+	m := New()
+	m.Reset("日本語のタイトル", Options{})
+	s, col := m.View(6)
+	if col > 6 || uitext.Width(s) > 6 {
+		t.Fatalf("view %q col %d overflows", s, col)
+	}
+	m.Update(key(tea.KeyHome))
+	s, col = m.View(6)
+	if col != 0 || !strings.HasPrefix(s, "日") {
+		t.Fatalf("home view %q col %d", s, col)
+	}
+	m.Reset("secret", Options{Masked: true})
+	if s, _ := m.View(20); strings.Contains(s, "secret") {
+		t.Fatalf("masked view shows the text: %q", s)
 	}
 }

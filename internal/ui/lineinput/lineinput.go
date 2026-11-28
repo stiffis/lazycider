@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/stiffis/lazycider/internal/text"
+	uitext "github.com/stiffis/lazycider/internal/ui/text"
 )
 
 const (
@@ -20,8 +21,9 @@ type Source interface {
 }
 
 type History struct {
-	items []string
-	max   int
+	items  []string
+	max    int
+	reject func(string) bool
 }
 
 func NewHistory(n int) *History {
@@ -32,7 +34,7 @@ func NewHistory(n int) *History {
 }
 
 func (h *History) Add(s string) {
-	if h == nil || strings.TrimSpace(s) == "" {
+	if h == nil || strings.TrimSpace(s) == "" || h.reject != nil && h.reject(s) {
 		return
 	}
 	if n := len(h.items); n > 0 && h.items[n-1] == s {
@@ -345,6 +347,14 @@ func (m *Model) Update(msg tea.KeyMsg) Result {
 	return Result{}
 }
 
+func cells(rs []rune) int {
+	n := 0
+	for _, r := range rs {
+		n += uitext.Width(string(r))
+	}
+	return n
+}
+
 func (m *Model) View(w int) (string, int) {
 	if w <= 0 {
 		return "", 0
@@ -354,9 +364,17 @@ func (m *Model) View(w int) (string, int) {
 		rs = []rune(strings.Repeat(string(maskRune), len(m.buf)))
 	}
 	start := 0
-	if m.cur >= w {
-		start = m.cur - w + 1
+	for start < m.cur && cells(rs[start:m.cur]) >= w {
+		start++
 	}
-	end := min(len(rs), start+w)
-	return string(rs[start:end]), m.cur - start
+	end, used := start, 0
+	for end < len(rs) {
+		cw := uitext.Width(string(rs[end]))
+		if used+cw > w {
+			break
+		}
+		used += cw
+		end++
+	}
+	return string(rs[start:end]), cells(rs[start:m.cur])
 }
