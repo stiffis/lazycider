@@ -179,7 +179,9 @@ func NewModelWithClient(client *cider.Client) Model {
 	if client == nil {
 		client = cider.NewFromEnv()
 	}
-	facets := cider.NewAdapter(client, nil).Facets()
+	adapter := cider.NewAdapter(client, nil)
+	facets := adapter.Facets()
+	facets.Lyrics = legacyLyrics(facets.Lyrics, adapter.Info().Name)
 	return Model{
 		state:                 StateNormal,
 		focus:                 PanelCenter,

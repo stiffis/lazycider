@@ -119,7 +119,7 @@ func TestTERM01_DecodersCleanDisplayFields(t *testing.T) {
 
 func TestNET16_LyricsAreCleanedPerLine(t *testing.T) {
 	c := hostileCider(t)
-	doc, err := c.LyricsDocument("t1", "", "", "")
+	doc, err := c.LyricsDocument("t1")
 	if err != nil {
 		t.Fatal(err)
 	}

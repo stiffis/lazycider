@@ -92,7 +92,7 @@ func TestLiveReadAPI(t *testing.T) {
 		if np.TrackID == "" {
 			t.Skip("no current track")
 		}
-		doc, err := c.LyricsDocument(np.TrackID, np.Track, np.Artist, np.Album)
+		doc, err := c.LyricsDocument(np.TrackID)
 		if err != nil {
 			t.Logf("lyrics provider unavailable: %v", err)
 			return
@@ -186,11 +186,11 @@ func TestLiveReversibleControls(t *testing.T) {
 				t.Logf("artwork=%dx%d", w, h)
 			}
 		}
-		text, source, err := c.Lyrics(np.TrackID, np.Track, np.Artist, np.Album)
+		doc, err := c.LyricsDocument(np.TrackID)
 		if err != nil {
 			t.Logf("lyrics unavailable: %v", err)
 		} else {
-			t.Logf("lyrics_source=%s characters=%d", source, len([]rune(text)))
+			t.Logf("lyrics_source=%s characters=%d", doc.Source, len([]rune(doc.Text)))
 		}
 	})
 	t.Run("volume", func(t *testing.T) {

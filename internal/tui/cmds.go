@@ -11,6 +11,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stiffis/lazycider/internal/artwork"
 	"github.com/stiffis/lazycider/internal/backend"
+	"github.com/stiffis/lazycider/internal/lyrics"
+	lyricsall "github.com/stiffis/lazycider/internal/lyrics/all"
 	"github.com/stiffis/lazycider/internal/music"
 )
 
@@ -25,7 +27,24 @@ var (
 	errMissingItemID  = errors.New("missing item id")
 	errNotASong       = errors.New("selection is not a song")
 	errUnknownItemRef = errors.New("unknown item")
+	errEmptyLyrics    = errors.New("empty lyrics")
 )
+
+type chainLyrics struct{ chain *lyrics.Chain }
+
+func (c chainLyrics) Lyrics(ctx context.Context, t music.Track) (music.Lyrics, error) {
+	doc, _, err := c.chain.Lyrics(ctx, lyrics.Query{Track: t})
+	if errors.Is(err, music.ErrNoLyrics) {
+		err = errEmptyLyrics
+	}
+	return doc, err
+}
+
+func legacyLyrics(src backend.LyricsSource, name string) backend.LyricsSource {
+	cfg := lyricsall.Defaults("cider")
+	cfg.CacheEntries, cfg.MissTTL, cfg.Timeout, cfg.BreakAfter = 0, 0, 0, nil
+	return chainLyrics{chain: lyrics.NewChain(lyricsall.Providers(), lyrics.Env{Backend: src, Name: name}, cfg)}
+}
 
 var legacyKinds = []struct {
 	name   string

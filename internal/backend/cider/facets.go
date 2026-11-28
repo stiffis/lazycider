@@ -2,6 +2,7 @@ package cider
 
 import (
 	"context"
+	"errors"
 	"math"
 	"strings"
 	"time"
@@ -309,7 +310,15 @@ func (a *Adapter) Detail(ctx context.Context, ref music.ItemRef) (music.Detail, 
 }
 
 func (a *Adapter) Lyrics(ctx context.Context, t music.Track) (music.Lyrics, error) {
+	id := strings.TrimSpace(t.Ref.ID)
+	if id == "" {
+		return music.Lyrics{}, music.ErrMissingTrack
+	}
 	return call(ctx, func() (music.Lyrics, error) {
-		return a.c.LyricsDocument(t.Ref.ID, t.Title, t.Artist, t.Album)
+		doc, err := a.c.LyricsDocument(id)
+		if errors.Is(err, ErrEmptyLyrics) {
+			return music.Lyrics{}, music.ErrNoLyrics
+		}
+		return doc, err
 	})
 }
