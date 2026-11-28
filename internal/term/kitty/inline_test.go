@@ -109,3 +109,43 @@ func TestREQ07FS_ClearDeletesOnlyReservedIDs(t *testing.T) {
 		}
 	}
 }
+
+func TestTERM10_InlineRefusesUnsafeInput(t *testing.T) {
+	ok := strings.Repeat("QUJD", 4)
+	cases := []struct {
+		png      string
+		id, w, h int
+	}{
+		{ok, 1, 2, 2},
+		{ok, IDLimit, 2, 2},
+		{ok, CoverImageID, 0, 2},
+		{ok, CoverImageID, 65, 2},
+		{ok, CoverImageID, 2, 65},
+		{"QUJD\x1b\\", CoverImageID, 2, 2},
+		{"/tmp/x", CoverImageID, 2, 2},
+	}
+	for _, c := range cases {
+		if out := Inline(c.png, c.id, c.w, c.h, true); out != "" {
+			t.Errorf("Inline(%q, %#x, %d, %d) = %q", c.png, c.id, c.w, c.h, out[:min(len(out), 24)])
+		}
+	}
+	if Inline(ok, CoverImageID, 64, 64, true) == "" {
+		t.Fatal("the 64x64 maximum must still render")
+	}
+	if Delete(1) != "" || !strings.Contains(Delete(CoverImageID), "a=d,d=I,") {
+		t.Fatal("Delete must only address reserved ids, with d=I")
+	}
+}
+
+func TestTERM06_SupportedIgnoresInheritedWindowID(t *testing.T) {
+	get := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	if Supported(get(map[string]string{"KITTY_WINDOW_ID": "1", "TERM": "xterm-256color"})) {
+		t.Fatal("KITTY_WINDOW_ID alone survives ssh and multiplexers")
+	}
+	if Supported(get(map[string]string{"TERM": "xterm-kitty", "ZELLIJ": "0"})) {
+		t.Fatal("zellij does not pass kitty graphics through")
+	}
+	if !Supported(get(map[string]string{"TERM": "xterm-kitty"})) {
+		t.Fatal("xterm-kitty")
+	}
+}

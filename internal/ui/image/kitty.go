@@ -1,7 +1,6 @@
 package image
 
 import (
-	"strconv"
 	"strings"
 	"time"
 
@@ -10,8 +9,8 @@ import (
 )
 
 const (
-	IDBase     uint32 = 0x4c4300
-	IDLimit    uint32 = 0x4c4400
+	IDBase     uint32 = kitty.IDBase
+	IDLimit    uint32 = kitty.IDLimit
 	transferMS        = 250 * time.Millisecond
 )
 
@@ -36,6 +35,12 @@ type renderer struct {
 	next   Slot
 	slots  map[Slot]*slotState
 	issued map[uint32]bool
+	sent   bool
+}
+
+func Sent(r Renderer) bool {
+	k, ok := r.(*renderer)
+	return ok && k.sent
 }
 
 func newRenderer(m Mode, c Caps) Renderer {
@@ -103,7 +108,8 @@ func (r *renderer) Place(s Slot, img *artwork.Image, w, h int, now time.Time) Pl
 	if r.mode == ModeKitty && w <= r.caps.MaxCells && h <= r.caps.MaxCells {
 		p.Lines = frames(kitty.Inline(img.Display().PNG, int(st.id), w, h, true), w)
 		p.TransferUntil = now.Add(transferMS)
-		st.transfer = true
+		st.transfer = len(p.Lines) > 0
+		r.sent = r.sent || st.transfer
 	} else {
 		p.Lines = frames(img.Display().Blocks(w, h), w)
 		st.transfer = false
@@ -135,9 +141,7 @@ func (r *renderer) Clear() string {
 	var b strings.Builder
 	for id := IDBase; id < IDLimit; id++ {
 		if r.issued[id] {
-			b.WriteString("\x1b_Ga=d,d=I,i=")
-			b.WriteString(strconv.FormatUint(uint64(id), 10))
-			b.WriteString(",q=2;\x1b\\")
+			b.WriteString(kitty.Delete(int(id)))
 		}
 	}
 	return b.String()

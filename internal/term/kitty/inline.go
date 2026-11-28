@@ -1,16 +1,21 @@
 package kitty
 
 import (
-	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
-const CoverImageID = 0x4c4301
-const PlaylistImageID = 0x4c4302
+const (
+	IDBase          = 0x4c4300
+	IDLimit         = 0x4c4400
+	CoverImageID    = 0x4c4301
+	PlaylistImageID = 0x4c4302
+	MaxCells        = 64
+	ChunkSize       = 4096
+	placeholder     = '\U0010EEEE'
+)
 
-// First 64 entries of Kitty's published row/column diacritic table.
-// https://sw.kovidgoyal.net/kitty/graphics-protocol/#unicode-placeholders
 var diacritics = []rune{
 	0x305, 0x30d, 0x30e, 0x310, 0x312, 0x33d, 0x33e, 0x33f,
 	0x346, 0x34a, 0x34b, 0x34c, 0x350, 0x351, 0x352, 0x357,
@@ -23,39 +28,69 @@ var diacritics = []rune{
 }
 
 func InlineSupported() bool {
-	return IsKitty() && os.Getenv("TMUX") == "" && os.Getenv("STY") == "" && os.Getenv("LAZYCIDER_ARTWORK") != "blocks"
+	return IsKitty() && os.Getenv("LAZYCIDER_ARTWORK") != "blocks"
 }
 
-// Inline belongs to the normal Bubble Tea frame. The renderer can diff its
-// unchanged rows: no competing stdout writer, subprocess or delayed overlay.
+func ValidID(id int) bool { return id >= IDBase && id < IDLimit }
+
+func base64Only(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '+' || c == '/' || c == '=') {
+			return false
+		}
+	}
+	return len(s)%4 == 0
+}
+
+func Delete(id int) string {
+	if !ValidID(id) {
+		return ""
+	}
+	return "\x1b_Ga=d,d=I,i=" + strconv.Itoa(id) + ",q=2;\x1b\\"
+}
+
 func Inline(png string, id, width, height int, transfer bool) string {
-	if png == "" || width < 1 || height < 1 || width > len(diacritics) || height > len(diacritics) {
+	if png == "" || !ValidID(id) || width < 1 || height < 1 || width > MaxCells || height > MaxCells || !base64Only(png) {
 		return ""
 	}
 	var out strings.Builder
+	grid := height * (width*12 + 32)
 	if transfer {
-		for offset := 0; offset < len(png); offset += 4096 {
-			end := min(offset+4096, len(png))
-			more := 0
+		out.Grow(len(png) + (len(png)/ChunkSize+1)*16 + 64 + grid)
+		for offset := 0; offset < len(png); offset += ChunkSize {
+			end := min(offset+ChunkSize, len(png))
+			more := "0"
 			if end < len(png) {
-				more = 1
+				more = "1"
 			}
 			if offset == 0 {
-				fmt.Fprintf(&out, "\x1b_Ga=T,f=100,t=d,q=2,U=1,i=%d,c=%d,r=%d,m=%d;", id, width, height, more)
+				out.WriteString("\x1b_Ga=T,f=100,t=d,q=2,U=1,i=")
+				out.WriteString(strconv.Itoa(id))
+				out.WriteString(",c=")
+				out.WriteString(strconv.Itoa(width))
+				out.WriteString(",r=")
+				out.WriteString(strconv.Itoa(height))
+				out.WriteString(",m=")
 			} else {
-				fmt.Fprintf(&out, "\x1b_Gm=%d;", more)
+				out.WriteString("\x1b_Gm=")
 			}
+			out.WriteString(more)
+			out.WriteByte(';')
 			out.WriteString(png[offset:end])
 			out.WriteString("\x1b\\")
 		}
+	} else {
+		out.Grow(grid)
 	}
+	color := "\x1b[38;2;" + strconv.Itoa((id>>16)&255) + ";" + strconv.Itoa((id>>8)&255) + ";" + strconv.Itoa(id&255) + "m"
 	for y := 0; y < height; y++ {
 		if y > 0 {
 			out.WriteByte('\n')
 		}
-		fmt.Fprintf(&out, "\x1b[38;2;%d;%d;%dm", (id>>16)&255, (id>>8)&255, id&255)
+		out.WriteString(color)
 		for x := 0; x < width; x++ {
-			out.WriteRune(0x10eeee)
+			out.WriteRune(placeholder)
 			out.WriteRune(diacritics[y])
 			out.WriteRune(diacritics[x])
 		}
