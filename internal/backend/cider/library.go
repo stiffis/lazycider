@@ -2,7 +2,7 @@ package cider
 
 import (
 	"context"
-	"fmt"
+	"github.com/stiffis/lazycider/internal/backend"
 	"net/url"
 	"strings"
 
@@ -30,7 +30,7 @@ func (c *Client) ListLibraryPlaylists(ctx context.Context) ([]music.LegacyPlayli
 func (c *Client) ListPlaylistTracks(ctx context.Context, playlistID string) ([]music.LegacyTrack, error) {
 	id := strings.TrimSpace(playlistID)
 	if id == "" {
-		return nil, fmt.Errorf("missing playlist id")
+		return nil, backend.NewError("tracks", backend.KindUnsupported, 0, "missing playlist id")
 	}
 	return c.fetchTracksPage(ctx, "/v1/me/library/playlists/"+url.PathEscape(id)+"/tracks?limit=100")
 }
@@ -40,7 +40,7 @@ func (c *Client) resourcePages(ctx context.Context, path string) ([]map[string]a
 	seen := make(map[string]bool)
 	for page := 0; page < 100; page++ {
 		if !strings.HasPrefix(path, "/v1/") || seen[path] {
-			return nil, fmt.Errorf("invalid or repeated pagination path")
+			return nil, protocol("invalid or repeated pagination path")
 		}
 		seen[path] = true
 		root, err := c.runV3(ctx, path)
@@ -54,5 +54,5 @@ func (c *Client) resourcePages(ctx context.Context, path string) ([]map[string]a
 			return rows, nil
 		}
 	}
-	return nil, fmt.Errorf("playlist exceeds the 100-page limit")
+	return nil, protocol("more than 100 pages")
 }

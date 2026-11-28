@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -32,6 +33,7 @@ type driver struct {
 	volume   float64
 	hostile  bool
 	fail     map[string]backend.ErrKind
+	repeats  map[string]int
 	hang     map[string]bool
 	release  chan struct{}
 	calls    map[string]int
@@ -41,7 +43,7 @@ type driver struct {
 }
 
 func newDriver(t *testing.T) *driver {
-	d := &driver{current: -1, volume: 0.5, fail: map[string]backend.ErrKind{}, hang: map[string]bool{}, release: make(chan struct{}), calls: map[string]int{}}
+	d := &driver{current: -1, volume: 0.5, fail: map[string]backend.ErrKind{}, repeats: map[string]int{}, hang: map[string]bool{}, release: make(chan struct{}), calls: map[string]int{}}
 	t.Cleanup(func() { close(d.release) })
 	return d
 }
@@ -80,6 +82,10 @@ func (d *driver) FailNext(endpoint string, kind backendtest.Failure) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.fail[endpoint] = kind
+	d.repeats[endpoint] = 1
+	if kind == backend.KindProtocol {
+		d.repeats[endpoint] = shapeAttempts
+	}
 }
 
 func (d *driver) Hang(endpoint string) {
@@ -121,7 +127,7 @@ func endpointOf(method, path, v3 string) string {
 	case "/api/v1/playback/queue":
 		return backendtest.EndpointQueue
 	case "/api/v1/amapi/run-v3":
-		if strings.Contains(v3, "/search") || strings.HasPrefix(v3, "/v1/catalog/") {
+		if strings.HasPrefix(v3, "/v1/catalog/") {
 			return backendtest.EndpointCatalog
 		}
 		return backendtest.EndpointLibrary
@@ -144,6 +150,8 @@ func failure(kind backend.ErrKind) (*http.Response, error) {
 		return reply(503, `{}`), nil
 	case backend.KindProtocol:
 		return reply(200, `not json`), nil
+	case backend.KindTimeout:
+		return nil, context.DeadlineExceeded
 	}
 	return nil, errors.New("connection refused")
 }
@@ -168,7 +176,10 @@ func (d *driver) RoundTrip(r *http.Request) (*http.Response, error) {
 	}
 	d.paths = append(d.paths, r.Method+" "+r.URL.Path+" "+detail)
 	kind, failing := d.fail[endpoint]
-	delete(d.fail, endpoint)
+	if d.repeats[endpoint]--; d.repeats[endpoint] <= 0 {
+		delete(d.fail, endpoint)
+		delete(d.repeats, endpoint)
+	}
 	hang := d.hang[endpoint]
 	delete(d.hang, endpoint)
 	d.mu.Unlock()
@@ -217,7 +228,7 @@ func (d *driver) library() []music.Track {
 	out := make([]music.Track, 3)
 	for i := range out {
 		id := "i.lib" + string(rune('1'+i))
-		out[i] = music.Track{Ref: music.ItemRef{Kind: music.KindSong, Origin: music.OriginLibrary, ID: id}, Title: "Library song " + id, Artist: "Library artist", Album: "Library album", Duration: time.Duration(200+i) * time.Second}
+		out[i] = music.Track{Ref: music.ItemRef{Kind: music.KindSong, Origin: music.OriginLibrary, ID: id}, Title: "Lib song " + id, Artist: "Lib artist", Album: "Lib album", Duration: time.Duration(200+i) * time.Second}
 	}
 	return out
 }
@@ -295,7 +306,16 @@ func (d *driver) serveV3(p string) any {
 	case strings.HasPrefix(p, "/v1/me/library/playlists/"):
 		return page(d.songRows(d.library(), "library-songs")...)
 	case strings.HasPrefix(p, "/v1/me/library/search"):
-		return map[string]any{"data": map[string]any{"results": map[string]any{"library-songs": map[string]any{"data": d.songRows(d.library()[:1], "library-songs")}}}}
+		var hits []music.Track
+		if u, err := url.Parse(p); err == nil {
+			term := strings.ToLower(u.Query().Get("term"))
+			for _, tr := range d.library()[:1] {
+				if term != "" && strings.Contains(strings.ToLower(tr.Title), term) {
+					hits = append(hits, tr)
+				}
+			}
+		}
+		return map[string]any{"data": map[string]any{"results": map[string]any{"library-songs": map[string]any{"data": d.songRows(hits, "library-songs")}}}}
 	case strings.Contains(p, "/search?"):
 		catalog := []music.Track{{Ref: music.ItemRef{Kind: music.KindSong, ID: "900"}, Title: "Catalog song", Artist: "Catalog artist", Album: "Catalog album", Duration: 180 * time.Second}}
 		return map[string]any{"data": map[string]any{"results": map[string]any{
@@ -339,9 +359,6 @@ func openHarness(t *testing.T) (backendtest.Harness, *driver, *Adapter) {
 
 func TestConformance(t *testing.T) {
 	backendtest.Run(t, func(t *testing.T) backendtest.Harness {
-		if strings.HasSuffix(t.Name(), "/ErrorsTyped") {
-			t.Skip("NET-03: WP1")
-		}
 		h, _, _ := openHarness(t)
 		return h
 	})

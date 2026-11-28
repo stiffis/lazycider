@@ -3,7 +3,7 @@ package cider
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"github.com/stiffis/lazycider/internal/backend"
 	"math"
 	"net/url"
 	"strconv"
@@ -40,7 +40,7 @@ func (c *Client) NowPlaying(ctx context.Context) (music.NowPlaying, error) {
 
 	var resp nowPlayingResponse
 	if err := json.Unmarshal(body, &resp); err != nil {
-		return music.NowPlaying{}, err
+		return music.NowPlaying{}, protocol("invalid response body")
 	}
 
 	np := music.NowPlaying{
@@ -68,7 +68,7 @@ func (c *Client) Autoplay(ctx context.Context) (bool, error) {
 		Value  bool   `json:"value"`
 	}
 	if err := json.Unmarshal(body, &obj); err != nil {
-		return false, err
+		return false, protocol("invalid response body")
 	}
 	return obj.Value, nil
 }
@@ -81,7 +81,7 @@ func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, er
 
 	var raw []map[string]any
 	if err := json.Unmarshal(body, &raw); err != nil {
-		return music.NowPlaying{}, err
+		return music.NowPlaying{}, protocol("invalid response body")
 	}
 
 	for _, item := range raw {
@@ -105,7 +105,7 @@ func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, er
 		}, nil
 	}
 
-	return music.NowPlaying{}, fmt.Errorf("queue missing usable artwork")
+	return music.NowPlaying{}, backend.NewError("queue", backend.KindNotFound, 0, "queue missing usable artwork")
 }
 
 func (c *Client) PlayItem(ctx context.Context, itemType, id string) error {
@@ -118,7 +118,7 @@ func (c *Client) PlayItem(ctx context.Context, itemType, id string) error {
 		"id":   strings.TrimSpace(id),
 	}
 	if payload["id"] == "" {
-		return fmt.Errorf("missing item id")
+		return backend.NewError("play", backend.KindUnsupported, 0, "missing item id")
 	}
 	_, err := c.post(ctx, "/api/v1/playback/play-item", payload)
 	return err
@@ -127,7 +127,7 @@ func (c *Client) PlayItem(ctx context.Context, itemType, id string) error {
 func (c *Client) PlayURL(ctx context.Context, rawURL string) error {
 	u := strings.TrimSpace(rawURL)
 	if u == "" {
-		return fmt.Errorf("missing url")
+		return backend.NewError("play", backend.KindUnsupported, 0, "missing url")
 	}
 	_, err := c.post(ctx, "/api/v1/playback/play-url", map[string]string{"url": u})
 	return err
@@ -143,7 +143,7 @@ func (c *Client) PlayLater(ctx context.Context, itemType, id string) error {
 		"id":   strings.TrimSpace(id),
 	}
 	if payload["id"] == "" {
-		return fmt.Errorf("missing item id")
+		return backend.NewError("play", backend.KindUnsupported, 0, "missing item id")
 	}
 	_, err := c.post(ctx, "/api/v1/playback/play-later", payload)
 	return err
@@ -184,7 +184,7 @@ func (c *Client) IsPlaying(ctx context.Context) (bool, error) {
 		IsPlaying bool   `json:"is_playing"`
 	}
 	if err := json.Unmarshal(body, &obj); err != nil {
-		return false, err
+		return false, protocol("invalid response body")
 	}
 	return obj.IsPlaying, nil
 }
@@ -208,12 +208,12 @@ func (c *Client) VolumePercent(ctx context.Context) (int, error) {
 		Volume json.RawMessage `json:"volume"`
 	}
 	if err := json.Unmarshal(body, &payload); err != nil {
-		return 0, err
+		return 0, protocol("invalid response body")
 	}
 	raw := strings.Trim(string(payload.Volume), "\"")
 	v, err := strconv.ParseFloat(raw, 64)
 	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 1 {
-		return 0, fmt.Errorf("invalid playback volume")
+		return 0, protocol("invalid playback volume")
 	}
 	return int(math.Round(v * 100)), nil
 }
@@ -232,7 +232,7 @@ func (c *Client) QueueTracks(ctx context.Context) ([]music.LegacyTrack, int, err
 
 	var raw []map[string]any
 	if err := json.Unmarshal(body, &raw); err != nil {
-		return nil, -1, err
+		return nil, -1, protocol("invalid response body")
 	}
 
 	out := make([]music.LegacyTrack, 0, len(raw))

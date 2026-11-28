@@ -2,7 +2,7 @@ package cider
 
 import (
 	"context"
-	"fmt"
+	"github.com/stiffis/lazycider/internal/backend"
 	"net/url"
 	"os"
 	"strconv"
@@ -65,7 +65,7 @@ func (c *Client) SearchDetail(ctx context.Context, kind, id string) (music.Searc
 	k := strings.TrimSpace(kind)
 	cleanID := strings.TrimSpace(id)
 	if cleanID == "" {
-		return music.SearchDetail{}, fmt.Errorf("missing id")
+		return music.SearchDetail{}, backend.NewError("detail", backend.KindUnsupported, 0, "missing id")
 	}
 
 	sf := ciderStorefront()
@@ -77,7 +77,7 @@ func (c *Client) SearchDetail(ctx context.Context, kind, id string) (music.Searc
 	case "playlists", "library-playlists":
 		return c.fetchPlaylistDetail(ctx, sf, cleanID)
 	default:
-		return music.SearchDetail{}, fmt.Errorf("detail not supported for type %s", k)
+		return music.SearchDetail{}, backend.NewError("detail", backend.KindUnsupported, 0, "detail not supported for this item")
 	}
 }
 
@@ -193,7 +193,7 @@ func (c *Client) fetchArtistDetail(ctx context.Context, storefront, id string) (
 	}
 	items, _ := parseRunV3DataAndNext(metaRoot)
 	if len(items) == 0 {
-		return music.SearchDetail{}, fmt.Errorf("artist not found")
+		return music.SearchDetail{}, backend.NewError("detail", backend.KindNotFound, 0, "artist not found")
 	}
 	it := items[0]
 	name := text.Clean(extractMapString(it, "attributes", "name"), text.MaxName)

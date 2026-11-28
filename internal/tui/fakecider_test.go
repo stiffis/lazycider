@@ -15,7 +15,7 @@ import (
 	"sync"
 )
 
-const net03Typed = false
+const net03Typed = true
 
 const (
 	nowPlayingList  = 1

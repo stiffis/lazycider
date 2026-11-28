@@ -86,7 +86,7 @@ func (a *Adapter) Status(ctx context.Context, req backend.StatusRequest) (music.
 	np, err := a.c.NowPlaying(ctx)
 	at := a.clock.Now()
 	if err != nil {
-		return music.Status{}, err
+		return music.Status{}, a.c.fail("status", err)
 	}
 	st := statusFromNowPlaying(np, at, want)
 	if want&music.FieldAutoplay != 0 {
@@ -127,26 +127,32 @@ func clampPercent(p int) int { return max(0, min(100, p)) }
 
 func (a *Adapter) AdjustVolume(ctx context.Context, delta int) (int, error) {
 	if err := ctx.Err(); err != nil {
-		return 0, err
+		return 0, a.c.fail("volume", err)
 	}
 	a.volMu.Lock()
 	defer a.volMu.Unlock()
 	current, err := a.c.VolumePercent(ctx)
 	if err != nil {
-		return 0, err
+		return 0, a.c.fail("volume", err)
 	}
 	target := clampPercent(current + delta)
-	return target, a.c.SetVolumePercent(ctx, target)
+	if err := a.c.SetVolumePercent(ctx, target); err != nil {
+		return 0, a.c.fail("volume", err)
+	}
+	return target, nil
 }
 
 func (a *Adapter) SetVolume(ctx context.Context, percent int) (int, error) {
 	if err := ctx.Err(); err != nil {
-		return 0, err
+		return 0, a.c.fail("volume", err)
 	}
 	a.volMu.Lock()
 	defer a.volMu.Unlock()
 	target := clampPercent(percent)
-	return target, a.c.SetVolumePercent(ctx, target)
+	if err := a.c.SetVolumePercent(ctx, target); err != nil {
+		return 0, a.c.fail("volume", err)
+	}
+	return target, nil
 }
 
 func (a *Adapter) ToggleShuffle(ctx context.Context) error { return a.c.ToggleShuffle(ctx) }
@@ -205,7 +211,7 @@ func tracksFrom(ts []music.LegacyTrack) []music.Track {
 func (a *Adapter) Queue(ctx context.Context) (music.Queue, error) {
 	items, current, err := a.c.QueueTracks(ctx)
 	if err != nil {
-		return music.Queue{Current: -1}, err
+		return music.Queue{Current: -1}, a.c.fail("queue", err)
 	}
 	return music.Queue{Items: tracksFrom(items), Current: current}.ResolveCurrent(""), nil
 }
@@ -213,7 +219,7 @@ func (a *Adapter) Queue(ctx context.Context) (music.Queue, error) {
 func (a *Adapter) Playlists(ctx context.Context) ([]music.Playlist, error) {
 	pls, err := a.c.ListLibraryPlaylists(ctx)
 	if err != nil {
-		return nil, err
+		return nil, a.c.fail("playlists", err)
 	}
 	out := make([]music.Playlist, len(pls))
 	for i, p := range pls {
@@ -235,7 +241,7 @@ func (a *Adapter) Tracks(ctx context.Context, container music.ItemRef, page musi
 	}
 	ts, err := a.c.ListPlaylistTracks(ctx, container.ID)
 	if err != nil {
-		return music.TrackPage{}, err
+		return music.TrackPage{}, a.c.fail("tracks", err)
 	}
 	return music.TrackPage{Tracks: tracksFrom(ts), Total: len(ts)}, nil
 }
@@ -262,7 +268,7 @@ func itemsFrom(rs []music.SearchResult) []music.Item {
 func (a *Adapter) Search(ctx context.Context, q music.SearchQuery) (music.SearchResults, error) {
 	buckets, err := a.c.SearchAll(ctx, q.Text, q.Limit)
 	if err != nil {
-		return music.SearchResults{}, err
+		return music.SearchResults{}, a.c.fail("search", err)
 	}
 	var res music.SearchResults
 	if songs := buckets["songs"]; songs != nil {
@@ -286,7 +292,7 @@ func (a *Adapter) Detail(ctx context.Context, ref music.ItemRef) (music.Detail, 
 	}
 	d, err := a.c.SearchDetail(ctx, typ, ref.ID)
 	if err != nil {
-		return music.Detail{}, err
+		return music.Detail{}, a.c.fail("detail", err)
 	}
 	return music.Detail{
 		Ref:      ref,
@@ -307,5 +313,5 @@ func (a *Adapter) Lyrics(ctx context.Context, t music.Track) (music.Lyrics, erro
 	if errors.Is(err, ErrEmptyLyrics) {
 		return music.Lyrics{}, music.ErrNoLyrics
 	}
-	return doc, err
+	return doc, a.c.fail("lyrics", err)
 }

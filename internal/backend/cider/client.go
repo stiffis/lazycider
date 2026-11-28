@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -108,12 +107,12 @@ func (c *Client) send(ctx context.Context, method, path string, payload []byte) 
 		return nil, 0, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, resp.StatusCode, httpx.NewStatusError(resp.StatusCode, resp.Body, c.auth.Cred.Value)
+	}
 	b, err := readResponseBody(resp.Body)
 	if err != nil {
 		return nil, resp.StatusCode, err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return b, resp.StatusCode, fmt.Errorf("http %d: %s", resp.StatusCode, strings.TrimSpace(string(b)))
 	}
 	return b, resp.StatusCode, nil
 }
@@ -128,7 +127,7 @@ func (c *Client) fetch(ctx context.Context, path string) ([]byte, int, error) {
 			return body, status, err
 		}
 		if attempt == shapeAttempts {
-			return nil, status, fmt.Errorf("unexpected Cider response for %s", path)
+			return nil, status, protocol("unexpected Cider response for " + opFor(path))
 		}
 		if err := c.tr.sleep(ctx, c.tr.retryGap); err != nil {
 			return nil, status, err
@@ -149,6 +148,9 @@ func (c *Client) push(ctx context.Context, path string, payload any) ([]byte, in
 		return body, status, err
 	}
 	c.tr.settled()
+	if t := bytes.TrimSpace(body); len(t) > 0 && !json.Valid(t) {
+		return nil, status, protocol("unexpected Cider response for " + opFor(path))
+	}
 	return body, status, nil
 }
 
@@ -160,16 +162,13 @@ func (c *Client) amapi(ctx context.Context, path string) (map[string]any, error)
 	if err := c.tr.waitSettle(ctx); err != nil {
 		return nil, err
 	}
-	body, status, err := c.send(ctx, http.MethodPost, "/api/v1/amapi/run-v3", b)
+	body, _, err := c.send(ctx, http.MethodPost, "/api/v1/amapi/run-v3", b)
 	if err != nil {
-		if status != 0 {
-			return nil, fmt.Errorf("amapi/run-v3 status %d: %s", status, strings.TrimSpace(string(body)))
-		}
 		return nil, err
 	}
 	var root map[string]any
 	if err := json.Unmarshal(body, &root); err != nil {
-		return nil, err
+		return nil, protocol("invalid run-v3 body")
 	}
 	return root, nil
 }
@@ -182,7 +181,7 @@ func (c *Client) get(ctx context.Context, p prio, path string) ([]byte, error) {
 		return err
 	})
 	if err != nil {
-		return nil, err
+		return nil, c.fail(opFor(path), err)
 	}
 	return out, nil
 }
@@ -195,7 +194,7 @@ func (c *Client) post(ctx context.Context, path string, payload any) ([]byte, er
 		return err
 	})
 	if err != nil {
-		return nil, err
+		return nil, c.fail(opFor(path), err)
 	}
 	return out, nil
 }
@@ -208,7 +207,7 @@ func (c *Client) doGET(path string) ([]byte, int, error) {
 		body, status, err = c.fetch(ctx, path)
 		return err
 	})
-	return body, status, err
+	return body, status, c.fail(opFor(path), err)
 }
 
 func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
@@ -219,7 +218,7 @@ func (c *Client) doPOSTJSON(path string, payload any) ([]byte, int, error) {
 		body, status, err = c.push(ctx, path, payload)
 		return err
 	})
-	return body, status, err
+	return body, status, c.fail(opFor(path), err)
 }
 
 func (c *Client) runV3(ctx context.Context, path string) (map[string]any, error) {
@@ -230,7 +229,7 @@ func (c *Client) runV3(ctx context.Context, path string) (map[string]any, error)
 		return err
 	})
 	if err != nil {
-		return nil, err
+		return nil, c.fail(opRunV3, err)
 	}
 	return out, nil
 }
@@ -313,10 +312,20 @@ func anyToInt64(v any) (int64, bool) {
 	return 0, false
 }
 
-const maxResponseBytes = 8 * 1024 * 1024
+const (
+	opRunV3          = "amapi/run-v3"
+	maxResponseBytes = 8 * 1024 * 1024
+)
 
 func readResponseBody(r io.Reader) ([]byte, error) {
-	return httpx.ReadCapped(r, maxResponseBytes)
+	body, err := io.ReadAll(io.LimitReader(r, maxResponseBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(body) > maxResponseBytes {
+		return nil, sizeExceeded(maxResponseBytes)
+	}
+	return body, nil
 }
 
 func validPlaybackResponse(path string, body []byte) bool {
