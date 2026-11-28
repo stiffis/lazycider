@@ -5,6 +5,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	tea "github.com/charmbracelet/bubbletea"
+
 	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/clock"
 	"github.com/stiffis/lazycider/internal/event"
@@ -120,6 +122,7 @@ type Service struct {
 	armedIn   time.Duration
 
 	lane lane
+	w    watcher
 }
 
 func New(b backend.Backend, o Options) *Service {
@@ -150,7 +153,11 @@ func (s *Service) ID() svc.ID { return svc.Playback }
 
 func (s *Service) Start() svc.Out {
 	s.started = true
-	return s.Refresh()
+	out := s.Refresh()
+	if w := s.watchCmd(); w != nil {
+		out.Cmd = tea.Batch(out.Cmd, w)
+	}
+	return out
 }
 
 func (s *Service) Handle(m svc.Addressed) svc.Out {
@@ -159,6 +166,8 @@ func (s *Service) Handle(m svc.Addressed) svc.Out {
 		return s.onCycle(m)
 	case laneMsg:
 		return s.onLane(m)
+	case watchMsg:
+		return s.onWatch(m)
 	}
 	return svc.Out{}
 }
@@ -173,6 +182,7 @@ func (s *Service) OnEvent(e event.Event) svc.Out {
 func (s *Service) Stop() {
 	s.gen.Add(1)
 	s.lane = lane{seq: s.lane.seq + 1}
+	s.w = watcher{seq: s.w.seq + 1}
 	s.started = false
 	if s.cancel != nil {
 		s.cancel()

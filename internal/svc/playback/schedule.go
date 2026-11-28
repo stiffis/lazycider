@@ -110,6 +110,7 @@ func (s *Service) next(now time.Time) (time.Duration, plan) {
 			}
 		}
 	}
+	d = s.anchored(d)
 	if s.prof.EndWake > 0 && st == music.StatePlaying && s.status.Duration > 0 {
 		left := s.status.Duration - s.status.PositionAt(now)
 		if left > 0 && left+s.prof.EndWake < d {

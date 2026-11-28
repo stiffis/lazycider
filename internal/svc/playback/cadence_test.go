@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/stiffis/lazycider/internal/backend/fake"
+	"github.com/stiffis/lazycider/internal/caps"
 	"github.com/stiffis/lazycider/internal/clock"
 	"github.com/stiffis/lazycider/internal/event"
 	"github.com/stiffis/lazycider/internal/music"
@@ -27,6 +28,7 @@ type driver struct {
 
 func newDriver(t *testing.T, p Profile, o fake.Options) *driver {
 	o.Clock = clock.Real{}
+	o.Without |= caps.Watch
 	be := fake.New(o)
 	return &driver{t: t, be: be, s: New(be, Options{Profile: p, Clock: clock.Real{}}), res: make(chan tea.Msg, 256)}
 }

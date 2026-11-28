@@ -11,6 +11,7 @@ import (
 
 	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/backend/fake"
+	"github.com/stiffis/lazycider/internal/caps"
 	"github.com/stiffis/lazycider/internal/clock"
 	"github.com/stiffis/lazycider/internal/event"
 	"github.com/stiffis/lazycider/internal/music"
@@ -27,7 +28,7 @@ type rig struct {
 func newRig(t *testing.T, p Profile) *rig {
 	t.Helper()
 	clk := clock.NewFake(time.Unix(1_000_000, 0))
-	be := fake.New(fake.Options{Clock: clk})
+	be := fake.New(fake.Options{Clock: clk, Without: caps.Watch})
 	return &rig{t: t, clk: clk, be: be, s: New(be, Options{Profile: p, Clock: clk})}
 }
 
@@ -369,7 +370,7 @@ func TestBackendSwapRestartsAgainstTheNewBackend(t *testing.T) {
 	r := newRig(t, V1())
 	r.be.Control().SetPlaying(song("a"), 0, true)
 	r.cycle(r.s.Start())
-	other := fake.New(fake.Options{Clock: r.clk})
+	other := fake.New(fake.Options{Clock: r.clk, Without: caps.Watch})
 	other.Control().SetPlaying(song("z"), 0, true)
 	out := r.s.OnEvent(event.BackendSwapped{B: other, Info: other.Info()})
 	out = r.cycle(out)
