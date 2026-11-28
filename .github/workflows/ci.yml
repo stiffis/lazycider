@@ -2,29 +2,55 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         go: ['1.25.x', 'stable']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v7
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache-dependency-path: go.sum
       - name: Check formatting
         run: test -z "$(gofmt -l cmd internal)"
       - run: go mod verify
+      - run: go mod tidy -diff
       - run: go vet ./...
       - run: go test -race ./...
       - run: go build ./...
       - run: bash -n install.sh
+      - run: shellcheck install.sh
+      - name: Check for reachable Go vulnerabilities
+        if: matrix.go == 'stable'
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - name: Fuzz smoke tests
+        if: matrix.go == 'stable'
+        shell: bash
+        run: |
+          listing=$(go test -list '^Fuzz' ./...)
+          targets=$(awk '
+            /^Fuzz[[:alnum:]_]+$/ { names[++count] = $1 }
+            $1 == "ok" { for (i = 1; i <= count; i++) print $2, names[i]; count = 0 }
+          ' <<< "$listing")
+          while read -r pkg target; do
+            if [[ -n "$target" ]]; then
+              go test "$pkg" -run '^$' -fuzz "^${target}$" -fuzztime 10s -parallel 2
+            fi
+          done <<< "$targets"
