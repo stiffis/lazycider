@@ -12,6 +12,7 @@ import (
 	"github.com/stiffis/lazycider/internal/persist"
 	"github.com/stiffis/lazycider/internal/tui/comp"
 	"github.com/stiffis/lazycider/internal/tui/comp/tracklist/pane"
+	"github.com/stiffis/lazycider/internal/tui/pages"
 	"github.com/stiffis/lazycider/internal/ui/image"
 	"github.com/stiffis/lazycider/internal/ui/keymap"
 	"github.com/stiffis/lazycider/internal/ui/listview"
@@ -19,15 +20,15 @@ import (
 	"github.com/stiffis/lazycider/internal/ui/theme"
 )
 
-type Section uint8
+type Section = pages.Section
 
 const (
-	SecAppleMusic Section = iota
-	SecLibrary
-	SecPins
-	SecAppleMusicPlaylists
-	SecPlaylists
-	SecCount
+	SecAppleMusic          = pages.SecAppleMusic
+	SecLibrary             = pages.SecLibrary
+	SecPins                = pages.SecPins
+	SecAppleMusicPlaylists = pages.SecAppleMusicPlaylists
+	SecPlaylists           = pages.SecPlaylists
+	SecCount               = pages.SecNone
 )
 
 const (
@@ -43,17 +44,16 @@ type Page struct {
 	Needs caps.Set
 }
 
+var registered = Pages()
+
 func Pages() []Page {
-	library := caps.Library | caps.LibrarySections
-	return []Page{
-		{intent.PageHome, SecAppleMusic, i18n.ContentPageHome, caps.Catalog},
-		{intent.PageNew, SecAppleMusic, i18n.ContentPageNew, caps.Catalog | caps.Browse},
-		{intent.PageRadio, SecAppleMusic, i18n.ContentPageRadio, caps.Catalog | caps.Browse},
-		{intent.PageRecentlyAdded, SecLibrary, i18n.ContentPageRecentlyAdded, library},
-		{intent.PageSongs, SecLibrary, i18n.ContentPageSongs, library},
-		{intent.PageAlbums, SecLibrary, i18n.ContentPageAlbums, library},
-		{intent.PageArtists, SecLibrary, i18n.ContentPageArtists, library},
+	var out []Page
+	for _, sp := range pages.Registry() {
+		if sp.Sec == SecAppleMusic || sp.Sec == SecLibrary {
+			out = append(out, Page{sp.ID, sp.Sec, sp.Title, sp.Needs})
+		}
 	}
+	return out
 }
 
 func SectionName(s Section) string {
@@ -177,7 +177,7 @@ func (m *Model) rebuild() {
 		var items []row
 		switch s {
 		case SecAppleMusic, SecLibrary:
-			for _, p := range Pages() {
+			for _, p := range registered {
 				if p.Sec == s && have.Has(p.Needs) {
 					items = append(items, row{kind: rowPage, sec: s, page: p.ID, title: p.Title})
 				}
