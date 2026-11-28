@@ -147,3 +147,13 @@ func BenchmarkLocaleSwap(b *testing.B) {
 }
 
 func svcOut(evs ...event.Event) svc.Out { return svc.Out{Events: evs} }
+
+func TestBootResolvesAutoLanguageOnce(t *testing.T) {
+	t.Setenv("LAZYCIDER_LANG", "es")
+	a, _ := cfgApp(t)
+	rev := a.env.Rev
+	a.bootConfig()
+	if a.env.Text.Lang() != "es" || a.env.Rev != rev+1 {
+		t.Fatalf("lang %s rev %d→%d", a.env.Text.Lang(), rev, a.env.Rev)
+	}
+}

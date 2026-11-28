@@ -16,7 +16,7 @@ import (
 	"github.com/stiffis/lazycider/internal/ui/theme"
 )
 
-const liveAreas = config.AreaSet(config.AreaKeys | config.AreaLayout | config.AreaLyrics | config.AreaArtwork | config.AreaPolling)
+const liveAreas = config.AreaSet(config.AreaLocale | config.AreaKeys | config.AreaLayout | config.AreaLyrics | config.AreaArtwork | config.AreaPolling)
 
 func themeSpec(c *config.Effective, p probe.Result) theme.Spec {
 	return theme.Spec{Mode: uint8(c.Theme.Mode), Family: uint8(c.Theme.Family), Background: uint8(c.Theme.Background), Probe: p}
@@ -64,7 +64,7 @@ func lyricsOrder(c *config.Effective) ([]string, []bool) {
 	return order, on
 }
 
-func chainConfig(c *config.Effective) lyrics.ChainConfig {
+func LyricsConfig(c *config.Effective) lyrics.ChainConfig {
 	cfg := lyricsall.Defaults(c.Backend.Kind)
 	order, on := lyricsOrder(c)
 	cfg.Order = order
@@ -118,7 +118,7 @@ func (a *App) applyAreas(areas config.AreaSet, c *config.Effective) {
 	}
 	if areas.Has(config.AreaLyrics) {
 		if a.deps.Lyrics != nil {
-			a.deps.Lyrics.Reconfigure(chainConfig(c))
+			a.deps.Lyrics.Reconfigure(LyricsConfig(c))
 		}
 		order, on := lyricsOrder(c)
 		evs = append(evs, event.LyricsProvidersChanged{Order: order, Enabled: on})
