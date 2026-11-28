@@ -31,11 +31,19 @@ const (
 
 var ErrRejected = errors.New("state.json rejected")
 
-type RejectError struct{ Reason string }
+type RejectError struct {
+	Reason string
+	Newer  bool
+}
 
 func (e *RejectError) Error() string { return e.Reason }
 
 func (e *RejectError) Unwrap() error { return ErrRejected }
+
+func IsNewer(err error) bool {
+	var re *RejectError
+	return errors.As(err, &re) && re.Newer
+}
 
 type Pin struct {
 	Kind   uint8  `json:"kind"`
@@ -191,7 +199,7 @@ func validPins(pins []Pin) []Pin {
 
 func sanitize(st State, nameRunes int) (State, error) {
 	if st.SchemaVersion > Schema {
-		return State{}, &RejectError{Reason: fmt.Sprintf("unsupported state schema %d", st.SchemaVersion)}
+		return State{}, &RejectError{Reason: fmt.Sprintf("unsupported state schema %d", st.SchemaVersion), Newer: true}
 	}
 	if st.SchemaVersion < Schema {
 		return State{}, &RejectError{Reason: "missing state schema"}
