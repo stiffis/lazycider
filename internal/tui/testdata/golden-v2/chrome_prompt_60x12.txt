@@ -1,0 +1,13 @@
+=== frame 1: command line typed ===
+ ≡ ‹ ›                                            Up Next › 
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+ :set                                   ● Cider  0:42/4:23  

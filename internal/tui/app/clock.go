@@ -14,9 +14,13 @@ const minFrame = 20 * time.Millisecond
 type frameMsg time.Time
 
 type frameClock struct {
-	gen   atomic.Uint64
-	at    time.Time
-	armed bool
+	gen       atomic.Uint64
+	at        time.Time
+	armed     bool
+	clearing  string
+	clearOnce bool
+	trailRev  uint64
+	trail     string
 }
 
 func (a *App) deadline() (time.Time, bool) {
@@ -48,6 +52,7 @@ func (a *App) onFrame(now time.Time) {
 }
 
 func (a *App) rearmClock() tea.Cmd {
+	a.syncChrome()
 	at, ok := a.deadline()
 	if !ok || a.quitting {
 		return nil
