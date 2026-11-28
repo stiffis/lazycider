@@ -50,6 +50,7 @@ func Descriptor() backend.Descriptor {
 			{Key: OptToken, Kind: backend.OptSecret, Env: "CIDER_API_TOKEN"},
 			{Key: OptTokenHeader, Kind: backend.OptEnum, Default: "apptoken", Env: "CIDER_API_TOKEN_HEADER", Enum: []string{"apptoken", "apitoken"}},
 			{Key: OptStorefront, Kind: backend.OptString, Default: "auto", Env: "CIDER_STOREFRONT", Staged: true, Validate: validateStorefront},
+			{Key: OptCAFile, Kind: backend.OptPath, Staged: true, Validate: validateCAFile},
 		},
 		ArtHosts: []string{"*.mzstatic.com"},
 		Open:     open,
@@ -88,7 +89,11 @@ func open(ctx context.Context, opts map[string]string, env backend.Env) (backend
 		}
 		tok = s
 	}
-	c := newClient(env.HTTP)
+	pool, err := loadCAFile(opts[OptCAFile])
+	if err != nil {
+		return nil, backend.NewError("open", backend.KindRejectedConfig, 0, caReason(err))
+	}
+	c := newClientWith(env.HTTP, pool)
 	c.auth.Header = header
 	c.configure(raw, "")
 	c.setStorefront(opts[OptStorefront])

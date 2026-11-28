@@ -3,6 +3,7 @@ package cider
 import (
 	"bytes"
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"io"
@@ -43,8 +44,10 @@ func New(baseURL, token string) *Client {
 	return c
 }
 
-func newClient(rt http.RoundTripper) *Client {
-	hc, err := httpx.NewClient(httpx.Opts{Timeout: defaultWire, Transport: rt, CheckRedirect: httpx.SameOriginRedirect})
+func newClient(rt http.RoundTripper) *Client { return newClientWith(rt, nil) }
+
+func newClientWith(rt http.RoundTripper, roots *x509.CertPool) *Client {
+	hc, err := httpx.NewClient(httpx.Opts{Timeout: defaultWire, Transport: rt, CheckRedirect: httpx.SameOriginRedirect, RootCAs: roots})
 	if err != nil {
 		panic(err)
 	}
