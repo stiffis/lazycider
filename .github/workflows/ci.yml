@@ -37,7 +37,7 @@ jobs:
         run: |
           base=$BASE
           if [[ $base == 0000000000000000000000000000000000000000 ]]; then
-            base=$(git hash-object -t tree /dev/null)
+            base=$(git hash-object -w -t tree /dev/null)
           fi
           git cat-file -e "${base}^{tree}"
           if git diff --quiet "$base" HEAD -- go.mod && ! git diff --quiet "$base" HEAD -- go.sum; then
