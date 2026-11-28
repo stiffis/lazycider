@@ -387,8 +387,8 @@ func insecure(raw string) bool {
 }
 
 type cells struct {
-	label, value, note, badge string
-	warn, edit                bool
+	label, value, note, badge, short string
+	warn, edit                       bool
 }
 
 func (m *Model) cellsFor(env *comp.Env, l line, focused bool) cells {
@@ -480,6 +480,7 @@ func (m *Model) cellsFor(env *comp.Env, l line, focused bool) cells {
 	}
 	if m.eff.SourceOf(f.Path) == config.SourceEnv {
 		c.badge = t.F(i18n.SettingsBadgeEnv, m.eff.EnvName[f.Path])
+		c.short = "[" + t.Short(i18n.SettingsBadgeEnv) + "]"
 	}
 	return c
 }
@@ -525,7 +526,7 @@ func (m *Model) headerText(env *comp.Env, s secID) string {
 func (m *Model) helpText(env *comp.Env) string {
 	l := m.lines[m.cursor]
 	if l.header {
-		return env.Text.T(i18n.SettingsHints)
+		return ""
 	}
 	if m.ed.open {
 		return l.field.Path.String() + " · " + env.Text.T(i18n.SettingsLabelEditing)
@@ -592,23 +593,28 @@ func (m *Model) row(env *comp.Env, l line, cursor, focused bool, w int) string {
 		if m.closed&(1<<l.sec) != 0 {
 			g = "▸ "
 		}
-		s := text.Fit(" "+g+m.headerText(env, l.sec), w)
+		s := text.Fit(g+m.headerText(env, l.sec), max(w-1, 0))
 		if cursor && focused {
-			return th.Paint(theme.Selection, s)
+			return m.mark(th, true) + th.Paint(theme.Selection, s)
 		}
-		return th.Paint(theme.SectionHeader, s)
+		return m.mark(th, false) + th.Paint(theme.SectionHeader, s)
 	}
 	c := m.cellsFor(env, l, cursor)
 	indent := 5
-	lw := min(30, max((w-indent)*2/5, 8))
-	vw := min(26, max(w-indent-lw-1, 1))
+	lw := min(28, max((w-indent)*2/5, 8))
+	room := max(w-indent-lw-1, 1)
+	vw := min(18, room)
+	if c.note == "" && (c.edit || text.Width(c.value) > vw) {
+		vw = max(vw, room-text.Width(c.badge)-1)
+	}
 	rest := w - indent - lw - 1 - vw
 	label := c.label + " "
 	if pad := lw - text.Width(label); pad > 1 {
 		label += strings.Repeat(".", pad-1) + " "
 	}
 	var b strings.Builder
-	b.WriteString(text.Pad("", indent))
+	b.WriteString(m.mark(th, cursor && focused))
+	b.WriteString(text.Pad("", indent-1))
 	b.WriteString(th.Paint(theme.FieldLabel, text.Fit(label, lw)))
 	b.WriteByte(' ')
 	vrole := theme.FieldValue
@@ -628,10 +634,20 @@ func (m *Model) row(env *comp.Env, l line, cursor, focused bool, w int) string {
 	return b.String()
 }
 
+func (m *Model) mark(th *theme.Theme, on bool) string {
+	if on {
+		return th.Paint(theme.FocusMark, "█")
+	}
+	return " "
+}
+
 func (m *Model) tail(th *theme.Theme, c cells, w int) string {
 	badge := ""
 	if c.badge != "" {
 		badge = " " + c.badge
+	}
+	if text.Width(badge) >= w && c.short != "" {
+		badge = " " + c.short
 	}
 	if text.Width(badge) >= w {
 		badge = ""

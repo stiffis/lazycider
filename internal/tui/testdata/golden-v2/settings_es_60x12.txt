@@ -1,0 +1,39 @@
+=== frame 1: page ===
+ Ajustes                        config.json · aún no creado 
+────────────────────────────────────────────────────────────
+█▾ Apariencia                                               
+     Modo del tema .......  system                     [env]
+     Familia de paleta ...  terminal           hereda los c…
+     Fondo ...............  terminal                        
+     Carátulas ...........  blocks                     [env]
+     Caché de carátulas (M… 64                              
+ ▾ Idioma                                                   
+     Idioma ..............  es                         [env]
+                                                            
+ h/l cambiar  i editar  Enter aplicar  dd restablecer  za p…
+=== frame 2: walk to Cider connection ===
+ Ajustes                        config.json · aún no creado 
+────────────────────────────────────────────────────────────
+     Fondo ...............  terminal                        
+     Carátulas ...........  blocks                     [env]
+     Caché de carátulas (M… 64                              
+ ▾ Idioma                                                   
+     Idioma ..............  es                         [env]
+ ▾ Fuente de reproducción                                   
+     Backend .............  Cider                           
+█▾ Conexión con Cider                                       
+                                                            
+ h/l cambiar  i editar  Enter aplicar  dd restablecer  za p…
+=== frame 3: editor open on the CA file ===
+ Ajustes                        config.json · aún no creado 
+────────────────────────────────────────────────────────────
+ ▾ Fuente de reproducción                                   
+     Backend .............  Cider                           
+ ▾ Conexión con Cider                                       
+     URL de la API .......  localhost:10767                 
+     Token de la API .....  definido · env                  
+     Cabecera del token ..  apptoken                        
+     Tienda ..............  us                         [env]
+█    Archivo de CA .......  ▏                               
+ backend.cider.caFile · Enter aplicar  Esc guardar borrador…
+ h/l cambiar  i editar  Enter aplicar  dd restablecer  za p…

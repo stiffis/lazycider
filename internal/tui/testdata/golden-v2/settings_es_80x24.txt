@@ -1,0 +1,75 @@
+=== frame 1: page ===
+ Ajustes                                            config.json · aún no creado 
+────────────────────────────────────────────────────────────────────────────────
+█▾ Apariencia                                                                   
+     Modo del tema .............  system                   [env LAZYCIDER_THEME]
+     Familia de paleta .........  terminal           hereda los colores de la t…
+     Fondo .....................  terminal                                      
+     Carátulas .................  blocks                 [env LAZYCIDER_ARTWORK]
+     Caché de carátulas (MB) ...  64                                            
+ ▾ Idioma                                                                       
+     Idioma ....................  es                        [env LAZYCIDER_LANG]
+ ▾ Fuente de reproducción                                                       
+     Backend ...................  Cider                                         
+ ▾ Conexión con Cider                                                           
+     URL de la API .............  localhost:10767                               
+     Token de la API ...........  definido · env                                
+     Cabecera del token ........  apptoken                                      
+     Tienda ....................  us                      [env CIDER_STOREFRONT]
+     Archivo de CA .............                                                
+ ▾ Letras                                                                       
+     1  Cider ..................  ✓                                             
+     2  LRCLIB .................  ✓                  envía artista y título a l…
+     3  lyrics.ovh .............  ✓                  envía artista y título a a…
+                                                                                
+ h/l cambiar  i editar  Enter aplicar  dd restablecer  za plegar  q cerrar      
+=== frame 2: walk to Cider connection ===
+ Ajustes                                            config.json · aún no creado 
+────────────────────────────────────────────────────────────────────────────────
+ ▾ Apariencia                                                                   
+     Modo del tema .............  system                   [env LAZYCIDER_THEME]
+     Familia de paleta .........  terminal           hereda los colores de la t…
+     Fondo .....................  terminal                                      
+     Carátulas .................  blocks                 [env LAZYCIDER_ARTWORK]
+     Caché de carátulas (MB) ...  64                                            
+ ▾ Idioma                                                                       
+     Idioma ....................  es                        [env LAZYCIDER_LANG]
+ ▾ Fuente de reproducción                                                       
+     Backend ...................  Cider                                         
+█▾ Conexión con Cider                                                           
+     URL de la API .............  localhost:10767                               
+     Token de la API ...........  definido · env                                
+     Cabecera del token ........  apptoken                                      
+     Tienda ....................  us                      [env CIDER_STOREFRONT]
+     Archivo de CA .............                                                
+ ▾ Letras                                                                       
+     1  Cider ..................  ✓                                             
+     2  LRCLIB .................  ✓                  envía artista y título a l…
+     3  lyrics.ovh .............  ✓                  envía artista y título a a…
+                                                                                
+ h/l cambiar  i editar  Enter aplicar  dd restablecer  za plegar  q cerrar      
+=== frame 3: editor open on the CA file ===
+ Ajustes                                            config.json · aún no creado 
+────────────────────────────────────────────────────────────────────────────────
+ ▾ Apariencia                                                                   
+     Modo del tema .............  system                   [env LAZYCIDER_THEME]
+     Familia de paleta .........  terminal           hereda los colores de la t…
+     Fondo .....................  terminal                                      
+     Carátulas .................  blocks                 [env LAZYCIDER_ARTWORK]
+     Caché de carátulas (MB) ...  64                                            
+ ▾ Idioma                                                                       
+     Idioma ....................  es                        [env LAZYCIDER_LANG]
+ ▾ Fuente de reproducción                                                       
+     Backend ...................  Cider                                         
+ ▾ Conexión con Cider                                                           
+     URL de la API .............  localhost:10767                               
+     Token de la API ...........  definido · env                                
+     Cabecera del token ........  apptoken                                      
+     Tienda ....................  us                      [env CIDER_STOREFRONT]
+█    Archivo de CA .............  ▏                                             
+ ▾ Letras                                                                       
+     1  Cider ..................  ✓                                             
+     2  LRCLIB .................  ✓                  envía artista y título a l…
+     3  lyrics.ovh .............  ✓                  envía artista y título a a…
+ backend.cider.caFile · Enter aplicar  Esc guardar borrador  C-u borrar         
+ h/l cambiar  i editar  Enter aplicar  dd restablecer  za plegar  q cerrar      

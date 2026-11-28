@@ -1,0 +1,39 @@
+=== frame 1: page ===
+[1m Ajustes[0m                        [90mconfig.json · aún no creado [0m
+[90m────────────────────────────────────────────────────────────[0m
+[91m█[0m[7m▾ Apariencia                                               [0m
+     [90mModo del tema ....... [0m system            [90m        [0m[7;90m [env][0m
+     [90mFamilia de paleta ... [0m terminal          [90m hereda los c…[0m[7;90m[0m
+     [90mFondo ............... [0m terminal          [90m              [0m[7;90m[0m
+     [90mCarátulas ........... [0m blocks            [90m        [0m[7;90m [env][0m
+     [90mCaché de carátulas (M…[0m 64                [90m              [0m[7;90m[0m
+ [1m▾ Idioma                                                   [0m
+     [90mIdioma .............. [0m es                [90m        [0m[7;90m [env][0m
+[90m                                                            [0m
+[90m h/l cambiar  i editar  Enter aplicar  dd restablecer  za p…[0m
+=== frame 2: walk to Cider connection ===
+[1m Ajustes[0m                        [90mconfig.json · aún no creado [0m
+[90m────────────────────────────────────────────────────────────[0m
+     [90mFondo ............... [0m terminal          [90m              [0m[7;90m[0m
+     [90mCarátulas ........... [0m blocks            [90m        [0m[7;90m [env][0m
+     [90mCaché de carátulas (M…[0m 64                [90m              [0m[7;90m[0m
+ [1m▾ Idioma                                                   [0m
+     [90mIdioma .............. [0m es                [90m        [0m[7;90m [env][0m
+ [1m▾ Fuente de reproducción                                   [0m
+     [90mBackend ............. [0m Cider             [90m              [0m[7;90m[0m
+[91m█[0m[7m▾ Conexión con Cider                                       [0m
+[90m                                                            [0m
+[90m h/l cambiar  i editar  Enter aplicar  dd restablecer  za p…[0m
+=== frame 3: editor open on the CA file ===
+[1m Ajustes[0m                        [90mconfig.json · aún no creado [0m
+[90m────────────────────────────────────────────────────────────[0m
+ [1m▾ Fuente de reproducción                                   [0m
+     [90mBackend ............. [0m Cider             [90m              [0m[7;90m[0m
+ [1m▾ Conexión con Cider                                       [0m
+     [90mURL de la API ....... [0m localhost:10767   [90m              [0m[7;90m[0m
+     [90mToken de la API ..... [0m definido · env    [90m              [0m[7;90m[0m
+     [90mCabecera del token .. [0m apptoken          [90m              [0m[7;90m[0m
+     [90mTienda .............. [0m us                [90m        [0m[7;90m [env][0m
+[91m█[0m    [90mArchivo de CA ....... [0m [7m▏                              [0m[90m [0m[7;90m[0m
+[90m backend.cider.caFile · Enter aplicar  Esc guardar borrador…[0m
+[90m h/l cambiar  i editar  Enter aplicar  dd restablecer  za p…[0m
