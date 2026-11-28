@@ -43,13 +43,111 @@ func playbackDecoder(path string, v any) func([]byte) error {
 	}
 }
 
-func (c *Client) NowPlaying(ctx context.Context) (music.NowPlaying, error) {
-	const path = "/api/v1/playback/now-playing"
+const (
+	nowPlayingPath = "/api/v1/playback/now-playing"
+	isPlayingPath  = "/api/v1/playback/is-playing"
+	autoplayPath   = "/api/v1/playback/autoplay"
+	volumePath     = "/api/v1/playback/volume"
+)
+
+func held[T any](c *Client, ctx context.Context, p prio, op string, f func(context.Context) (T, error)) (T, error) {
+	var out T
+	err := c.tr.hold(ctx, p, func(ctx context.Context) error {
+		v, err := f(ctx)
+		out = v
+		return err
+	})
+	if err != nil {
+		var zero T
+		return zero, c.fail(op, err)
+	}
+	return out, nil
+}
+
+func (c *Client) read(ctx context.Context, path string, v any) error {
+	_, err := c.fetch(ctx, path, maxPlaybackBody, playbackDecoder(path, v))
+	return err
+}
+
+func (c *Client) readNowPlaying(ctx context.Context) (music.NowPlaying, error) {
 	var resp nowPlayingResponse
-	if err := c.get(ctx, prioPoll, path, maxPlaybackBody, playbackDecoder(path, &resp)); err != nil {
+	if err := c.read(ctx, nowPlayingPath, &resp); err != nil {
 		return music.NowPlaying{}, err
 	}
 	return nowPlayingFrom(&resp), nil
+}
+
+func (c *Client) readAutoplay(ctx context.Context) (bool, error) {
+	var obj struct {
+		Value bool `json:"value"`
+	}
+	err := c.read(ctx, autoplayPath, &obj)
+	return obj.Value, err
+}
+
+func (c *Client) readIsPlaying(ctx context.Context) (bool, error) {
+	var obj struct {
+		IsPlaying bool `json:"is_playing"`
+	}
+	err := c.read(ctx, isPlayingPath, &obj)
+	return obj.IsPlaying, err
+}
+
+func (c *Client) readMode(ctx context.Context, path string) (int, error) {
+	var obj struct {
+		Value float64 `json:"value"`
+	}
+	if err := c.read(ctx, path, &obj); err != nil {
+		return 0, err
+	}
+	if math.IsNaN(obj.Value) || obj.Value < 0 || obj.Value > 2 {
+		return 0, protocol("invalid playback mode")
+	}
+	return int(obj.Value), nil
+}
+
+func (c *Client) readVolume(ctx context.Context) (int, error) {
+	var payload struct {
+		Volume json.RawMessage `json:"volume"`
+	}
+	if err := c.read(ctx, volumePath, &payload); err != nil {
+		return 0, err
+	}
+	raw := strings.Trim(string(payload.Volume), "\"")
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 1 {
+		return 0, protocol("invalid playback volume")
+	}
+	return int(math.Round(v * 100)), nil
+}
+
+func (c *Client) writeVolume(ctx context.Context, percent int) error {
+	percent = max(0, min(100, percent))
+	_, err := c.push(ctx, volumePath, map[string]any{"volume": float64(percent) / 100}, nil)
+	return err
+}
+
+func (c *Client) NowPlaying(ctx context.Context) (music.NowPlaying, error) {
+	return held(c, ctx, prioPoll, opFor(nowPlayingPath), c.readNowPlaying)
+}
+
+func (c *Client) Autoplay(ctx context.Context) (bool, error) {
+	return held(c, ctx, prioPoll, opFor(autoplayPath), c.readAutoplay)
+}
+
+func (c *Client) IsPlaying(ctx context.Context) (bool, error) {
+	return held(c, ctx, prioPoll, opFor(isPlayingPath), c.readIsPlaying)
+}
+
+func (c *Client) VolumePercent(ctx context.Context) (int, error) {
+	return held(c, ctx, prioControl, opFor(volumePath), c.readVolume)
+}
+
+func (c *Client) SetVolumePercent(ctx context.Context, percent int) error {
+	_, err := held(c, ctx, prioControl, opFor(volumePath), func(ctx context.Context) (struct{}, error) {
+		return struct{}{}, c.writeVolume(ctx, percent)
+	})
+	return err
 }
 
 func nowPlayingFrom(resp *nowPlayingResponse) music.NowPlaying {
@@ -68,17 +166,6 @@ func nowPlayingFrom(resp *nowPlayingResponse) music.NowPlaying {
 	return np
 }
 
-func (c *Client) Autoplay(ctx context.Context) (bool, error) {
-	const path = "/api/v1/playback/autoplay"
-	var obj struct {
-		Value bool `json:"value"`
-	}
-	if err := c.get(ctx, prioPoll, path, maxPlaybackBody, playbackDecoder(path, &obj)); err != nil {
-		return false, err
-	}
-	return obj.Value, nil
-}
-
 func (c *Client) queueRows(ctx context.Context) ([]amResource, error) {
 	var rows []amResource
 	err := c.get(ctx, prioPoll, "/api/v1/playback/queue", maxQueueBody, func(b []byte) error {
@@ -86,7 +173,10 @@ func (c *Client) queueRows(ctx context.Context) ([]amResource, error) {
 		rows, err = decodeQueue(b)
 		return err
 	})
-	return rows, err
+	if err != nil {
+		return nil, err
+	}
+	return rows, nil
 }
 
 func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, error) {
@@ -178,17 +268,6 @@ func (c *Client) PlayPause(ctx context.Context) error {
 	return err
 }
 
-func (c *Client) IsPlaying(ctx context.Context) (bool, error) {
-	const path = "/api/v1/playback/is-playing"
-	var obj struct {
-		IsPlaying bool `json:"is_playing"`
-	}
-	if err := c.get(ctx, prioPoll, path, maxPlaybackBody, playbackDecoder(path, &obj)); err != nil {
-		return false, err
-	}
-	return obj.IsPlaying, nil
-}
-
 func (c *Client) Next(ctx context.Context) error {
 	err := c.post(ctx, "/api/v1/playback/next", map[string]any{})
 	return err
@@ -196,28 +275,6 @@ func (c *Client) Next(ctx context.Context) error {
 
 func (c *Client) Previous(ctx context.Context) error {
 	err := c.post(ctx, "/api/v1/playback/previous", map[string]any{})
-	return err
-}
-
-func (c *Client) VolumePercent(ctx context.Context) (int, error) {
-	const path = "/api/v1/playback/volume"
-	var payload struct {
-		Volume json.RawMessage `json:"volume"`
-	}
-	if err := c.get(ctx, prioControl, path, maxPlaybackBody, playbackDecoder(path, &payload)); err != nil {
-		return 0, err
-	}
-	raw := strings.Trim(string(payload.Volume), "\"")
-	v, err := strconv.ParseFloat(raw, 64)
-	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 1 {
-		return 0, protocol("invalid playback volume")
-	}
-	return int(math.Round(v * 100)), nil
-}
-
-func (c *Client) SetVolumePercent(ctx context.Context, percent int) error {
-	percent = max(0, min(100, percent))
-	err := c.post(ctx, "/api/v1/playback/volume", map[string]any{"volume": float64(percent) / 100})
 	return err
 }
 

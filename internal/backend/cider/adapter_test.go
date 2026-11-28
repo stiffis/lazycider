@@ -118,7 +118,7 @@ func (d *driver) requestPaths() []string {
 
 func endpointOf(method, path, v3 string) string {
 	switch path {
-	case "/api/v1/playback/now-playing", "/api/v1/playback/is-playing":
+	case "/api/v1/playback/now-playing", "/api/v1/playback/is-playing", "/api/v1/playback/shuffle-mode", "/api/v1/playback/repeat-mode":
 		return backendtest.EndpointStatus
 	case "/api/v1/playback/volume":
 		return backendtest.EndpointVolume
@@ -272,6 +272,10 @@ func (d *driver) serve(method, path, v3 string, payload map[string]any) any {
 		return map[string]any{"status": "ok", "is_playing": d.playing}
 	case "/api/v1/playback/autoplay":
 		return map[string]any{"status": "ok", "value": false}
+	case "/api/v1/playback/shuffle-mode":
+		return map[string]any{"status": "ok", "value": 1}
+	case "/api/v1/playback/repeat-mode":
+		return map[string]any{"status": "ok", "value": 2}
 	case "/api/v1/playback/volume":
 		if method == http.MethodPost {
 			if v, ok := payload["volume"].(float64); ok {

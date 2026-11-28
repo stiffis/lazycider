@@ -155,6 +155,9 @@ func (c *Client) send(ctx context.Context, method, path string, payload []byte, 
 }
 
 func (c *Client) fetch(ctx context.Context, path string, limit int64, decode func([]byte) error) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
 	if err := c.tr.waitSettle(ctx); err != nil {
 		return 0, err
 	}
@@ -181,6 +184,9 @@ func (c *Client) fetch(ctx context.Context, path string, limit int64, decode fun
 }
 
 func (c *Client) push(ctx context.Context, path string, payload any, out *[]byte) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
 	b, err := json.Marshal(payload)
 	if err != nil {
 		return 0, err
@@ -204,6 +210,9 @@ func (c *Client) push(ctx context.Context, path string, payload any, out *[]byte
 }
 
 func (c *Client) amapi(ctx context.Context, path string, v any) (int64, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
 	b, err := json.Marshal(map[string]string{"path": path})
 	if err != nil {
 		return 0, err
@@ -268,7 +277,7 @@ func (c *Client) runV3(ctx context.Context, path string, v any) (int64, error) {
 		return err
 	})
 	if err != nil {
-		return n, c.fail(opRunV3, err)
+		return 0, c.fail(opRunV3, err)
 	}
 	return n, nil
 }

@@ -65,6 +65,8 @@ func (b *bridge) RoundTrip(r *http.Request) (*http.Response, error) {
 		return reply(200, `{"status":"ok","is_playing":true}`), nil
 	case key == "GET /api/v1/playback/volume":
 		return reply(200, `{"status":"ok","volume":0.5}`), nil
+	case key == "GET /api/v1/playback/autoplay":
+		return reply(200, `{"status":"ok","value":false}`), nil
 	case key == "GET /api/v1/playback/queue":
 		return reply(200, `[]`), nil
 	}

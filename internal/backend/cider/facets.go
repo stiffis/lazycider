@@ -68,35 +68,55 @@ func statusFromNowPlaying(np music.NowPlaying, at time.Time, want music.FieldMas
 		st.Known |= music.FieldShuffle
 	}
 	if want&music.FieldRepeat != 0 {
-		switch np.RepeatMode {
-		case 0:
-			st.Repeat = music.RepeatOff
-		case 1:
-			st.Repeat = music.RepeatOne
-		default:
-			st.Repeat = music.RepeatAll
-		}
+		st.Repeat = repeatMode(np.RepeatMode)
 		st.Known |= music.FieldRepeat
 	}
 	return st
 }
 
+const inferTol = time.Second
+
 func (a *Adapter) Status(ctx context.Context, req backend.StatusRequest) (music.Status, error) {
-	want := req.Want
-	np, err := a.c.NowPlaying(ctx)
-	at := a.clock.Now()
+	var st music.Status
+	err := a.c.tr.hold(ctx, prioPoll, func(ctx context.Context) error {
+		np, err := a.c.readNowPlaying(ctx)
+		if err != nil {
+			return err
+		}
+		st = statusFromNowPlaying(np, a.clock.Now(), req.Want)
+		a.secondary(ctx, &st, req)
+		return nil
+	})
 	if err != nil {
 		return music.Status{}, a.c.fail("status", err)
 	}
-	st := statusFromNowPlaying(np, at, want)
+	return st, nil
+}
+
+func (a *Adapter) inferState(st *music.Status, req backend.StatusRequest) bool {
+	e := req.Expect
+	if !a.infer || e == nil || !st.HasTrack || st.Track.Ref.ID == "" {
+		return false
+	}
+	if !e.Consistent(st.Track.Ref.ID, st.Position, st.ObservedAt, inferTol) {
+		return false
+	}
+	st.State = e.State
+	st.Known |= music.FieldState
+	st.Inferred |= music.FieldState
+	return true
+}
+
+func (a *Adapter) secondary(ctx context.Context, st *music.Status, req backend.StatusRequest) {
+	want := req.Want
 	if want&music.FieldAutoplay != 0 {
-		if v, err := a.c.Autoplay(ctx); err == nil {
+		if v, err := a.c.readAutoplay(ctx); err == nil {
 			st.Autoplay = v
 			st.Known |= music.FieldAutoplay
 		}
 	}
-	if want&music.FieldState != 0 {
-		if playing, err := a.c.IsPlaying(ctx); err == nil {
+	if want&music.FieldState != 0 && !a.inferState(st, req) {
+		if playing, err := a.c.readIsPlaying(ctx); err == nil {
 			switch {
 			case playing:
 				st.State = music.StatePlaying
@@ -109,12 +129,38 @@ func (a *Adapter) Status(ctx context.Context, req backend.StatusRequest) (music.
 		}
 	}
 	if want&music.FieldVolume != 0 {
-		if v, err := a.c.VolumePercent(ctx); err == nil {
+		if v, err := a.c.readVolume(ctx); err == nil {
 			st.Volume = v
 			st.Known |= music.FieldVolume
 		}
 	}
-	return st, nil
+	if st.HasTrack {
+		return
+	}
+	if want&music.FieldShuffle != 0 {
+		st.Known &^= music.FieldShuffle
+		if v, err := a.c.readMode(ctx, "/api/v1/playback/shuffle-mode"); err == nil {
+			st.Shuffle = v != 0
+			st.Known |= music.FieldShuffle
+		}
+	}
+	if want&music.FieldRepeat != 0 {
+		st.Known &^= music.FieldRepeat
+		if v, err := a.c.readMode(ctx, "/api/v1/playback/repeat-mode"); err == nil {
+			st.Repeat = repeatMode(v)
+			st.Known |= music.FieldRepeat
+		}
+	}
+}
+
+func repeatMode(v int) music.RepeatMode {
+	switch v {
+	case 0:
+		return music.RepeatOff
+	case 1:
+		return music.RepeatOne
+	}
+	return music.RepeatAll
 }
 
 func (a *Adapter) PlayPause(ctx context.Context) error { return a.c.PlayPause(ctx) }
@@ -126,28 +172,22 @@ func (a *Adapter) Previous(ctx context.Context) error { return a.c.Previous(ctx)
 func clampPercent(p int) int { return max(0, min(100, p)) }
 
 func (a *Adapter) AdjustVolume(ctx context.Context, delta int) (int, error) {
-	if err := ctx.Err(); err != nil {
-		return 0, a.c.fail("volume", err)
-	}
-	a.volMu.Lock()
-	defer a.volMu.Unlock()
-	current, err := a.c.VolumePercent(ctx)
+	var target int
+	err := a.c.tr.hold(ctx, prioControl, func(ctx context.Context) error {
+		current, err := a.c.readVolume(ctx)
+		if err != nil {
+			return err
+		}
+		target = clampPercent(current + delta)
+		return a.c.writeVolume(ctx, target)
+	})
 	if err != nil {
-		return 0, a.c.fail("volume", err)
-	}
-	target := clampPercent(current + delta)
-	if err := a.c.SetVolumePercent(ctx, target); err != nil {
 		return 0, a.c.fail("volume", err)
 	}
 	return target, nil
 }
 
 func (a *Adapter) SetVolume(ctx context.Context, percent int) (int, error) {
-	if err := ctx.Err(); err != nil {
-		return 0, a.c.fail("volume", err)
-	}
-	a.volMu.Lock()
-	defer a.volMu.Unlock()
 	target := clampPercent(percent)
 	if err := a.c.SetVolumePercent(ctx, target); err != nil {
 		return 0, a.c.fail("volume", err)

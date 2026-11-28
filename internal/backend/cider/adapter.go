@@ -1,8 +1,6 @@
 package cider
 
 import (
-	"sync"
-
 	"github.com/stiffis/lazycider/internal/backend"
 	"github.com/stiffis/lazycider/internal/caps"
 	"github.com/stiffis/lazycider/internal/clock"
@@ -16,7 +14,7 @@ const (
 type Adapter struct {
 	c      *Client
 	clock  clock.Clock
-	volMu  sync.Mutex
+	infer  bool
 	facets backend.Facets
 }
 
