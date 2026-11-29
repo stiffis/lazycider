@@ -133,11 +133,10 @@ func TestInvariantV2_S15_UpNextCursorFollowsTheItemWhenTheQueueGrows(t *testing.
 			t.Fatalf("j j in Up Next did not select the third item:\n%s", ansi.Strip(s.view()))
 		}
 		growth.added.Store(true)
-		before := fake.snapshot()["GET /api/v1/playback/queue"]
 		results := make(chan tea.Msg)
 		pending := 0
 		deadline := time.Now().Add(30 * time.Second)
-		for fake.snapshot()["GET /api/v1/playback/queue"] == before && time.Now().Before(deadline) {
+		for !strings.Contains(s.view(), "Inserted next") && time.Now().Before(deadline) {
 			for _, c := range s.takeTimers() {
 				pending++
 				go func(c tea.Cmd) { results <- c() }(c)
