@@ -23,6 +23,7 @@ func (a *App) onLoaded(e event.StateLoaded) {
 		return
 	}
 	a.loaded = true
+	a.bootConfig()
 	a.restoreUI(e.Snapshot.UI)
 	a.startServices()
 }

@@ -8,6 +8,10 @@ const (
 	CoreUnknownCommand
 	CoreBackendUnavailable
 	CoreStateUnsafe
+	CoreStateReplace
+	CoreStateNewer
+	CoreStateSaveFailed
+	CoreSaveLocked
 )
 
 func coreNames() []string {
@@ -19,5 +23,9 @@ func coreNames() []string {
 		CoreUnknownCommand & areaMask:     "core.unknown_command",
 		CoreBackendUnavailable & areaMask: "core.backend_unavailable",
 		CoreStateUnsafe & areaMask:        "core.state_unsafe",
+		CoreStateReplace & areaMask:       "core.state_replace",
+		CoreStateNewer & areaMask:         "core.state_newer",
+		CoreStateSaveFailed & areaMask:    "core.state_save_failed",
+		CoreSaveLocked & areaMask:         "core.save_locked",
 	}
 }

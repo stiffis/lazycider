@@ -1,0 +1,183 @@
+=== frame 1: page ===
+ Settings                                                                                                                                                                 config.json · not created yet 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+█▾ Appearance                                                                                                                                                                                           
+     Theme mode ................  light                                                                                                                                            [env LAZYCIDER_THEME]
+     Palette family ............  gruvbox                                                                                                                                   [env LAZYCIDER_THEME_FAMILY]
+     Background ................  terminal                                                                                                                                                              
+     Artwork ...................  blocks                                                                                                                                         [env LAZYCIDER_ARTWORK]
+     Artwork cache (MB) ........  64                                                                                                                                                                    
+ ▾ Language                                                                                                                                                                                             
+     Language ..................  en                                                                                                                                                [env LAZYCIDER_LANG]
+ ▾ Playback source                                                                                                                                                                                      
+     Backend ...................  Cider                                                                                                                                                                 
+ ▾ Cider connection                                                                                                                                                                                     
+     API base ..................  localhost:10767                                                                                                                                                       
+     API token .................  set · env                                                                                                                                                             
+     Token header ..............  apptoken                                                                                                                                                              
+     Storefront ................  us                                                                                                                                              [env CIDER_STOREFRONT]
+     CA file ...................                                                                                                                                                                        
+ ▾ Lyrics                                                                                                                                                                                               
+     1  Cider ..................  ✓                                                                                                                                                                     
+     2  LRCLIB .................  ✓                  sends artist and title to lrclib.net                                                                                                               
+     3  lyrics.ovh .............  ✓                  sends artist and title to api.lyrics.ovh                                                                                                           
+ ▾ Polling                                                                                                                                                                                              
+     Profile ...................  normal                                                                                                                                                                
+     When unfocused ............  saver                                                                                                                                                                 
+ ▾ Layout                                                                                                                                                                                               
+     Sidebar width .............  auto                                                                                                                                                                  
+     Right panel width .........  auto                                                                                                                                                                  
+     Search box ................  on                                                                                                                                                                    
+     Cover pane ................  on                                                                                                                                                                    
+        appleMusic .............  ✓                                                                                                                                                                     
+        library ................  ✓                                                                                                                                                                     
+        pins ...................  ✓                                                                                                                                                                     
+        appleMusicPlaylists ....  ✓                                                                                                                                                                     
+        playlists ..............  ✓                                                                                                                                                                     
+ ▾ Keys                                                                                                                                                                                                 
+     Key timeout (ms) ..........  1000                                                                                                                                                                  
+     Which-key popup ...........  on                                                                                                                                                                    
+     Legacy key hints ..........  on                                                                                                                                                                    
+     Clipboard .................  osc52                                                                                                                                                                 
+     Ignore case ...............  on                                                                                                                                                                    
+     Smart case ................  on                                                                                                                                                                    
+     Wrap search ...............  on                                                                                                                                                                    
+     Highlight matches .........  on                                                                                                                                                                    
+     Incremental search ........  on                                                                                                                                                                    
+ ▸ Diagnostics                                                                                                                                                                                          
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+ h/l change  i edit  Enter apply  dd reset  za fold  q close                                                                                                                                            
+=== frame 2: walk to Cider connection ===
+ Settings                                                                                                                                                                 config.json · not created yet 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▾ Appearance                                                                                                                                                                                           
+     Theme mode ................  light                                                                                                                                            [env LAZYCIDER_THEME]
+     Palette family ............  gruvbox                                                                                                                                   [env LAZYCIDER_THEME_FAMILY]
+     Background ................  terminal                                                                                                                                                              
+     Artwork ...................  blocks                                                                                                                                         [env LAZYCIDER_ARTWORK]
+     Artwork cache (MB) ........  64                                                                                                                                                                    
+ ▾ Language                                                                                                                                                                                             
+     Language ..................  en                                                                                                                                                [env LAZYCIDER_LANG]
+ ▾ Playback source                                                                                                                                                                                      
+     Backend ...................  Cider                                                                                                                                                                 
+█▾ Cider connection                                                                                                                                                                                     
+     API base ..................  localhost:10767                                                                                                                                                       
+     API token .................  set · env                                                                                                                                                             
+     Token header ..............  apptoken                                                                                                                                                              
+     Storefront ................  us                                                                                                                                              [env CIDER_STOREFRONT]
+     CA file ...................                                                                                                                                                                        
+ ▾ Lyrics                                                                                                                                                                                               
+     1  Cider ..................  ✓                                                                                                                                                                     
+     2  LRCLIB .................  ✓                  sends artist and title to lrclib.net                                                                                                               
+     3  lyrics.ovh .............  ✓                  sends artist and title to api.lyrics.ovh                                                                                                           
+ ▾ Polling                                                                                                                                                                                              
+     Profile ...................  normal                                                                                                                                                                
+     When unfocused ............  saver                                                                                                                                                                 
+ ▾ Layout                                                                                                                                                                                               
+     Sidebar width .............  auto                                                                                                                                                                  
+     Right panel width .........  auto                                                                                                                                                                  
+     Search box ................  on                                                                                                                                                                    
+     Cover pane ................  on                                                                                                                                                                    
+        appleMusic .............  ✓                                                                                                                                                                     
+        library ................  ✓                                                                                                                                                                     
+        pins ...................  ✓                                                                                                                                                                     
+        appleMusicPlaylists ....  ✓                                                                                                                                                                     
+        playlists ..............  ✓                                                                                                                                                                     
+ ▾ Keys                                                                                                                                                                                                 
+     Key timeout (ms) ..........  1000                                                                                                                                                                  
+     Which-key popup ...........  on                                                                                                                                                                    
+     Legacy key hints ..........  on                                                                                                                                                                    
+     Clipboard .................  osc52                                                                                                                                                                 
+     Ignore case ...............  on                                                                                                                                                                    
+     Smart case ................  on                                                                                                                                                                    
+     Wrap search ...............  on                                                                                                                                                                    
+     Highlight matches .........  on                                                                                                                                                                    
+     Incremental search ........  on                                                                                                                                                                    
+ ▸ Diagnostics                                                                                                                                                                                          
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+ h/l change  i edit  Enter apply  dd reset  za fold  q close                                                                                                                                            
+=== frame 3: editor open on the CA file ===
+ Settings                                                                                                                                                                 config.json · not created yet 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▾ Appearance                                                                                                                                                                                           
+     Theme mode ................  light                                                                                                                                            [env LAZYCIDER_THEME]
+     Palette family ............  gruvbox                                                                                                                                   [env LAZYCIDER_THEME_FAMILY]
+     Background ................  terminal                                                                                                                                                              
+     Artwork ...................  blocks                                                                                                                                         [env LAZYCIDER_ARTWORK]
+     Artwork cache (MB) ........  64                                                                                                                                                                    
+ ▾ Language                                                                                                                                                                                             
+     Language ..................  en                                                                                                                                                [env LAZYCIDER_LANG]
+ ▾ Playback source                                                                                                                                                                                      
+     Backend ...................  Cider                                                                                                                                                                 
+ ▾ Cider connection                                                                                                                                                                                     
+     API base ..................  localhost:10767                                                                                                                                                       
+     API token .................  set · env                                                                                                                                                             
+     Token header ..............  apptoken                                                                                                                                                              
+     Storefront ................  us                                                                                                                                              [env CIDER_STOREFRONT]
+█    CA file ...................  ▏                                                                                                                                                                     
+ ▾ Lyrics                                                                                                                                                                                               
+     1  Cider ..................  ✓                                                                                                                                                                     
+     2  LRCLIB .................  ✓                  sends artist and title to lrclib.net                                                                                                               
+     3  lyrics.ovh .............  ✓                  sends artist and title to api.lyrics.ovh                                                                                                           
+ ▾ Polling                                                                                                                                                                                              
+     Profile ...................  normal                                                                                                                                                                
+     When unfocused ............  saver                                                                                                                                                                 
+ ▾ Layout                                                                                                                                                                                               
+     Sidebar width .............  auto                                                                                                                                                                  
+     Right panel width .........  auto                                                                                                                                                                  
+     Search box ................  on                                                                                                                                                                    
+     Cover pane ................  on                                                                                                                                                                    
+        appleMusic .............  ✓                                                                                                                                                                     
+        library ................  ✓                                                                                                                                                                     
+        pins ...................  ✓                                                                                                                                                                     
+        appleMusicPlaylists ....  ✓                                                                                                                                                                     
+        playlists ..............  ✓                                                                                                                                                                     
+ ▾ Keys                                                                                                                                                                                                 
+     Key timeout (ms) ..........  1000                                                                                                                                                                  
+     Which-key popup ...........  on                                                                                                                                                                    
+     Legacy key hints ..........  on                                                                                                                                                                    
+     Clipboard .................  osc52                                                                                                                                                                 
+     Ignore case ...............  on                                                                                                                                                                    
+     Smart case ................  on                                                                                                                                                                    
+     Wrap search ...............  on                                                                                                                                                                    
+     Highlight matches .........  on                                                                                                                                                                    
+     Incremental search ........  on                                                                                                                                                                    
+ ▸ Diagnostics                                                                                                                                                                                          
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+ backend.cider.caFile · Enter apply  Esc keep draft  C-u clear                                                                                                                                          
+ h/l change  i edit  Enter apply  dd reset  za fold  q close                                                                                                                                            

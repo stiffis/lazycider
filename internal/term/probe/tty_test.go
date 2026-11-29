@@ -1,6 +1,10 @@
 package probe
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"time"
+)
 
 func TestParseReadsBackgroundPaletteAndNotify(t *testing.T) {
 	reply := "\x1b]11;rgb:2828/2828/2828\x1b\\\x1b]10;rgb:eb/db/b2\x07" +
@@ -46,5 +50,30 @@ func TestLightBackgroundAndColorFGBG(t *testing.T) {
 	}
 	if r := FromEnv(func(string) string { return "" }); !r.Dark || r.Source != SourceDefault {
 		t.Fatalf("default: %+v", r)
+	}
+}
+
+func TestTERM08_ProbeIsSkippedWithoutATerminalAndOnOptOut(t *testing.T) {
+	for _, env := range []map[string]string{
+		{"TERM": "xterm-256color", "LAZYCIDER_TERM_PROBE": "off"},
+		{"TERM": "dumb"},
+		{"TERM": "xterm-256color", "NO_COLOR": "1"},
+		{"TERM": ""},
+	} {
+		start := time.Now()
+		r := Run(func(k string) string { return env[k] }, Budget)
+		if r.Ran || time.Since(start) > Budget {
+			t.Errorf("%v: ran=%v after %v", env, r.Ran, time.Since(start))
+		}
+	}
+}
+
+func TestTERM08_QueryEndsWithTheDA1Sentinel(t *testing.T) {
+	q := Query()
+	if !strings.HasSuffix(q, "\x1b[c") || !strings.Contains(q, "\x1b]11;?") || !strings.Contains(q, "\x1b[?2031$p") {
+		t.Fatalf("query %q", q)
+	}
+	if Budget > 150*time.Millisecond {
+		t.Fatalf("budget %v", Budget)
 	}
 }

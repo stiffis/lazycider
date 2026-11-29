@@ -1,0 +1,39 @@
+=== frame 1: page ===
+ Settings                     config.json · not created yet 
+────────────────────────────────────────────────────────────
+█▾ Appearance                                               
+     Theme mode ..........  system                     [env]
+     Palette family ......  terminal           inherits ter…
+     Background ..........  terminal                        
+     Artwork .............  blocks                     [env]
+     Artwork cache (MB) ..  64                              
+ ▾ Language                                                 
+     Language ............  en                         [env]
+                                                            
+ h/l change  i edit  Enter apply  dd reset  za fold  q close
+=== frame 2: walk to Cider connection ===
+ Settings                     config.json · not created yet 
+────────────────────────────────────────────────────────────
+     Background ..........  terminal                        
+     Artwork .............  blocks                     [env]
+     Artwork cache (MB) ..  64                              
+ ▾ Language                                                 
+     Language ............  en                         [env]
+ ▾ Playback source                                          
+     Backend .............  Cider                           
+█▾ Cider connection                                         
+                                                            
+ h/l change  i edit  Enter apply  dd reset  za fold  q close
+=== frame 3: editor open on the CA file ===
+ Settings                     config.json · not created yet 
+────────────────────────────────────────────────────────────
+ ▾ Playback source                                          
+     Backend .............  Cider                           
+ ▾ Cider connection                                         
+     API base ............  localhost:10767                 
+     API token ...........  set · env                       
+     Token header ........  apptoken                        
+     Storefront ..........  us                         [env]
+█    CA file .............  ▏                               
+ backend.cider.caFile · Enter apply  Esc keep draft  C-u cl…
+ h/l change  i edit  Enter apply  dd reset  za fold  q close

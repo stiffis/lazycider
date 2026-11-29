@@ -2,19 +2,63 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/term"
+
+	"github.com/stiffis/lazycider/internal/secret"
 	"github.com/stiffis/lazycider/internal/term/kitty"
+	"github.com/stiffis/lazycider/internal/term/probe"
+	"github.com/stiffis/lazycider/internal/term/ttyin"
 	"github.com/stiffis/lazycider/internal/tui"
 )
 
-func main() {
-	p := tea.NewProgram(tui.NewModel(), tea.WithAltScreen())
-	_, err := p.Run()
+const (
+	schemeReportsOff = "\x1b[?2031l"
+	exposedWarning   = "lazycider: the Cider token was readable by other users; regenerate it in Cider\n"
+)
+
+type session struct {
+	stores stores
+	probe  probe.Result
+	in     *ttyin.Filter
+}
+
+func prepare(getenv func(string) string) session {
+	s := session{stores: loadStores(getenv)}
+	s.probe = probe.Run(getenv, probe.Budget)
+	lipgloss.SetHasDarkBackground(s.probe.Dark)
+	s.in = ttyin.New(os.Stdin, nil)
+	return s
+}
+
+func finish(out io.Writer, s session, tty bool) {
 	_ = kitty.Clear()
+	if tty {
+		_, _ = io.WriteString(out, schemeReportsOff)
+	}
+}
+
+func warnings(errOut io.Writer, s session) {
+	if s.stores.secrets.Has(secret.ProblemExposed) {
+		_, _ = io.WriteString(errOut, exposedWarning)
+	}
+}
+
+func main() { os.Exit(run()) }
+
+func run() int {
+	s := prepare(os.Getenv)
+	p := tea.NewProgram(tui.NewModel(), tea.WithAltScreen(), tea.WithReportFocus(), tea.WithInput(s.in))
+	_, err := p.Run()
+	finish(os.Stdout, s, term.IsTerminal(os.Stdout.Fd()))
+	warnings(os.Stderr, s)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }

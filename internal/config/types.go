@@ -185,6 +185,7 @@ type Effective struct {
 	EnvName  map[Path]string
 	Warnings []Warning
 	File     FileStatus
+	NoColor  bool
 }
 
 func (e *Effective) SourceOf(p Path) Source {

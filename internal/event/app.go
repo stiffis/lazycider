@@ -22,6 +22,37 @@ const (
 	KindBackendSwapped
 	KindVisibilityChanged
 	KindNotice
+	KindConfirmRequested
+	KindTokenChanged
+)
+
+const (
+	NoticeConfirmSendToken = i18n.SettingsConfirmSendToken
+	NoticeConfirmReplace   = i18n.SettingsConfirmReplace
+	NoticeKeptBase         = i18n.SettingsKeptBase
+	NoticeEnvLocked        = i18n.SettingsErrEnvLocked
+	NoticeInvalid          = i18n.SettingsErrInvalid
+	NoticeReadOnly         = i18n.SettingsErrReadOnly
+	NoticeSaveFailed       = i18n.SettingsErrSaveFailed
+	NoticeApplied          = i18n.SettingsApplied
+	NoticeBackendMissing   = i18n.SettingsWarnBackendMissing
+	NoticeTokenExposed     = i18n.BackendTokenExposed
+	NoticeTokenWithheld    = i18n.BackendTokenWithheld
+	NoticeBackendSwitched  = i18n.BackendSwitched
+	NoticeDisconnected     = i18n.BackendDisconnected
+	NoticeStateUnsafe      = i18n.CoreStateUnsafe
+	NoticeStateReplace     = i18n.CoreStateReplace
+	NoticeStateNewer       = i18n.CoreStateNewer
+	NoticeStateSaveFailed  = i18n.CoreStateSaveFailed
+)
+
+type TokenSource uint8
+
+const (
+	TokenNone TokenSource = iota
+	TokenEnv
+	TokenEnvFile
+	TokenSecrets
 )
 
 type LayoutPrefs struct {
@@ -88,6 +119,18 @@ type Notice struct {
 	TTL      time.Duration
 }
 
+type ConfirmRequested struct {
+	Source string
+	Token  uint64
+	Key    i18n.Key
+	Args   []string
+}
+
+type TokenChanged struct {
+	Source   TokenSource
+	Withheld bool
+}
+
 func (StateLoaded) Kind() Kind            { return KindStateLoaded }
 func (StateSaved) Kind() Kind             { return KindStateSaved }
 func (ConfigChanged) Kind() Kind          { return KindConfigChanged }
@@ -99,3 +142,5 @@ func (CapsChanged) Kind() Kind            { return KindCapsChanged }
 func (BackendSwapped) Kind() Kind         { return KindBackendSwapped }
 func (VisibilityChanged) Kind() Kind      { return KindVisibilityChanged }
 func (Notice) Kind() Kind                 { return KindNotice }
+func (ConfirmRequested) Kind() Kind       { return KindConfirmRequested }
+func (TokenChanged) Kind() Kind           { return KindTokenChanged }
