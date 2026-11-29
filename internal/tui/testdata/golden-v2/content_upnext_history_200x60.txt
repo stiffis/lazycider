@@ -1,0 +1,61 @@
+=== frame 1: history tab ===
+transport                                                                                                                                                                                               
+──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
+ ⌕ Search                  g/ │navbar                                                                                                                    │ «Queue 11»  History                        ∞ 
+▌▾ Apple Music                │ Pinned Items                                                                                                             │      사랑하기 때문에                         
+▎  Home                       │ :pin pins a page                                                                                                         │      Junko Ohashi                       3:39 
+ ▾ Pins                       │                                                                                                                          │ ◆    Ride on Time                            
+   :pin pins a page           │                                                                                                                          │      Tomoko Aran                        4:32 
+                              │                                                                                                                          │ ◆    La flor de la canela                    
+                              │                                                                                                                          │      Earth, Wind & Fire                 5:25 
+                              │                                                                                                                          │ ◆    Sweet Memories                          
+                              │                                                                                                                          │      Taeko Ohnuki                       3:18 
+                              │                                                                                                                          │ ◆    September                               
+                              │                                                                                                                          │      Los Shapis                         4:11 
+                              │                                                                                                                          │ ◆    青い珊瑚礁                              
+                              │                                                                                                                          │      Antônio Carlos Jobim               5:04 
+                              │                                                                                                                          │ ◆    Água de beber                           
+                              │                                                                                                                          │      유재하                             2:57 
+                              │                                                                                                                          │ ◆    Plastic Love                            
+                              │                                                                                                                          │      Mariya Takeuchi                    3:50 
+                              │                                                                                                                          │ ◆    夜に駆ける                              
+                              │                                                                                                                          │      Miki Matsubara                     4:43 
+                              │                                                                                                                          │ ◆    El cóndor pasa                          
+                              │                                                                                                                          │      Tatsuro Yamashita                  2:36 
+                              │                                                                                                                          │ ◆    Fly-Day Chinatown                       
+                              │                                                                                                                          │      YOASOBI                            3:29 
+                              │                                                                                                                          │ ∞ then similar songs                         
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+                              │                                                                                                                          │                                              
+──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
+bottombar                                                                                                                                                                                               
+statusline                                                                                                                                                                                              

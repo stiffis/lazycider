@@ -13,9 +13,9 @@ import (
 )
 
 func newHome(d Deps, r intent.Route) comp.Component      { return home.New(d.Env) }
-func newGrid(d Deps, r intent.Route) comp.Component      { return grid.New(d.Env) }
-func newTracklist(d Deps, r intent.Route) comp.Component { return tracklist.New(d.Env) }
-func newSearch(d Deps, r intent.Route) comp.Component    { return search.New(d.Env) }
+func newGrid(d Deps, r intent.Route) comp.Component      { return grid.ForRoute(d.Env, r) }
+func newTracklist(d Deps, r intent.Route) comp.Component { return tracklist.ForRoute(d.Env, r) }
+func newSearch(d Deps, r intent.Route) comp.Component    { return search.ForRoute(d.Env, r) }
 func newSettings(d Deps, r intent.Route) comp.Component  { return settings.New(d.Env) }
 
 func Registry() []Spec {

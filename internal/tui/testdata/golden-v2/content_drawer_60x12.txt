@@ -1,0 +1,13 @@
+=== frame 1: sidebar drawer ===
+navbar                                                      
+ Pinned Items                                               
+ :pin pins a page                                           
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   
