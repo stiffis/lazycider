@@ -86,7 +86,11 @@ func NewEngine(d Deps) *Engine {
 
 func (e *Engine) Effective() *config.Effective { return e.eff }
 
+func (e *Engine) ID() svc.ID { return svc.Settings }
+
 func (e *Engine) Backend() backend.Backend { return e.cur }
+
+func (e *Engine) SetInitialBackend(b backend.Backend) { e.cur = b }
 
 func notice(sev event.Severity, key event.Notice, args ...string) event.Notice {
 	key.Source, key.Severity, key.Args = source, sev, args
@@ -308,6 +312,7 @@ func Options(eff *config.Effective) map[string]string {
 		"apiBase":     s.Backend.Cider.APIBase,
 		"tokenHeader": config.Format(s, config.PathCiderTokenHeader),
 		"storefront":  s.Backend.Cider.Storefront,
+		"caFile":      s.Backend.Cider.CAFile,
 	}
 }
 

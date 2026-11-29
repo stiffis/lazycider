@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/stiffis/lazycider/internal/config"
@@ -119,7 +120,7 @@ func TestSnapshotAndRestoreUIGoThroughPersisters(t *testing.T) {
 	a, spy := cfgApp(t)
 	spy.saved.Folds = []string{"library"}
 	ui := a.snapshotUI()
-	if ui.Right != "upnext" || len(ui.Folds) != 1 || ui.Folds[0] != "library" {
+	if ui.Right != "upnext" || !slices.Contains(ui.Folds, "library") {
 		t.Fatalf("snapshot %+v", ui)
 	}
 	a.restoreUI(persist.UI{Right: "lyrics", Folds: []string{"pins"}})

@@ -9,6 +9,7 @@ import (
 	"github.com/stiffis/lazycider/internal/svc"
 	"github.com/stiffis/lazycider/internal/svc/artsvc"
 	"github.com/stiffis/lazycider/internal/svc/playback"
+	"github.com/stiffis/lazycider/internal/text"
 	"github.com/stiffis/lazycider/internal/tui/comp"
 	"github.com/stiffis/lazycider/internal/ui/layout"
 )
@@ -23,10 +24,14 @@ func (a *App) dispatch(in intent.Intent) {
 	case intent.Back:
 		if c, ok := a.router.Back(max(in.N, 1)); ok {
 			a.navigate(c)
+			route, _ := a.router.Current()
+			a.load(route)
 		}
 	case intent.Forward:
 		if c, ok := a.router.Forward(max(in.N, 1)); ok {
 			a.navigate(c)
+			route, _ := a.router.Current()
+			a.load(route)
 		}
 	case intent.Search:
 		a.navigate(a.router.Open(intent.Route{Page: intent.PageSearch, Query: in.Text}))
@@ -79,6 +84,7 @@ func (a *App) quit(q intent.Quit) {
 		a.cmds = append(a.cmds, a.quitCmd())
 		return
 	}
+	a.per.SetUI(a.snapshotUI())
 	out := a.per.SaveAndQuit()
 	if out.Cmd == nil && len(out.Events) == 0 {
 		out.Events = []event.Event{event.StateSaved{Quit: true}}
@@ -94,8 +100,19 @@ func (a *App) navigate(c comp.Component) {
 	if rs, ok := c.(comp.Resizer); ok && a.lay.Visible(layout.RegPage) {
 		rs.Resize(&a.env, a.box(layout.RegPage))
 	}
+	a.announceRoute()
+}
+
+func (a *App) announceRoute() {
 	rt, _ := a.router.Current()
-	a.pump(svc.Out{Events: []event.Event{event.RouteChanged{Route: rt, CanBack: a.router.CanBack(), CanForward: a.router.CanForward()}}})
+	var title string
+	if spec, ok := a.router.spec(rt.Page); ok {
+		title = a.env.Text.T(spec.Title)
+	}
+	if rt.Page == intent.PageSearch && rt.Query != "" {
+		title += " · " + text.Clean(rt.Query, text.MaxName)
+	}
+	a.pump(svc.Out{Events: []event.Event{event.RouteChanged{Route: rt, Title: title, CanBack: a.router.CanBack(), CanForward: a.router.CanForward()}}})
 }
 
 func (a *App) load(rt intent.Route) {
@@ -117,7 +134,7 @@ func (a *App) load(rt intent.Route) {
 	case intent.PageSongs:
 		a.pump(a.lib.LoadSongs(""))
 	case intent.PagePlaylist, intent.PageAlbum, intent.PageArtist:
-		if rt.Ref.Origin == music.OriginLibrary {
+		if rt.Ref.Origin == music.OriginLibrary || (rt.Ref.Origin == music.OriginLocal && rt.Page == intent.PagePlaylist) {
 			a.pump(a.lib.Open(rt.Ref))
 		} else {
 			a.pump(a.cat.Open(rt.Ref))
@@ -126,6 +143,9 @@ func (a *App) load(rt intent.Route) {
 		if rt.Query != "" {
 			a.pump(a.cat.Search(rt.Query))
 		}
+	case intent.PageSettings:
+		a.pump(a.set.Announce())
+		a.relayout()
 	}
 }
 

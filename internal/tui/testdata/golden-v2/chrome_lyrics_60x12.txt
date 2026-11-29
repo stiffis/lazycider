@@ -1,7 +1,7 @@
 === frame 1: Lyrics toggle active ===
- ≡ ‹ ›                                             Lyrics › 
-home                                                        
-                                                            
+ ≡ ‹ ›  Home                                       Lyrics › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             

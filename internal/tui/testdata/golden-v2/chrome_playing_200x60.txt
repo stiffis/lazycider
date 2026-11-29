@@ -1,47 +1,47 @@
 === frame 1: playing, Up Next open ===
  ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                                                                                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
 ──────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────────────────────
-sidebar                       │ ‹ ›                                                                                                                      │                                              
-                              │home                                                                                                                      │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │──────────────────────────────────────────────
-                              │                                                                                                                          │upnext                                        
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
+ ⌕ Search                  g/ │ ‹ ›  Home                                                                                                                │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+ ▾ Apple Music                │ Pinned Items                                                                                                             │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+▎  Home                       │ :pin pins a page                                                                                                         │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+ ▾ Pins                       │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   :pin pins a page           │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+ ▾ Playlists               30 │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+▌  Favoritos ★                │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   深夜の散歩                 │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   東京ナイトドライブ         │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   서울 시티팝                │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Café con leche             │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Ñandú cumbia               │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Ελληνικό καλοκαίρι         │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Русский рок                │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   中文流行 精选              │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Lo-fi para estudiar        │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Huayno de Huancayo         │                                                                                                                          │──────────────────────────────────────────────
+   Música criolla             │                                                                                                                          │ «Queue 11»  History                        ∞ 
+   City pop 80s               │                                                                                                                          │▌     사랑하기 때문에                         
+   🌙 Noche tranquila         │                                                                                                                          │▌     Junko Ohashi                       3:39 
+   Rock en español            │                                                                                                                          │ ◆    Ride on Time                            
+   Jazz ・ ジャズ             │                                                                                                                          │      Tomoko Aran                        4:32 
+   Synthwave ▲                │                                                                                                                          │ ◆    La flor de la canela                    
+   Bossa nova                 │                                                                                                                          │      Earth, Wind & Fire                 5:25 
+   Clásicos de los 70         │                                                                                                                          │ ◆    Sweet Memories                          
+   Anime OST アニメ           │                                                                                                                          │      Taeko Ohnuki                       3:18 
+   K-pop 케이팝               │                                                                                                                          │ ◆    September                               
+   Indie peruano              │                                                                                                                          │      Los Shapis                         4:11 
+   Chicha psicodélica         │                                                                                                                          │ ◆    青い珊瑚礁                              
+   Ｖａｐｏｒｗａｖｅ 全角    │                                                                                                                          │      Antônio Carlos Jobim               5:04 
+   Música para programar      │                                                                                                                          │ ◆    Água de beber                           
+   Baladas                    │                                                                                                                          │      유재하                             2:57 
+   Salsa brava                │                                                                                                                          │ ◆    Plastic Love                            
+   Ambient 環境音楽           │                                                                                                                          │      Mariya Takeuchi                    3:50 
+   A very long playlist name… │                                                                                                                          │ ◆    夜に駆ける                              
+   Último                     │                                                                                                                          │      Miki Matsubara                     4:43 
+                              │                                                                                                                          │ ◆    El cóndor pasa                          
+                              │                                                                                                                          │      Tatsuro Yamashita                  2:36 
+                              │                                                                                                                          │ ◆    Fly-Day Chinatown                       
+                              │                                                                                                                          │      YOASOBI                            3:29 
+                              │                                                                                                                          │ ∞ then similar songs                         
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              

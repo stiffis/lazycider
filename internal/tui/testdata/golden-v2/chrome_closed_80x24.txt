@@ -1,25 +1,25 @@
 === frame 1: right panel closed ===
  ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics     Up Next  
-sidebar             │ ‹ ›                                                       
-                    │home                                                       
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
-                    │                                                           
+ ⌕ Search        g/ │ ‹ ›  Home                                                 
+   :pin pins a page │ Pinned Items                                              
+ ▾ Playlists     30 │ :pin pins a page                                          
+▌  Favoritos ★      │                                                           
+   深夜の散歩       │                                                           
+   東京ナイトドラ…  │                                                           
+   서울 시티팝      │                                                           
+   Café con leche   │                                                           
+   Ñandú cumbia     │                                                           
+   Ελληνικό καλοκα… │                                                           
+   Русский рок      │                                                           
+   中文流行 精选    │                                                           
+   Lo-fi para estu… │                                                           
+   Huayno de Huanc… │                                                           
+   Música criolla   │                                                           
+   City pop 80s     │                                                           
+   🌙 Noche tranqu… │                                                           
+   Rock en español  │                                                           
+   Jazz ・ ジャズ   │                                                           
+   Synthwave ▲      │                                                           
+   Bossa nova       │                                                           
  ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
                                                                        ● Cider  

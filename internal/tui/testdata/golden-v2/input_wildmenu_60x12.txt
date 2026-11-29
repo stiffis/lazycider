@@ -1,6 +1,7 @@
 === frame 1: :set backg<Tab> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -9,11 +10,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :set background                        ● Cider  0:42/4:23  
 === frame 2: =<Tab> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -22,11 +23,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :set background=dark                   ● Cider  0:42/4:23  
 === frame 3: <Tab> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -35,11 +36,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :set background=light                  ● Cider  0:42/4:23  
 === frame 4: <S-Tab> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -48,5 +49,4 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :set background=dark                   ● Cider  0:42/4:23  

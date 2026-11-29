@@ -1,6 +1,6 @@
 === frame 1: no lyrics found ===
-transport                                                                       
-navbar                                               │ Lyrics                   
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65   ▐ Lyrics ▌   Up Next  
+ ≡ ‹ ›  Home                                         │ Lyrics                   
  Pinned Items                                        │                          
  :pin pins a page                                    │                          
                                                      │                          
@@ -9,23 +9,23 @@ navbar                                               │ Lyrics
                                                      │                          
                                                      │                          
                                                      │                          
+                                                     │     No lyrics found      
                                                      │                          
-                                                     │   Looking for lyrics…    
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
+                                                     │  tried backend, lrclib   
+                                                     │         R retry          
                                                      │                          
                                                      │                          
                                                      │                          
                                                      │                          
                                                      │                          
                                                      │                          
-bottombar                                                                       
-statusline                                                                      
+                                                     │                          
+                                                     │                          
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  
 === frame 2: lyrics focused ===
-transport                                                                       
-navbar                                               │ Lyrics                   
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65   ▐ Lyrics ▌   Up Next  
+ ≡ ‹ ›  Home                                         │ Lyrics                   
  Pinned Items                                        │                          
  :pin pins a page                                    │                          
                                                      │                          
@@ -34,17 +34,17 @@ navbar                                               │ Lyrics
                                                      │                          
                                                      │                          
                                                      │                          
+                                                     │     No lyrics found      
                                                      │                          
-                                                     │   Looking for lyrics…    
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
+                                                     │  tried backend, lrclib   
+                                                     │         R retry          
                                                      │                          
                                                      │                          
                                                      │                          
                                                      │                          
                                                      │                          
                                                      │                          
-bottombar                                                                       
-statusline                                                                      
+                                                     │                          
+                                                     │                          
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  

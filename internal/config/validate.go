@@ -133,6 +133,12 @@ func allIn(v, extra string) bool {
 }
 
 func validAddress(p Path, v string) (string, error) {
+	if v == "" {
+		return "", nil
+	}
+	if strings.HasPrefix(v, "@") && len(v) > 1 && len(v) <= 108 && !strings.ContainsAny(v, "\r\n\x00") {
+		return v, nil
+	}
 	if strings.HasPrefix(v, "/") {
 		if len(v) > 108 {
 			return "", fieldErr(p, "socket path longer than 108 bytes")

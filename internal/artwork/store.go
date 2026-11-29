@@ -82,6 +82,7 @@ type Store struct {
 	opts   StoreOptions
 	public *http.Client
 	cider  *http.Client
+	local  *http.Client
 
 	mu      sync.Mutex
 	used    int64
@@ -90,6 +91,7 @@ type Store struct {
 	flights map[imageKey]*loadFlight
 	bad     map[[sha256.Size]byte]time.Time
 	diskMu  sync.Mutex
+	origin  string
 }
 
 type imageKey struct {
@@ -99,6 +101,7 @@ type imageKey struct {
 	file         safefile.FileID
 	side         int
 	backendBytes bool
+	endpoint     string
 }
 
 type imageEntry struct {
@@ -140,10 +143,26 @@ func NewStore(o StoreOptions) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
+	local, err := loopbackClient(o.HTTP)
+	if err != nil {
+		return nil, err
+	}
 	return &Store{
-		opts: o, public: public, cider: cider,
+		opts: o, public: public, cider: cider, local: local,
 		images: make(map[imageKey]*list.Element), flights: make(map[imageKey]*loadFlight), bad: make(map[[sha256.Size]byte]time.Time),
 	}, nil
+}
+
+func (s *Store) SetBackendOrigin(info backend.Info) {
+	var scope string
+	if info.Kind == "cider" {
+		if u, err := httpx.ParseBase(info.Endpoint); err == nil && httpx.IsLoopbackHost(u.Hostname()) {
+			scope = originOf(u)
+		}
+	}
+	s.mu.Lock()
+	s.origin = scope
+	s.mu.Unlock()
 }
 
 func imageID(ref music.ArtworkRef, px int) uint64 {
@@ -194,6 +213,11 @@ func (s *Store) Load(ctx context.Context, ref music.ArtworkRef, px int, src back
 	key.origin = ref.Origin
 	key.backendBytes = src != nil && ref.Origin == music.ArtBackend && ref.Key != ""
 	key.source = ref.URL
+	if ref.Origin == music.ArtBackend && ref.Backend == "cider" {
+		s.mu.Lock()
+		key.endpoint = s.origin
+		s.mu.Unlock()
+	}
 	if key.backendBytes {
 		key.source = ref.Key
 	}
@@ -201,15 +225,18 @@ func (s *Store) Load(ctx context.Context, ref music.ArtworkRef, px int, src back
 		stable := key.source
 		if !key.backendBytes {
 			u, err := url.Parse(ref.URL)
-			if err != nil || !publicURL(u) || (ref.Origin == music.ArtBackend && ref.Backend == "cider" && (u.Scheme != "https" || !artworkHost(ref.Backend, u.Hostname()))) {
+			if err != nil || !allowedSource(u, ref, key.endpoint) {
 				return nil, ErrSource
 			}
 			u.Host = strings.ToLower(u.Host)
 			u.Fragment = ""
 			stable = u.String()
 		}
+		if key.backendBytes {
+			stable = "bytes\x00" + stable
+		}
 		diskKey := sha256.Sum256([]byte(ref.Backend + "\x00" + string(rune(ref.Origin)) + "\x00" + stable))
-		return s.loadRemote(ctx, diskKey, side, ref, src)
+		return s.loadRemote(ctx, diskKey, side, ref, src, key.endpoint)
 	})
 }
 

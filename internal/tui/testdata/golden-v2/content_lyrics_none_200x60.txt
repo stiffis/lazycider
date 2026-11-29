@@ -1,44 +1,44 @@
 === frame 1: no lyrics found ===
-transport                                                                                                                                                                                               
-──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
- ⌕ Search                  g/ │navbar                                                                                                                    │ Lyrics                                       
-▌▾ Apple Music                │ Pinned Items                                                                                                             │                                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                                                                                                               vol ━━━━━━━━━━────── 65   ▐ Lyrics ▌   Up Next  
+──────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────────────────────
+ ⌕ Search                  g/ │ ‹ ›  Home                                                                                                                │                                              
+ ▾ Apple Music                │ Pinned Items                                                                                                             │                                              
 ▎  Home                       │ :pin pins a page                                                                                                         │                                              
  ▾ Pins                       │                                                                                                                          │                                              
    :pin pins a page           │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │             Looking for lyrics…              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
+ ▾ Playlists               30 │                                                                                                                          │                                              
+▌  Favoritos ★                │                                                                                                                          │                                              
+   深夜の散歩                 │                                                                                                                          │                                              
+   東京ナイトドライブ         │                                                                                                                          │                                              
+   서울 시티팝                │                                                                                                                          │                                              
+   Café con leche             │                                                                                                                          │                                              
+   Ñandú cumbia               │                                                                                                                          │                                              
+   Ελληνικό καλοκαίρι         │                                                                                                                          │                                              
+   Русский рок                │                                                                                                                          │                                              
+   中文流行 精选              │                                                                                                                          │                                              
+   Lo-fi para estudiar        │                                                                                                                          │                                              
+   Huayno de Huancayo         │                                                                                                                          │──────────────────────────────────────────────
+   Música criolla             │                                                                                                                          │ Lyrics                                       
+   City pop 80s               │                                                                                                                          │                                              
+   🌙 Noche tranquila         │                                                                                                                          │                                              
+   Rock en español            │                                                                                                                          │                                              
+   Jazz ・ ジャズ             │                                                                                                                          │                                              
+   Synthwave ▲                │                                                                                                                          │                                              
+   Bossa nova                 │                                                                                                                          │                                              
+   Clásicos de los 70         │                                                                                                                          │                                              
+   Anime OST アニメ           │                                                                                                                          │                                              
+   K-pop 케이팝               │                                                                                                                          │                                              
+   Indie peruano              │                                                                                                                          │                                              
+   Chicha psicodélica         │                                                                                                                          │                                              
+   Ｖａｐｏｒｗａｖｅ 全角    │                                                                                                                          │                                              
+   Música para programar      │                                                                                                                          │                                              
+   Baladas                    │                                                                                                                          │                                              
+   Salsa brava                │                                                                                                                          │                                              
+   Ambient 環境音楽           │                                                                                                                          │                                              
+   A very long playlist name… │                                                                                                                          │               No lyrics found                
+   Último                     │                                                                                                                          │                                              
+                              │                                                                                                                          │            tried backend, lrclib             
+                              │                                                                                                                          │                   R retry                    
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
@@ -57,49 +57,49 @@ transport
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
 ──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
-bottombar                                                                                                                                                                                               
-statusline                                                                                                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                                                                                  0:42 ━━━━━━━━──────────────────────────────────────── 4:23 
+                                                                                                                                                                                               ● Cider  
 === frame 2: lyrics focused ===
-transport                                                                                                                                                                                               
-──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
- ⌕ Search                  g/ │navbar                                                                                                                    │ Lyrics                                       
-▌▾ Apple Music                │ Pinned Items                                                                                                             │                                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                                                                                                               vol ━━━━━━━━━━────── 65   ▐ Lyrics ▌   Up Next  
+──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ⌕ Search                  g/ │ ‹ ›  Home                                                                                                                │                                              
+ ▾ Apple Music                │ Pinned Items                                                                                                             │                                              
 ▎  Home                       │ :pin pins a page                                                                                                         │                                              
  ▾ Pins                       │                                                                                                                          │                                              
    :pin pins a page           │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │             Looking for lyrics…              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
+ ▾ Playlists               30 │                                                                                                                          │                                              
+▌  Favoritos ★                │                                                                                                                          │                                              
+   深夜の散歩                 │                                                                                                                          │                                              
+   東京ナイトドライブ         │                                                                                                                          │                                              
+   서울 시티팝                │                                                                                                                          │                                              
+   Café con leche             │                                                                                                                          │                                              
+   Ñandú cumbia               │                                                                                                                          │                                              
+   Ελληνικό καλοκαίρι         │                                                                                                                          │                                              
+   Русский рок                │                                                                                                                          │                                              
+   中文流行 精选              │                                                                                                                          │                                              
+   Lo-fi para estudiar        │                                                                                                                          │                                              
+   Huayno de Huancayo         │                                                                                                                          │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Música criolla             │                                                                                                                          │ Lyrics                                       
+   City pop 80s               │                                                                                                                          │                                              
+   🌙 Noche tranquila         │                                                                                                                          │                                              
+   Rock en español            │                                                                                                                          │                                              
+   Jazz ・ ジャズ             │                                                                                                                          │                                              
+   Synthwave ▲                │                                                                                                                          │                                              
+   Bossa nova                 │                                                                                                                          │                                              
+   Clásicos de los 70         │                                                                                                                          │                                              
+   Anime OST アニメ           │                                                                                                                          │                                              
+   K-pop 케이팝               │                                                                                                                          │                                              
+   Indie peruano              │                                                                                                                          │                                              
+   Chicha psicodélica         │                                                                                                                          │                                              
+   Ｖａｐｏｒｗａｖｅ 全角    │                                                                                                                          │                                              
+   Música para programar      │                                                                                                                          │                                              
+   Baladas                    │                                                                                                                          │                                              
+   Salsa brava                │                                                                                                                          │                                              
+   Ambient 環境音楽           │                                                                                                                          │                                              
+   A very long playlist name… │                                                                                                                          │               No lyrics found                
+   Último                     │                                                                                                                          │                                              
+                              │                                                                                                                          │            tried backend, lrclib             
+                              │                                                                                                                          │                   R retry                    
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
@@ -118,5 +118,5 @@ transport
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
 ──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
-bottombar                                                                                                                                                                                               
-statusline                                                                                                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                                                                                  0:42 ━━━━━━━━──────────────────────────────────────── 4:23 
+                                                                                                                                                                                               ● Cider  

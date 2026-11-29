@@ -1,61 +1,61 @@
 === frame 1: Lyrics toggle active ===
  ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                                                                                                               vol ━━━━━━━━━━────── 65   ▐ Lyrics ▌   Up Next  
 ──────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────────────────────
-sidebar                       │ ‹ ›                                                                                                                      │                                              
-                              │home                                                                                                                      │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │──────────────────────────────────────────────
-                              │                                                                                                                          │lyrics                                        
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
+ ⌕ Search                  g/ │ ‹ ›  Home                                                                                                                │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+ ▾ Apple Music                │ Pinned Items                                                                                                             │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+▎  Home                       │ :pin pins a page                                                                                                         │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+ ▾ Pins                       │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   :pin pins a page           │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+ ▾ Playlists               30 │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+▌  Favoritos ★                │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   深夜の散歩                 │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   東京ナイトドライブ         │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   서울 시티팝                │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Café con leche             │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Ñandú cumbia               │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Ελληνικό καλοκαίρι         │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Русский рок                │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   中文流行 精选              │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Lo-fi para estudiar        │                                                                                                                          │       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       
+   Huayno de Huancayo         │                                                                                                                          │──────────────────────────────────────────────
+   Música criolla             │                                                                                                                          │ Lyrics · Cider                      synced ● 
+   City pop 80s               │                                                                                                                          │                                              
+   🌙 Noche tranquila         │                                                                                                                          │   • • •                                      
+   Rock en español            │                                                                                                                          │   Luces de neón sobre la avenida             
+   Jazz ・ ジャズ             │                                                                                                                          │   真夜中のドアをたたき                       
+   Synthwave ▲                │                                                                                                                          │   帰らないでと泣いた                         
+   Bossa nova                 │                                                                                                                          │   Tus pasos se pierden en la lluvia          
+   Clásicos de los 70         │                                                                                                                          │   • • •                                      
+   Anime OST アニメ           │                                                                                                                          │   Stay with me, stay with me tonight, hasta  
+   K-pop 케이팝               │                                                                                                                          │   que salga el sol sobre el valle del        
+   Indie peruano              │                                                                                                                          │   Mantaro                                    
+   Chicha psicodélica         │                                                                                                                          │   Quédate un poco más                        
+   Ｖａｐｏｒｗａｖｅ 全角    │                                                                                                                          │   街の灯りが滲んでいく                       
+   Música para programar      │                                                                                                                          │ › Cada canción me trae de vuelta a ti        
+   Baladas                    │                                                                                                                          │   No sé si fue un sueño                      
+   Salsa brava                │                                                                                                                          │   Luces de neón sobre la avenida             
+   Ambient 環境音楽           │                                                                                                                          │   真夜中のドアをたたき                       
+   A very long playlist name… │                                                                                                                          │   帰らないでと泣いた                         
+   Último                     │                                                                                                                          │   Tus pasos se pierden en la lluvia          
+                              │                                                                                                                          │   • • •                                      
+                              │                                                                                                                          │   Stay with me, stay with me tonight, hasta  
+                              │                                                                                                                          │   que salga el sol sobre el valle del        
+                              │                                                                                                                          │   Mantaro                                    
+                              │                                                                                                                          │   Quédate un poco más                        
+                              │                                                                                                                          │   街の灯りが滲んでいく                       
+                              │                                                                                                                          │   Cada canción me trae de vuelta a ti        
+                              │                                                                                                                          │   No sé si fue un sueño                      
+                              │                                                                                                                          │   Luces de neón sobre la avenida             
+                              │                                                                                                                          │   真夜中のドアをたたき                       
+                              │                                                                                                                          │   帰らないでと泣いた                         
+                              │                                                                                                                          │   Tus pasos se pierden en la lluvia          
+                              │                                                                                                                          │   • • •                                      
+                              │                                                                                                                          │   Stay with me, stay with me tonight, hasta  
+                              │                                                                                                                          │   que salga el sol sobre el valle del        
+                              │                                                                                                                          │   Mantaro                                    
+                              │                                                                                                                          │   Quédate un poco más                        
+                              │                                                                                                                          │   街の灯りが滲んでいく                       
+                              │                                                                                                                          │   Cada canción me trae de vuelta a ti        
 ──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
  ♪ Un año de amor — Seiko Matsuda · Magical                                                                                                  0:42 ━━━━━━━━──────────────────────────────────────── 4:23 
                                                                                                                                                                                                ● Cider  

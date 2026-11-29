@@ -1,1 +1,1 @@
-internal/tui/testdata/** -text
+internal/tui/testdata/** -text whitespace=-blank-at-eol,-blank-at-eof

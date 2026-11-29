@@ -1,41 +1,41 @@
 === frame 1: Lyrics toggle active ===
  ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65   ▐ Lyrics ▌   Up Next  
 ───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
-sidebar                │ ‹ ›                                                             │                              
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │──────────────────────────────
-                       │                                                                 │lyrics                        
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ Lyrics · Cider      synced ● 
+   Ελληνικό καλοκαίρι  │                                                                 │   • • •                      
+   Русский рок         │                                                                 │   Stay with me, stay with me 
+   中文流行 精选       │                                                                 │   tonight, hasta que salga   
+   Lo-fi para estudiar │                                                                 │   el sol sobre el valle del  
+   Huayno de Huancayo  │                                                                 │   Mantaro                    
+   Música criolla      │                                                                 │   Quédate un poco más        
+   City pop 80s        │                                                                 │   街の灯りが滲んでいく       
+   🌙 Noche tranquila  │                                                                 │ › Cada canción me trae de    
+   Rock en español     │                                                                 │   vuelta a ti                
+   Jazz ・ ジャズ      │                                                                 │   No sé si fue un sueño      
+   Synthwave ▲         │                                                                 │   Luces de neón sobre la     
+   Bossa nova          │                                                                 │   avenida                    
+   Clásicos de los 70  │                                                                 │   真夜中のドアをたたき       
+   Anime OST アニメ    │                                                                 │   帰らないでと泣いた         
+   K-pop 케이팝        │                                                                 │   Tus pasos se pierden en la 
+   Indie peruano       │                                                                 │   lluvia                     
+   Chicha psicodélica  │                                                                 │   • • •                      
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │   Stay with me, stay with me 
+   Música para progra… │                                                                 │   tonight, hasta que salga   
+   Baladas             │                                                                 │   el sol sobre el valle del  
+   Salsa brava         │                                                                 │   Mantaro                    
+   Ambient 環境音楽    │                                                                 │   Quédate un poco más        
+   A very long playli… │                                                                 │   街の灯りが滲んでいく       
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
  ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
                                                                                                                ● Cider  

@@ -324,8 +324,10 @@ func (m *Model) View(env *comp.Env, box comp.Box) []string {
 		})...)
 	case len(items) == 0 && m.tab == TabQueue:
 		lines := []pane.Line{{Text: env.Text.T(i18n.ContentUpNextNothing), Role: theme.TextMuted}}
-		if hint := pane.Join(pane.Hint(env, keymap.CtxList, keymap.ActPlayNext, env.Text.T(i18n.ContentHintPlayNext)), pane.Hint(env, keymap.CtxList, keymap.ActPlayLater, env.Text.T(i18n.ContentHintPlayLater))); hint != "" {
-			lines = append(lines, pane.Line{}, pane.Line{Text: hint, Role: theme.KeyHint})
+		if m.caps.Has(caps.Enqueue) {
+			if hint := pane.Join(pane.Hint(env, keymap.CtxList, keymap.ActPlayNext, env.Text.T(i18n.ContentHintPlayNext)), pane.Hint(env, keymap.CtxList, keymap.ActPlayLater, env.Text.T(i18n.ContentHintPlayLater))); hint != "" {
+				lines = append(lines, pane.Line{}, pane.Line{Text: hint, Role: theme.KeyHint})
+			}
 		}
 		if m.autoplay && m.caps.Has(caps.Autoplay) {
 			lines = append(lines, pane.Line{}, pane.Line{Text: env.Text.T(i18n.ContentUpNextAutoplayContinues), Role: theme.TextMuted}, pane.Line{Text: env.Text.T(i18n.ContentUpNextAutoplaySimilar), Role: theme.TextMuted})

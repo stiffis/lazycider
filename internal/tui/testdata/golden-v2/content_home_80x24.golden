@@ -1,6 +1,6 @@
 === frame 1: home shelves ===
-transport                                                                       
-navbar                                               [90m│[0m [1;7;31m«Queue»[0m  [90mHistory[0m       [91m∞[0m 
+ ⇄  ◀◀  [91m▐[0m[1;7;31m ❚❚ [0m[91m▌[0m  ▶▶  ↻                 [90mvol[0m [91m━━━━━━[0m[90m────[0m [90m65[0m   [90m  Lyrics  [0m [91m▐[0m[1;7;31m Up Next [0m[91m▌[0m
+ [90m≡[0m [90m‹[0m [90m›[0m  [1mHome                                        [0m [90m│[0m [1;7;31m«Queue»[0m  [90mHistory[0m       [91m∞[0m 
  [1mPinned Items                                       [0m[90m[0m [90m│[0m[91m▌[0m[1m     사랑하기 때문에     [0m
  [90m:pin pins a page                                   [0m [90m│[0m[91m▌[0m[1m     Junko Ohashi   3:39 [0m
                                                      [90m│[0m [90m◆   [0m Ride on Time        
@@ -21,11 +21,11 @@ navbar                                               [90m│[0m [1;7;31m«Que
                                                      [90m│[0m      [90mMiki Matsubara[0m[90m 4:43[0m 
                                                      [90m│[0m [90m◆   [0m El cóndor pasa      
                                                      [90m│[0m      [90mTatsuro Yamas…[0m[90m 2:36[0m 
-bottombar                                                                       
-statusline                                                                      
+ [1;92m♪[0m [1mUn año de amor[0m[90m — [0m[90mSeiko Matsuda[0m[90m · [0m[90mMagical[0m    [90m0:42[0m [91m━━━━[0m[90m──────────────────[0m [90m4:23[0m 
+                                                                       [92m● Cider[0m  
 === frame 2: j k ===
-transport                                                                       
-navbar                                               [90m│[0m [1;7;31m«Queue»[0m  [90mHistory[0m       [91m∞[0m 
+ ⇄  ◀◀  [91m▐[0m[1;7;31m ❚❚ [0m[91m▌[0m  ▶▶  ↻                 [90mvol[0m [91m━━━━━━[0m[90m────[0m [90m65[0m   [90m  Lyrics  [0m [91m▐[0m[1;7;31m Up Next [0m[91m▌[0m
+ [90m≡[0m [90m‹[0m [90m›[0m  [1mHome                                        [0m [90m│[0m [1;7;31m«Queue»[0m  [90mHistory[0m       [91m∞[0m 
  [1mPinned Items                                       [0m[90m[0m [90m│[0m[91m▌[0m[1m     사랑하기 때문에     [0m
  [90m:pin pins a page                                   [0m [90m│[0m[91m▌[0m[1m     Junko Ohashi   3:39 [0m
                                                      [90m│[0m [90m◆   [0m Ride on Time        
@@ -46,5 +46,5 @@ navbar                                               [90m│[0m [1;7;31m«Que
                                                      [90m│[0m      [90mMiki Matsubara[0m[90m 4:43[0m 
                                                      [90m│[0m [90m◆   [0m El cóndor pasa      
                                                      [90m│[0m      [90mTatsuro Yamas…[0m[90m 2:36[0m 
-bottombar                                                                       
-statusline                                                                      
+ [1;92m♪[0m [1mUn año de amor[0m[90m — [0m[90mSeiko Matsuda[0m[90m · [0m[90mMagical[0m    [90m0:42[0m [91m━━━━[0m[90m──────────────────[0m [90m4:23[0m 
+                                                                       [92m● Cider[0m  

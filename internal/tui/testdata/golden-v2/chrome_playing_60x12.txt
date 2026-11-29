@@ -1,7 +1,7 @@
 === frame 1: playing, Up Next open ===
- ≡ ‹ ›                                            Up Next › 
-home                                                        
-                                                            
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             

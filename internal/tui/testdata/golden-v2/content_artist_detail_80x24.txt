@@ -1,17 +1,17 @@
 === frame 1: search results ===
-transport                                                                       
-navbar                                               │ «Queue»  History       ∞ 
-                                                     │▌     사랑하기 때문에     
-                                                     │▌     Junko Ohashi   3:39 
-                                                     │ ◆    Ride on Time        
-                                                     │      Tomoko Aran    4:32 
-                                                     │ ◆    La flor de la cane… 
-                                                     │      Earth, Wind &… 5:25 
-                                                     │ ◆    Sweet Memories      
-                                                     │      Taeko Ohnuki   3:18 
-                                                     │ ◆    September           
-               Searching for “tokyo”…                │      Los Shapis     4:11 
-                                                     │ ◆    青い珊瑚礁          
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Search · tokyo                               │ «Queue»  History       ∞ 
+ ▾ Songs                                           5 │▌     사랑하기 때문에     
+♥   1  Tokyo Nights           Digital Daggers   3:34 │▌     Junko Ohashi   3:39 
+♥   2  東京は夜の七時         Pizzicato Five    4:07 │ ◆    Ride on Time        
+    3  Tokyo Drift (Fast & Fu…Teriyaki Boyz     4:14 │      Tomoko Aran    4:32 
+    4  東京フラッシュ         Vaundy            4:12 │ ◆    La flor de la cane… 
+    5  Tokyo Girl             Ataraxia          3:18 │      Earth, Wind &… 5:25 
+ ▾ Artists                                         2 │ ◆    Sweet Memories      
+    1  東京事変                                      │      Taeko Ohnuki   3:18 
+    2  Tokyo Ska Paradise Orc…                       │ ◆    September           
+ ▾ Albums                                          2 │      Los Shapis     4:11 
+    1  教育                   東京事変               │ ◆    青い珊瑚礁          
                                                      │      Antônio Carlo… 5:04 
                                                      │ ◆    Água de beber       
                                                      │      유재하         2:57 
@@ -21,30 +21,30 @@ navbar                                               │ «Queue»  History     
                                                      │      Miki Matsubara 4:43 
                                                      │ ◆    El cóndor pasa      
                                                      │      Tatsuro Yamas… 2:36 
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  
 === frame 2: artist 東京事変 opened ===
-transport                                                                       
-navbar                                               │ «Queue»  History       ∞ 
-                                                     │▌     사랑하기 때문에     
-                                                     │▌     Junko Ohashi   3:39 
-                                                     │ ◆    Ride on Time        
-                                                     │      Tomoko Aran    4:32 
-                                                     │ ◆    La flor de la cane… 
-                                                     │      Earth, Wind &… 5:25 
-                                                     │ ◆    Sweet Memories      
-                                                     │      Taeko Ohnuki   3:18 
-                                                     │ ◆    September           
-               Searching for “tokyo”…                │      Los Shapis     4:11 
-                                                     │ ◆    青い珊瑚礁          
-                                                     │      Antônio Carlo… 5:04 
-                                                     │ ◆    Água de beber       
-                                                     │      유재하         2:57 
-                                                     │ ◆    Plastic Love        
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Search · tokyo                               │ «Queue»  History       ∞ 
+ ▾ Songs                                           5 │▌     사랑하기 때문에     
+♥   1  Tokyo Nights           Digital Daggers   3:34 │▌     Junko Ohashi   3:39 
+♥   2  東京は夜の七時         Pizzicato Five    4:07 │ ◆    Ride on Time        
+    3  Tokyo Drift (Fast & Fu…Teriyaki Boyz     4:14 │      Tomoko Aran    4:32 
+    4  東京フラッシュ         Vaundy            4:12 │ ◆    La flor de la cane… 
+    5  Tokyo Girl             Ataraxia          3:18 │      Earth, Wind &… 5:25 
+ ▾ Artists                                         2 │ ◆    Sweet Memories      
+    1  東京事変                                      │      Taeko Ohnuki   3:18 
+    2  Tokyo Ska Paradise Orc…                       │ ◆    September           
+ ▾ Albums                                          2 │      Los Shapis     4:11 
+    1  教育                   東京事変               │ ◆    青い珊瑚礁          
+── Tokyo Girl · Song ────────────────────────────────│      Antônio Carlo… 5:04 
+ Tokyo Girl                                          │ ◆    Água de beber       
+ Ataraxia · Tokyo Girl                               │      유재하         2:57 
+ 3:18                                                │ ◆    Plastic Love        
                                                      │      Mariya Takeuc… 3:50 
                                                      │ ◆    夜に駆ける          
                                                      │      Miki Matsubara 4:43 
                                                      │ ◆    El cóndor pasa      
                                                      │      Tatsuro Yamas… 2:36 
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  

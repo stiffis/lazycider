@@ -26,7 +26,6 @@ func DefaultSettings() Settings {
 				TokenHeader: "apptoken",
 				Storefront:  "auto",
 			},
-			MPD: MPDSettings{Address: "localhost:6600"},
 		},
 		Lyrics:  DefaultLyrics(),
 		Polling: PollingSettings{Profile: ProfileNormal, Unfocused: UnfocusedSaver},

@@ -1,6 +1,7 @@
 === frame 1: : ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -9,11 +10,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :                                      ● Cider  0:42/4:23  
 === frame 2: set bg ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -22,11 +23,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :set bg                                ● Cider  0:42/4:23  
 === frame 3: <Left><Left> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -35,11 +36,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ :set bg                                ● Cider  0:42/4:23  
 === frame 4: <Esc> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -48,11 +49,11 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ ❚❚ Un año de amor — Seiko Matsuda · Magical      0:42/4:23 
 === frame 5: :nosuch<CR> ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -61,5 +62,4 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ E492: Not a command: nosuch            ● Cider  0:42/4:23  

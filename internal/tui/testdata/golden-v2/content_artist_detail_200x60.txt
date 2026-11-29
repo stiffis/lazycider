@@ -1,47 +1,47 @@
 === frame 1: search results ===
-transport                                                                                                                                                                                               
-──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
- ⌕ Search                  g/ │navbar                                                                                                                    │ «Queue 11»  History                        ∞ 
-▌▾ Apple Music                │                                                                                                                          │▌     사랑하기 때문에                         
-   Home                       │                                                                                                                          │▌     Junko Ohashi                       3:39 
- ▾ Pins                       │                                                                                                                          │ ◆    Ride on Time                            
-   :pin pins a page           │                                                                                                                          │      Tomoko Aran                        4:32 
-                              │                                                                                                                          │ ◆    La flor de la canela                    
-                              │                                                                                                                          │      Earth, Wind & Fire                 5:25 
-                              │                                                                                                                          │ ◆    Sweet Memories                          
-                              │                                                                                                                          │      Taeko Ohnuki                       3:18 
-                              │                                                                                                                          │ ◆    September                               
-                              │                                                                                                                          │      Los Shapis                         4:11 
-                              │                                                                                                                          │ ◆    青い珊瑚礁                              
-                              │                                                                                                                          │      Antônio Carlos Jobim               5:04 
-                              │                                                                                                                          │ ◆    Água de beber                           
-                              │                                                                                                                          │      유재하                             2:57 
-                              │                                                                                                                          │ ◆    Plastic Love                            
-                              │                                                                                                                          │      Mariya Takeuchi                    3:50 
-                              │                                                                                                                          │ ◆    夜に駆ける                              
-                              │                                                                                                                          │      Miki Matsubara                     4:43 
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                                                                                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+──────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────────────────────
+ ⌕ Search                  g/ │ ‹ ›  Search · tokyo                                                                                                      │                                              
+ ▾ Apple Music                │ ▾ Songs                                                                                                                5 │                                              
+   Home                       │♥   1  Tokyo Nights                                                                 Digital Daggers                  3:34 │                                              
+ ▾ Pins                       │♥   2  東京は夜の七時                                                               Pizzicato Five                   4:07 │                                              
+   :pin pins a page           │    3  Tokyo Drift (Fast & Furious)                                                 Teriyaki Boyz                    4:14 │                                              
+ ▾ Playlists               30 │    4  東京フラッシュ                                                               Vaundy                           4:12 │                                              
+▌  Favoritos ★                │    5  Tokyo Girl                                                                   Ataraxia                         3:18 │                                              
+   深夜の散歩                 │ ▾ Artists                                                                                                              2 │                                              
+   東京ナイトドライブ         │    1  東京事変                                                                                                           │                                              
+   서울 시티팝                │    2  Tokyo Ska Paradise Orchestra                                                                                       │                                              
+   Café con leche             │ ▾ Albums                                                                                                               2 │                                              
+   Ñandú cumbia               │    1  教育                                                                         東京事変                              │                                              
+   Ελληνικό καλοκαίρι         │    2  Tokyo Love Hotel EP                                                          Rina Sawayama                         │                                              
+   Русский рок                │ ▾ Playlists                                                                                                            2 │                                              
+   中文流行 精选              │    1  Tokyo Essentials                                                                                                   │                                              
+   Lo-fi para estudiar        │    2  Ciudad de Tokio                                                                                                    │                                              
+   Huayno de Huancayo         │                                                                                                                          │──────────────────────────────────────────────
+   Música criolla             │                                                                                                                          │ «Queue 11»  History                        ∞ 
+   City pop 80s               │                                                                                                                          │▌     사랑하기 때문에                         
+   🌙 Noche tranquila         │                                                                                                                          │▌     Junko Ohashi                       3:39 
+   Rock en español            │                                                                                                                          │ ◆    Ride on Time                            
+   Jazz ・ ジャズ             │                                                                                                                          │      Tomoko Aran                        4:32 
+   Synthwave ▲                │                                                                                                                          │ ◆    La flor de la canela                    
+   Bossa nova                 │                                                                                                                          │      Earth, Wind & Fire                 5:25 
+   Clásicos de los 70         │                                                                                                                          │ ◆    Sweet Memories                          
+   Anime OST アニメ           │                                                                                                                          │      Taeko Ohnuki                       3:18 
+   K-pop 케이팝               │                                                                                                                          │ ◆    September                               
+   Indie peruano              │                                                                                                                          │      Los Shapis                         4:11 
+   Chicha psicodélica         │                                                                                                                          │ ◆    青い珊瑚礁                              
+   Ｖａｐｏｒｗａｖｅ 全角    │                                                                                                                          │      Antônio Carlos Jobim               5:04 
+   Música para programar      │                                                                                                                          │ ◆    Água de beber                           
+   Baladas                    │                                                                                                                          │      유재하                             2:57 
+   Salsa brava                │                                                                                                                          │ ◆    Plastic Love                            
+   Ambient 環境音楽           │                                                                                                                          │      Mariya Takeuchi                    3:50 
+   A very long playlist name… │                                                                                                                          │ ◆    夜に駆ける                              
+   Último                     │                                                                                                                          │      Miki Matsubara                     4:43 
                               │                                                                                                                          │ ◆    El cóndor pasa                          
                               │                                                                                                                          │      Tatsuro Yamashita                  2:36 
                               │                                                                                                                          │ ◆    Fly-Day Chinatown                       
                               │                                                                                                                          │      YOASOBI                            3:29 
                               │                                                                                                                          │ ∞ then similar songs                         
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                  Searching for “tokyo”…                                                  │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
@@ -57,52 +57,52 @@ transport
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
 ──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
-bottombar                                                                                                                                                                                               
-statusline                                                                                                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                                                                                  0:42 ━━━━━━━━──────────────────────────────────────── 4:23 
+                                                                                                                                                                                               ● Cider  
 === frame 2: artist 東京事変 opened ===
-transport                                                                                                                                                                                               
-──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
- ⌕ Search                  g/ │navbar                                                                                                                    │ «Queue 11»  History                        ∞ 
-▌▾ Apple Music                │                                                                                                                          │▌     사랑하기 때문에                         
-   Home                       │                                                                                                                          │▌     Junko Ohashi                       3:39 
- ▾ Pins                       │                                                                                                                          │ ◆    Ride on Time                            
-   :pin pins a page           │                                                                                                                          │      Tomoko Aran                        4:32 
-                              │                                                                                                                          │ ◆    La flor de la canela                    
-                              │                                                                                                                          │      Earth, Wind & Fire                 5:25 
-                              │                                                                                                                          │ ◆    Sweet Memories                          
-                              │                                                                                                                          │      Taeko Ohnuki                       3:18 
-                              │                                                                                                                          │ ◆    September                               
-                              │                                                                                                                          │      Los Shapis                         4:11 
-                              │                                                                                                                          │ ◆    青い珊瑚礁                              
-                              │                                                                                                                          │      Antônio Carlos Jobim               5:04 
-                              │                                                                                                                          │ ◆    Água de beber                           
-                              │                                                                                                                          │      유재하                             2:57 
-                              │                                                                                                                          │ ◆    Plastic Love                            
-                              │                                                                                                                          │      Mariya Takeuchi                    3:50 
-                              │                                                                                                                          │ ◆    夜に駆ける                              
-                              │                                                                                                                          │      Miki Matsubara                     4:43 
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                                                                                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+──────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────────────────────
+ ⌕ Search                  g/ │ ‹ ›  Search · tokyo                                                                                                      │                                              
+ ▾ Apple Music                │ ▾ Songs                                                                                                                5 │                                              
+   Home                       │♥   1  Tokyo Nights                                                                 Digital Daggers                  3:34 │                                              
+ ▾ Pins                       │♥   2  東京は夜の七時                                                               Pizzicato Five                   4:07 │                                              
+   :pin pins a page           │    3  Tokyo Drift (Fast & Furious)                                                 Teriyaki Boyz                    4:14 │                                              
+ ▾ Playlists               30 │    4  東京フラッシュ                                                               Vaundy                           4:12 │                                              
+▌  Favoritos ★                │    5  Tokyo Girl                                                                   Ataraxia                         3:18 │                                              
+   深夜の散歩                 │ ▾ Artists                                                                                                              2 │                                              
+   東京ナイトドライブ         │    1  東京事変                                                                                                           │                                              
+   서울 시티팝                │    2  Tokyo Ska Paradise Orchestra                                                                                       │                                              
+   Café con leche             │ ▾ Albums                                                                                                               2 │                                              
+   Ñandú cumbia               │    1  教育                                                                         東京事変                              │                                              
+   Ελληνικό καλοκαίρι         │    2  Tokyo Love Hotel EP                                                          Rina Sawayama                         │                                              
+   Русский рок                │ ▾ Playlists                                                                                                            2 │                                              
+   中文流行 精选              │    1  Tokyo Essentials                                                                                                   │                                              
+   Lo-fi para estudiar        │    2  Ciudad de Tokio                                                                                                    │                                              
+   Huayno de Huancayo         │                                                                                                                          │──────────────────────────────────────────────
+   Música criolla             │                                                                                                                          │ «Queue 11»  History                        ∞ 
+   City pop 80s               │                                                                                                                          │▌     사랑하기 때문에                         
+   🌙 Noche tranquila         │                                                                                                                          │▌     Junko Ohashi                       3:39 
+   Rock en español            │                                                                                                                          │ ◆    Ride on Time                            
+   Jazz ・ ジャズ             │                                                                                                                          │      Tomoko Aran                        4:32 
+   Synthwave ▲                │                                                                                                                          │ ◆    La flor de la canela                    
+   Bossa nova                 │                                                                                                                          │      Earth, Wind & Fire                 5:25 
+   Clásicos de los 70         │                                                                                                                          │ ◆    Sweet Memories                          
+   Anime OST アニメ           │                                                                                                                          │      Taeko Ohnuki                       3:18 
+   K-pop 케이팝               │                                                                                                                          │ ◆    September                               
+   Indie peruano              │                                                                                                                          │      Los Shapis                         4:11 
+   Chicha psicodélica         │                                                                                                                          │ ◆    青い珊瑚礁                              
+   Ｖａｐｏｒｗａｖｅ 全角    │                                                                                                                          │      Antônio Carlos Jobim               5:04 
+   Música para programar      │                                                                                                                          │ ◆    Água de beber                           
+   Baladas                    │── Tokyo Girl · Song ─────────────────────────────────────────────────────────────────────────────────────────────────────│      유재하                             2:57 
+   Salsa brava                │ Tokyo Girl                                                                                                               │ ◆    Plastic Love                            
+   Ambient 環境音楽           │ Ataraxia · Tokyo Girl                                                                                                    │      Mariya Takeuchi                    3:50 
+   A very long playlist name… │ 3:18                                                                                                                     │ ◆    夜に駆ける                              
+   Último                     │                                                                                                                          │      Miki Matsubara                     4:43 
                               │                                                                                                                          │ ◆    El cóndor pasa                          
                               │                                                                                                                          │      Tatsuro Yamashita                  2:36 
                               │                                                                                                                          │ ◆    Fly-Day Chinatown                       
                               │                                                                                                                          │      YOASOBI                            3:29 
                               │                                                                                                                          │ ∞ then similar songs                         
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                  Searching for “tokyo”…                                                  │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
-                              │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
@@ -118,5 +118,5 @@ transport
                               │                                                                                                                          │                                              
                               │                                                                                                                          │                                              
 ──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
-bottombar                                                                                                                                                                                               
-statusline                                                                                                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                                                                                  0:42 ━━━━━━━━──────────────────────────────────────── 4:23 
+                                                                                                                                                                                               ● Cider  

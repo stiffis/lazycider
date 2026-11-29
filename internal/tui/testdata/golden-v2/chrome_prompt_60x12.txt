@@ -1,7 +1,7 @@
 === frame 1: command line typed ===
- ≡ ‹ ›                                            Up Next › 
-home                                                        
-                                                            
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             

@@ -19,7 +19,7 @@ import (
 	"github.com/stiffis/lazycider/internal/ui/image"
 )
 
-func New(d app.Deps) tea.Model { return app.New(d) }
+func New(d app.Deps) app.Model { return app.New(d) }
 
 func constantRand() float64 { return 0.5 }
 

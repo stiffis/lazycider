@@ -94,8 +94,10 @@ func newRig(t *testing.T, w, h int, o fake.Options) *rig {
 	t.Helper()
 	clk := clock.NewFake(time.Unix(1_800_000_000, 0))
 	o.Clock = clk
+	o.Without |= caps.Watch
 	be := fake.New(o)
 	m := New(Deps{Backend: be, Clock: clk, Strict: true})
+	t.Cleanup(m.Close)
 	r := &rig{t: t, m: m, a: m.a, be: be, clk: clk, rec: &recorder{rev: 1}}
 	r.send(tea.WindowSizeMsg{Width: w, Height: h})
 	r.run(m.Init())
@@ -510,15 +512,15 @@ func TestHelpOverlayListsOnlyBoundKeys(t *testing.T) {
 		t.Fatal("g? did not open the overlay")
 	}
 	bound := map[string]bool{}
-	for _, b := range keymap.Bindings(r.a.keys.Table(), keymap.CtxNone, ^caps.Set(0)) {
-		bound[keymap.SeqString(b.Seq)] = true
+	for _, b := range keymap.Bindings(r.a.keys.Table(), st.helpCtx, r.a.env.Caps) {
+		bound[keymap.Display(keymap.SeqString(b.Seq))] = true
 	}
 	n := 0
 	for _, g := range st.help.Content().Groups {
 		for _, it := range g.Items {
 			for _, k := range strings.Fields(it.Keys) {
 				n++
-				if !bound[k] {
+				if !bound[keymap.Display(k)] {
 					t.Errorf("help lists %q, which is not bound", k)
 				}
 			}
@@ -533,7 +535,7 @@ func TestHelpOverlayListsOnlyBoundKeys(t *testing.T) {
 		}
 	}
 	view := strings.Join(r.a.lines(layout.RegOverlay), "\n")
-	if !strings.Contains(view, "Help · General") || !strings.Contains(view, "PLAYBACK") {
+	if !strings.Contains(view, "Help · Grid") || !strings.Contains(view, "PLAYBACK") {
 		t.Fatalf("overlay view:\n%s", view)
 	}
 	r.keys("j")

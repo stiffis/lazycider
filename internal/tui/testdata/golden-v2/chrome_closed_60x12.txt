@@ -1,7 +1,7 @@
 === frame 1: right panel closed ===
- ≡ ‹ ›                                                      
-home                                                        
-                                                            
+ ≡ ‹ ›  Home                                                
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             

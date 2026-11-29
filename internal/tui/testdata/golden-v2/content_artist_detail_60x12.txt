@@ -1,26 +1,26 @@
 === frame 1: search results ===
-navbar                                                      
-                                                            
-                                                            
-                                                            
-                                                            
-                   Searching for “tokyo”…                   
-                                                            
-                                                            
-                                                            
-                                                            
-                                                            
-bottombar                                                   
+ ≡ ‹ ›  Search · tokyo                            Up Next › 
+ ▾ Songs                                                  5 
+♥   1  Tokyo Nights               Digital Daggers      3:34 
+♥   2  東京は夜の七時             Pizzicato Five       4:07 
+    3  Tokyo Drift (Fast & Furiou…Teriyaki Boyz        4:14 
+    4  東京フラッシュ             Vaundy               4:12 
+    5  Tokyo Girl                 Ataraxia             3:18 
+ ▾ Artists                                                2 
+    1  東京事変                                             
+    2  Tokyo Ska Paradise Orchest…                          
+ ▾ Albums                                                 2 
+ ❚❚ Un año de amor — Seiko Matsuda · Magical      0:42/4:23 
 === frame 2: artist 東京事変 opened ===
-navbar                                                      
-                                                            
-                                                            
-                                                            
-                                                            
-                   Searching for “tokyo”…                   
-                                                            
-                                                            
-                                                            
-                                                            
-                                                            
-bottombar                                                   
+ ≡ ‹ ›  Search · tokyo                            Up Next › 
+ ▾ Songs                                                  5 
+♥   1  Tokyo Nights               Digital Daggers      3:34 
+♥   2  東京は夜の七時             Pizzicato Five       4:07 
+    3  Tokyo Drift (Fast & Furiou…Teriyaki Boyz        4:14 
+    4  東京フラッシュ             Vaundy               4:12 
+    5  Tokyo Girl                 Ataraxia             3:18 
+ ▾ Artists                                                2 
+    1  東京事変                                             
+    2  Tokyo Ska Paradise Orchest…                          
+ ▾ Albums                                                 2 
+ ❚❚ Un año de amor — Seiko Matsuda · Magical      0:42/4:23 

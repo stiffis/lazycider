@@ -1,6 +1,6 @@
 === frame 1: empty queue ===
-transport                                                                       
-navbar                                               │ «Queue»  History       ∞ 
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Home                                         │ «Queue»  History       ∞ 
  Pinned Items                                        │                          
  :pin pins a page                                    │                          
                                                      │                          
@@ -21,11 +21,11 @@ navbar                                               │ «Queue»  History     
                                                      │                          
                                                      │                          
                                                      │                          
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  
 === frame 2: queue focused ===
-transport                                                                       
-navbar                                               │ «Queue»  History       ∞ 
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Home                                         │ «Queue»  History       ∞ 
  Pinned Items                                        │                          
  :pin pins a page                                    │                          
                                                      │                          
@@ -46,5 +46,5 @@ navbar                                               │ «Queue»  History     
                                                      │                          
                                                      │                          
                                                      │                          
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  

@@ -46,7 +46,7 @@ func (s *Store) openDisk() (*safefile.Dir, error) {
 	return safefile.OpenDir(app.Path(), "artwork")
 }
 
-func (s *Store) loadRemote(ctx context.Context, key [sha256.Size]byte, side int, ref music.ArtworkRef, src backend.ArtworkSource) (*Image, error) {
+func (s *Store) loadRemote(ctx context.Context, key [sha256.Size]byte, side int, ref music.ArtworkRef, src backend.ArtworkSource, endpoint string) (*Image, error) {
 	now := s.opts.Clock.Now()
 	if s.badEntry(key, now) {
 		return nil, errDecode
@@ -65,7 +65,7 @@ func (s *Store) loadRemote(ctx context.Context, key [sha256.Size]byte, side int,
 			corrupt = errors.Is(err, errDecode)
 		}
 	}
-	reader, err := s.readSource(ctx, ref, src)
+	reader, err := s.readSource(ctx, ref, src, endpoint)
 	if err != nil {
 		if corrupt && ctx.Err() == nil {
 			s.markBad(key, now)

@@ -62,6 +62,10 @@ func (e *Engine) Gate() persist.Gate { return e.gate }
 
 func (e *Engine) Snapshot() persist.Snapshot { return e.snap }
 
+func (e *Engine) ID() svc.ID { return svc.Persist }
+
+func (e *Engine) SetBackendKind(kind string) { e.snap.BackendKind = kind }
+
 func (e *Engine) Start() svc.Out { return svc.Out{} }
 
 func (e *Engine) Stop() {}

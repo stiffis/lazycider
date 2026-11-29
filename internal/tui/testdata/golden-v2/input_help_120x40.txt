@@ -1,164 +1,164 @@
 === frame 1: g? ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
                                                                                                                         
                                                                                                                         
-          ╭─ Help · General ─────────────────────────────────────────────────────────────────────────────────╮          
-          │ COMMANDS                                        PANES                                            │          
-          │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │          
-          │  :           command line                        <C-j> <C-k> pane below / above                  │          
-          │  <Esc>       cancel                              <C-w>w      next / previous pane                │          
-          │  <C-z>       suspend                             <C-w>p      previous pane                       │          
-          │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │          
-          │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │          
-          │  g?          this help                           <C-w>o      content only (again restores)       │          
-          │  <C-g>       song and position                   <C-w><      narrower / wider side pane          │          
-          │  q           close or leave                      <C-w>=      reset the pane sizes                │          
-          │ SEARCH                                          PLAYBACK                                         │          
-          │  g/          search the catalog                  <Space>     play / pause                        │          
-          │ PAGES                                            > <         next / previous track               │          
+          ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
+          │ COMMANDS                                        SEARCH                                           │          
+          │  <C-c>       save and quit                       g/          search the catalog                  │          
+          │  :           command line                        / ?         find in this list                   │          
+          │  <Esc>       cancel                              n N         next / previous match               │          
+          │  <C-z>       suspend                             * #         find the artist under the cursor    │          
+          │  @: @@       repeat the last command line       PANES                                            │          
+          │  ZZ ZQ       save and quit / quit without savi…  <C-h> <C-l> pane left / right                   │          
+          │  g?          this help                           <C-j> <C-k> pane below / above                  │          
+          │  K           info about the item                 <C-w>w      next / previous pane                │          
+          │  <C-g>       song and position                   <C-w>p      previous pane                       │          
+          │  q           close or leave                      <C-w>t      top-left / bottom-right pane        │          
+          │ MOTIONS                                          <C-w>c      hide this side pane                 │          
+          │  j k         down / up (5j: five)                <C-w>o      content only (again restores)       │          
+          │  gg G        first / last (12G: item 12)         <C-w><      narrower / wider side pane          │          
+          │  h l         back or fold / open or play         <C-w>=      reset the pane sizes                │          
+          │  %           go to N percent (50%)              SCROLLING                                        │          
+          │  H M L       top / middle / bottom row           <C-d> <C-u> half page down / up                 │          
+          │  w b         next / previous item                <C-f> <C-b> page down / up                      │          
+          │  0 $         first / last item of the row        <C-e> <C-y> scroll one line                     │          
+          │  { }         previous / next group               zz zt zb    row to centre / top / bottom        │          
+          │  [[ ]]       previous / next section            PLAYBACK                                         │          
+          │ PAGES                                            <Space>     play / pause                        │          
+          │  <CR>        open or play                        > <         next / previous track               │          
           │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │          
           │  <C-o> <Tab> back / forward page                TOGGLES                                          │          
           │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │          
-          │  gh          Home                                yor [or ]or repeat: cycle / all / off           │          
-          │  gc          go to the current song              yoa [oa ]oa autoplay ∞: toggle / on / off       │          
-          │  gs          Settings                            yom [om ]om mute: toggle / on / off             │          
-          │  R           refresh                             yof [of ]of follow lyrics: toggle / on / off    │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          ╰─ / find · q close ───────────────────────────────────────────────────────────────────────────────╯          
+          │  go          preview without moving focus        yor [or ]or repeat: cycle / all / off           │          
+          │  gh          Home                                yoa [oa ]oa autoplay ∞: toggle / on / off       │          
+          │  gc          go to the current song              yom [om ]om mute: toggle / on / off             │          
+          ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  
 === frame 2: j ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
                                                                                                                         
                                                                                                                         
-          ╭─ Help · General ─────────────────────────────────────────────────────────────────────────────────╮          
-          │ COMMANDS                                        PANES                                            │          
-          │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │          
-          │  :           command line                        <C-j> <C-k> pane below / above                  │          
-          │  <Esc>       cancel                              <C-w>w      next / previous pane                │          
-          │  <C-z>       suspend                             <C-w>p      previous pane                       │          
-          │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │          
-          │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │          
-          │  g?          this help                           <C-w>o      content only (again restores)       │          
-          │  <C-g>       song and position                   <C-w><      narrower / wider side pane          │          
-          │  q           close or leave                      <C-w>=      reset the pane sizes                │          
-          │ SEARCH                                          PLAYBACK                                         │          
-          │  g/          search the catalog                  <Space>     play / pause                        │          
-          │ PAGES                                            > <         next / previous track               │          
+          ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
+          │  <C-c>       save and quit                       g/          search the catalog                  │          
+          │  :           command line                        / ?         find in this list                   │          
+          │  <Esc>       cancel                              n N         next / previous match               │          
+          │  <C-z>       suspend                             * #         find the artist under the cursor    │          
+          │  @: @@       repeat the last command line       PANES                                            │          
+          │  ZZ ZQ       save and quit / quit without savi…  <C-h> <C-l> pane left / right                   │          
+          │  g?          this help                           <C-j> <C-k> pane below / above                  │          
+          │  K           info about the item                 <C-w>w      next / previous pane                │          
+          │  <C-g>       song and position                   <C-w>p      previous pane                       │          
+          │  q           close or leave                      <C-w>t      top-left / bottom-right pane        │          
+          │ MOTIONS                                          <C-w>c      hide this side pane                 │          
+          │  j k         down / up (5j: five)                <C-w>o      content only (again restores)       │          
+          │  gg G        first / last (12G: item 12)         <C-w><      narrower / wider side pane          │          
+          │  h l         back or fold / open or play         <C-w>=      reset the pane sizes                │          
+          │  %           go to N percent (50%)              SCROLLING                                        │          
+          │  H M L       top / middle / bottom row           <C-d> <C-u> half page down / up                 │          
+          │  w b         next / previous item                <C-f> <C-b> page down / up                      │          
+          │  0 $         first / last item of the row        <C-e> <C-y> scroll one line                     │          
+          │  { }         previous / next group               zz zt zb    row to centre / top / bottom        │          
+          │  [[ ]]       previous / next section            PLAYBACK                                         │          
+          │ PAGES                                            <Space>     play / pause                        │          
+          │  <CR>        open or play                        > <         next / previous track               │          
           │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │          
           │  <C-o> <Tab> back / forward page                TOGGLES                                          │          
           │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │          
-          │  gh          Home                                yor [or ]or repeat: cycle / all / off           │          
-          │  gc          go to the current song              yoa [oa ]oa autoplay ∞: toggle / on / off       │          
-          │  gs          Settings                            yom [om ]om mute: toggle / on / off             │          
-          │  R           refresh                             yof [of ]of follow lyrics: toggle / on / off    │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          ╰─ / find · q close ───────────────────────────────────────────────────────────────────────────────╯          
+          │  go          preview without moving focus        yor [or ]or repeat: cycle / all / off           │          
+          │  gh          Home                                yoa [oa ]oa autoplay ∞: toggle / on / off       │          
+          │  gc          go to the current song              yom [om ]om mute: toggle / on / off             │          
+          │  gs          Settings                            yof [of ]of follow lyrics: toggle / on / off    │          
+          ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  
 === frame 3: G ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
                                                                                                                         
                                                                                                                         
-          ╭─ Help · General ─────────────────────────────────────────────────────────────────────────────────╮          
-          │ COMMANDS                                        PANES                                            │          
-          │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │          
-          │  :           command line                        <C-j> <C-k> pane below / above                  │          
-          │  <Esc>       cancel                              <C-w>w      next / previous pane                │          
-          │  <C-z>       suspend                             <C-w>p      previous pane                       │          
-          │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │          
-          │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │          
-          │  g?          this help                           <C-w>o      content only (again restores)       │          
-          │  <C-g>       song and position                   <C-w><      narrower / wider side pane          │          
-          │  q           close or leave                      <C-w>=      reset the pane sizes                │          
-          │ SEARCH                                          PLAYBACK                                         │          
-          │  g/          search the catalog                  <Space>     play / pause                        │          
-          │ PAGES                                            > <         next / previous track               │          
+          ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
+          │  :           command line                        / ?         find in this list                   │          
+          │  <Esc>       cancel                              n N         next / previous match               │          
+          │  <C-z>       suspend                             * #         find the artist under the cursor    │          
+          │  @: @@       repeat the last command line       PANES                                            │          
+          │  ZZ ZQ       save and quit / quit without savi…  <C-h> <C-l> pane left / right                   │          
+          │  g?          this help                           <C-j> <C-k> pane below / above                  │          
+          │  K           info about the item                 <C-w>w      next / previous pane                │          
+          │  <C-g>       song and position                   <C-w>p      previous pane                       │          
+          │  q           close or leave                      <C-w>t      top-left / bottom-right pane        │          
+          │ MOTIONS                                          <C-w>c      hide this side pane                 │          
+          │  j k         down / up (5j: five)                <C-w>o      content only (again restores)       │          
+          │  gg G        first / last (12G: item 12)         <C-w><      narrower / wider side pane          │          
+          │  h l         back or fold / open or play         <C-w>=      reset the pane sizes                │          
+          │  %           go to N percent (50%)              SCROLLING                                        │          
+          │  H M L       top / middle / bottom row           <C-d> <C-u> half page down / up                 │          
+          │  w b         next / previous item                <C-f> <C-b> page down / up                      │          
+          │  0 $         first / last item of the row        <C-e> <C-y> scroll one line                     │          
+          │  { }         previous / next group               zz zt zb    row to centre / top / bottom        │          
+          │  [[ ]]       previous / next section            PLAYBACK                                         │          
+          │ PAGES                                            <Space>     play / pause                        │          
+          │  <CR>        open or play                        > <         next / previous track               │          
           │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │          
           │  <C-o> <Tab> back / forward page                TOGGLES                                          │          
           │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │          
-          │  gh          Home                                yor [or ]or repeat: cycle / all / off           │          
-          │  gc          go to the current song              yoa [oa ]oa autoplay ∞: toggle / on / off       │          
-          │  gs          Settings                            yom [om ]om mute: toggle / on / off             │          
-          │  R           refresh                             yof [of ]of follow lyrics: toggle / on / off    │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          │                                                                                                  │          
-          ╰─ / find · q close ───────────────────────────────────────────────────────────────────────────────╯          
+          │  go          preview without moving focus        yor [or ]or repeat: cycle / all / off           │          
+          │  gh          Home                                yoa [oa ]oa autoplay ∞: toggle / on / off       │          
+          │  gc          go to the current song              yom [om ]om mute: toggle / on / off             │          
+          │  gs          Settings                            yof [of ]of follow lyrics: toggle / on / off    │          
+          │  R           refresh                                                                             │          
+          ╰─ 2/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  
 === frame 4: q ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
-sidebar                │navbar                                                           │upnext                        
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  

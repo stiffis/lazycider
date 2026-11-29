@@ -2,6 +2,8 @@ package probe
 
 type RGB struct{ R, G, B uint8 }
 
+type SchemeChanged struct{ Dark bool }
+
 type Source uint8
 
 const (

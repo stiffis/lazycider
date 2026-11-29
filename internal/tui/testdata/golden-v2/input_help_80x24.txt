@@ -1,8 +1,8 @@
 === frame 1: g? ===
-transport                                                                       
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
                                                                                 
                                                                                 
-  ╭─ Help · General ─────────────────────────────────────────────────────────╮  
+  ╭─ Help · Grid ────────────────────────────────────────────────────────────╮  
   │ COMMANDS                                                                 │  
   │  <C-c>       save and quit                                               │  
   │  :           command line                                                │  
@@ -11,23 +11,23 @@ transport
   │  @: @@       repeat the last command line                                │  
   │  ZZ ZQ       save and quit / quit without saving                         │  
   │  g?          this help                                                   │  
+  │  K           info about the item                                         │  
   │  <C-g>       song and position                                           │  
   │  q           close or leave                                              │  
-  │ SEARCH                                                                   │  
-  │  g/          search the catalog                                          │  
-  │ PAGES                                                                    │  
-  │  gl gq       Lyrics / Up Next button                                     │  
-  │  <C-o> <Tab> back / forward page                                         │  
-  ╰─ 1/3 · <C-f> more · / find · q close ────────────────────────────────────╯  
+  │ MOTIONS                                                                  │  
+  │  j k         down / up (5j: five)                                        │  
+  │  gg G        first / last (12G: item 12)                                 │  
+  │  h l         back or fold / open or play                                 │  
+  ╰─ 1/5 · <C-f> more · / find · q close ────────────────────────────────────╯  
                                                                                 
                                                                                 
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  
 === frame 2: j ===
-transport                                                                       
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
                                                                                 
                                                                                 
-  ╭─ Help · General ─────────────────────────────────────────────────────────╮  
+  ╭─ Help · Grid ────────────────────────────────────────────────────────────╮  
   │  <C-c>       save and quit                                               │  
   │  :           command line                                                │  
   │  <Esc>       cancel                                                      │  
@@ -35,29 +35,29 @@ transport
   │  @: @@       repeat the last command line                                │  
   │  ZZ ZQ       save and quit / quit without saving                         │  
   │  g?          this help                                                   │  
+  │  K           info about the item                                         │  
   │  <C-g>       song and position                                           │  
   │  q           close or leave                                              │  
-  │ SEARCH                                                                   │  
-  │  g/          search the catalog                                          │  
-  │ PAGES                                                                    │  
-  │  gl gq       Lyrics / Up Next button                                     │  
-  │  <C-o> <Tab> back / forward page                                         │  
-  │  <C-^>       alternate page                                              │  
-  ╰─ 1/3 · <C-f> more · / find · q close ────────────────────────────────────╯  
+  │ MOTIONS                                                                  │  
+  │  j k         down / up (5j: five)                                        │  
+  │  gg G        first / last (12G: item 12)                                 │  
+  │  h l         back or fold / open or play                                 │  
+  │  %           go to N percent (50%)                                       │  
+  ╰─ 1/5 · <C-f> more · / find · q close ────────────────────────────────────╯  
                                                                                 
                                                                                 
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  
 === frame 3: G ===
-transport                                                                       
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
                                                                                 
                                                                                 
-  ╭─ Help · General ─────────────────────────────────────────────────────────╮  
-  │  <C-w>t      top-left / bottom-right pane                                │  
-  │  <C-w>c      hide this side pane                                         │  
-  │  <C-w>o      content only (again restores)                               │  
-  │  <C-w><      narrower / wider side pane                                  │  
-  │  <C-w>=      reset the pane sizes                                        │  
+  ╭─ Help · Grid ────────────────────────────────────────────────────────────╮  
+  │ SCROLLING                                                                │  
+  │  <C-d> <C-u> half page down / up                                         │  
+  │  <C-f> <C-b> page down / up                                              │  
+  │  <C-e> <C-y> scroll one line                                             │  
+  │  zz zt zb    row to centre / top / bottom                                │  
   │ PLAYBACK                                                                 │  
   │  <Space>     play / pause                                                │  
   │  > <         next / previous track                                       │  
@@ -68,33 +68,33 @@ transport
   │  yoa [oa ]oa autoplay ∞: toggle / on / off                               │  
   │  yom [om ]om mute: toggle / on / off                                     │  
   │  yof [of ]of follow lyrics: toggle / on / off                            │  
-  ╰─ 3/3 · <C-f> more · / find · q close ────────────────────────────────────╯  
+  ╰─ 5/5 · <C-f> more · / find · q close ────────────────────────────────────╯  
                                                                                 
                                                                                 
-bottombar                                                                       
-statusline                                                                      
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  
 === frame 4: q ===
-transport                                                                       
-navbar                                               │upnext                    
-home                                                 │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-                                                     │                          
-bottombar                                                                       
-statusline                                                                      
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Home                                         │ «Queue»  History       ∞ 
+ Pinned Items                                        │▌     사랑하기 때문에     
+ :pin pins a page                                    │▌     Junko Ohashi   3:39 
+                                                     │ ◆    Ride on Time        
+                                                     │      Tomoko Aran    4:32 
+                                                     │ ◆    La flor de la cane… 
+                                                     │      Earth, Wind &… 5:25 
+                                                     │ ◆    Sweet Memories      
+                                                     │      Taeko Ohnuki   3:18 
+                                                     │ ◆    September           
+                                                     │      Los Shapis     4:11 
+                                                     │ ◆    青い珊瑚礁          
+                                                     │      Antônio Carlo… 5:04 
+                                                     │ ◆    Água de beber       
+                                                     │      유재하         2:57 
+                                                     │ ◆    Plastic Love        
+                                                     │      Mariya Takeuc… 3:50 
+                                                     │ ◆    夜に駆ける          
+                                                     │      Miki Matsubara 4:43 
+                                                     │ ◆    El cóndor pasa      
+                                                     │      Tatsuro Yamas… 2:36 
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  

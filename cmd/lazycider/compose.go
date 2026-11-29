@@ -42,25 +42,23 @@ func loadStores(getenv func(string) string) stores {
 	return stores{dir: dir, config: st, eff: eff, secrets: secret.Load(secret.Options{Dir: dir, Getenv: getenv})}
 }
 
-func descriptor(kind string) backend.Descriptor {
-	if d, ok := all.Lookup(kind); ok {
-		return d
-	}
-	d, _ := all.Lookup("cider")
-	return d
-}
-
 func compose(ctx context.Context, getenv func(string) string, s stores, pr probe.Result, prof termenv.Profile, clk clock.Clock) (app.Deps, error) {
 	eff := s.eff
 	origin, _ := secret.NormalizeOrigin(eff.Backend.Cider.APIBase)
-	d := descriptor(eff.Backend.Kind)
+	d, ok := all.Lookup(eff.Backend.Kind)
+	if !ok {
+		return app.Deps{}, backend.NewError("open", backend.KindUnsupported, 0, "backend unavailable in this build")
+	}
 	b, err := d.Open(ctx, settingsvc.Options(eff), backend.Env{Secret: settingsvc.SecretFor(s.secrets, origin), Clock: clk})
 	if err != nil {
 		return app.Deps{}, err
 	}
 	info := b.Info()
 	chain := lyrics.NewChain(lyricsall.Providers(), lyrics.Env{Backend: b.Facets().Lyrics, Name: info.Name, Clock: clk}, app.LyricsConfig(eff))
-	art, err := artwork.NewStore(artwork.StoreOptions{Clock: clk, DiskBytes: int64(eff.Artwork.CacheMaxMB) << 20})
+	art, err := artwork.NewStore(artwork.StoreOptions{
+		Clock: clk, DiskBytes: int64(eff.Artwork.CacheMaxMB) << 20,
+		FileRoots: []string{eff.Backend.MPD.MusicDir, getenv("XDG_RUNTIME_DIR")},
+	})
 	if err != nil {
 		art = nil
 	}

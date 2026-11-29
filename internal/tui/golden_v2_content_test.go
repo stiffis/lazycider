@@ -266,8 +266,9 @@ func timeColumnProblems(plain string) []error {
 
 func hintProblems(plain string) []error {
 	bound := map[string]bool{}
+	table := keymap.DefaultVim()
 	for c := keymap.Context(0); c < keymap.ContextCount; c++ {
-		for _, b := range keymap.Bindings(keymap.Bootstrap(), c, ^caps.Set(0)) {
+		for _, b := range keymap.Bindings(table, c, ^caps.Set(0)) {
 			bound[keymap.SeqString(b.Seq)] = true
 		}
 	}

@@ -104,6 +104,7 @@ func (a *App) applyAreas(areas config.AreaSet, c *config.Effective) {
 	if areas.Has(config.AreaLocale) {
 		if lang := language(c); lang != a.env.Text.Lang() {
 			a.env.Text = i18n.Load(lang)
+			a.announceRoute()
 			cold = true
 		}
 	}

@@ -67,6 +67,47 @@ func artworkHost(kind, host string) bool {
 	return kind != "cider" || strings.HasSuffix(strings.TrimSuffix(strings.ToLower(host), "."), ".mzstatic.com")
 }
 
+func originOf(u *url.URL) string {
+	port := u.Port()
+	if port == "" {
+		port = "80"
+		if u.Scheme == "https" {
+			port = "443"
+		}
+	}
+	return u.Scheme + "://" + net.JoinHostPort(strings.ToLower(u.Hostname()), port)
+}
+
+func loopbackSource(u *url.URL, endpoint string) bool {
+	return u != nil && u.User == nil && u.Opaque == "" && endpoint != "" && originOf(u) == endpoint
+}
+
+func allowedSource(u *url.URL, ref music.ArtworkRef, endpoint string) bool {
+	if ref.Origin == music.ArtBackend && ref.Backend == "cider" {
+		return loopbackSource(u, endpoint) || (publicURL(u) && u.Scheme == "https" && artworkHost(ref.Backend, u.Hostname()))
+	}
+	return publicURL(u)
+}
+
+func loopbackClient(rt http.RoundTripper) (*http.Client, error) {
+	return httpx.NewClient(httpx.Opts{
+		Timeout: 12 * time.Second, Transport: rt, NoProxy: true,
+		DialControl: func(_, address string, _ syscall.RawConn) error {
+			host, _, err := net.SplitHostPort(address)
+			if err != nil || !httpx.IsLoopbackHost(host) {
+				return ErrSource
+			}
+			return nil
+		},
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) > 3 || len(via) == 0 || !loopbackSource(req.URL, originOf(via[0].URL)) {
+				return ErrSource
+			}
+			return nil
+		},
+	})
+}
+
 func artClient(rt http.RoundTripper, kind string) (*http.Client, error) {
 	return httpx.NewClient(httpx.Opts{
 		Timeout: 12 * time.Second, Transport: rt, NoProxy: true, DialControl: denyPrivate,
@@ -79,7 +120,7 @@ func artClient(rt http.RoundTripper, kind string) (*http.Client, error) {
 	})
 }
 
-func (s *Store) readSource(ctx context.Context, ref music.ArtworkRef, src backend.ArtworkSource) (*bytes.Reader, error) {
+func (s *Store) readSource(ctx context.Context, ref music.ArtworkRef, src backend.ArtworkSource, endpoint string) (*bytes.Reader, error) {
 	if ref.Origin == music.ArtBackend && src != nil && ref.Key != "" {
 		reader, err := src.Artwork(ctx, ref, maxThumbnailSide)
 		if err != nil {
@@ -93,15 +134,15 @@ func (s *Store) readSource(ctx context.Context, ref music.ArtworkRef, src backen
 		return bytes.NewReader(data), err
 	}
 	parsed, err := url.Parse(ref.URL)
-	if err != nil || !publicURL(parsed) {
+	if err != nil || !allowedSource(parsed, ref, endpoint) {
 		return nil, ErrSource
 	}
 	client := s.public
 	if ref.Origin == music.ArtBackend && ref.Backend == "cider" {
-		if parsed.Scheme != "https" || !artworkHost(ref.Backend, parsed.Hostname()) {
-			return nil, ErrSource
-		}
 		client = s.cider
+		if loopbackSource(parsed, endpoint) {
+			client = s.local
+		}
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
 	if err != nil {

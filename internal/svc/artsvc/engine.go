@@ -72,13 +72,29 @@ func (e *Engine) bind(b backend.Backend) {
 	if b != nil {
 		e.src = b.Facets().Artwork
 	}
+	if e.deps.Store != nil {
+		info := backend.Info{}
+		if b != nil {
+			info = b.Info()
+		}
+		e.deps.Store.SetBackendOrigin(info)
+	}
 	e.pending, e.cover = e.pending[:0], music.ArtworkRef{}
 	clear(e.flight)
 }
 
 func (e *Engine) ID() svc.ID { return svc.Art }
 
-func (e *Engine) Start() svc.Out { return svc.Out{} }
+func (e *Engine) Start() svc.Out {
+	if e.deps.Store == nil {
+		return svc.Out{}
+	}
+	ctx, store := e.ctx, e.deps.Store
+	return svc.Out{Cmd: func() tea.Msg {
+		_ = store.Sweep(ctx)
+		return nil
+	}}
+}
 
 func (e *Engine) Stop() {
 	for _, j := range e.flight {

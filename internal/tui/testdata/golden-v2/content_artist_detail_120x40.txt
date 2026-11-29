@@ -1,82 +1,82 @@
 === frame 1: search results ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
- ⌕ Search           g/ │navbar                                                           │ «Queue 11»  History        ∞ 
-▌▾ Apple Music         │                                                                 │▌     사랑하기 때문에         
-   Home                │                                                                 │▌     Junko Ohashi       3:39 
- ▾ Pins                │                                                                 │ ◆    Ride on Time            
-   :pin pins a page    │                                                                 │      Tomoko Aran        4:32 
-                       │                                                                 │ ◆    La flor de la canela    
-                       │                                                                 │      Earth, Wind & Fire 5:25 
-                       │                                                                 │ ◆    Sweet Memories          
-                       │                                                                 │      Taeko Ohnuki       3:18 
-                       │                                                                 │ ◆    September               
-                       │                                                                 │      Los Shapis         4:11 
-                       │                                                                 │ ◆    青い珊瑚礁              
-                       │                                                                 │      Antônio Carlos Jo… 5:04 
-                       │                                                                 │ ◆    Água de beber           
-                       │                                                                 │      유재하             2:57 
-                       │                                                                 │ ◆    Plastic Love            
-                       │                                                                 │      Mariya Takeuchi    3:50 
-                       │                     Searching for “tokyo”…                      │ ◆    夜に駆ける              
-                       │                                                                 │      Miki Matsubara     4:43 
-                       │                                                                 │ ◆    El cóndor pasa          
-                       │                                                                 │      Tatsuro Yamashita  2:36 
-                       │                                                                 │ ◆    Fly-Day Chinatown       
-                       │                                                                 │      YOASOBI            3:29 
-                       │                                                                 │ ∞ then similar songs         
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Search · tokyo                                             │                              
+ ▾ Apple Music         │ ▾ Songs                                                       5 │                              
+   Home                │♥   1  Tokyo Nights                  Digital Daggers        3:34 │                              
+ ▾ Pins                │♥   2  東京は夜の七時                Pizzicato Five         4:07 │                              
+   :pin pins a page    │    3  Tokyo Drift (Fast & Furious)  Teriyaki Boyz          4:14 │                              
+ ▾ Playlists        30 │    4  東京フラッシュ                Vaundy                 4:12 │                              
+▌  Favoritos ★         │    5  Tokyo Girl                    Ataraxia               3:18 │                              
+   深夜の散歩          │ ▾ Artists                                                     2 │                              
+   東京ナイトドライブ  │    1  東京事変                                                  │                              
+   서울 시티팝         │    2  Tokyo Ska Paradise Orchestra                              │                              
+   Café con leche      │ ▾ Albums                                                      2 │──────────────────────────────
+   Ñandú cumbia        │    1  教育                          東京事変                    │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │    2  Tokyo Love Hotel EP           Rina Sawayama               │▌     사랑하기 때문에         
+   Русский рок         │ ▾ Playlists                                                   2 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │    1  Tokyo Essentials                                          │ ◆    Ride on Time            
+   Lo-fi para estudiar │    2  Ciudad de Tokio                                           │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  
 === frame 2: artist 東京事変 opened ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
- ⌕ Search           g/ │navbar                                                           │ «Queue 11»  History        ∞ 
-▌▾ Apple Music         │                                                                 │▌     사랑하기 때문에         
-   Home                │                                                                 │▌     Junko Ohashi       3:39 
- ▾ Pins                │                                                                 │ ◆    Ride on Time            
-   :pin pins a page    │                                                                 │      Tomoko Aran        4:32 
-                       │                                                                 │ ◆    La flor de la canela    
-                       │                                                                 │      Earth, Wind & Fire 5:25 
-                       │                                                                 │ ◆    Sweet Memories          
-                       │                                                                 │      Taeko Ohnuki       3:18 
-                       │                                                                 │ ◆    September               
-                       │                                                                 │      Los Shapis         4:11 
-                       │                                                                 │ ◆    青い珊瑚礁              
-                       │                                                                 │      Antônio Carlos Jo… 5:04 
-                       │                                                                 │ ◆    Água de beber           
-                       │                                                                 │      유재하             2:57 
-                       │                                                                 │ ◆    Plastic Love            
-                       │                                                                 │      Mariya Takeuchi    3:50 
-                       │                     Searching for “tokyo”…                      │ ◆    夜に駆ける              
-                       │                                                                 │      Miki Matsubara     4:43 
-                       │                                                                 │ ◆    El cóndor pasa          
-                       │                                                                 │      Tatsuro Yamashita  2:36 
-                       │                                                                 │ ◆    Fly-Day Chinatown       
-                       │                                                                 │      YOASOBI            3:29 
-                       │                                                                 │ ∞ then similar songs         
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Search · tokyo                                             │                              
+ ▾ Apple Music         │ ▾ Songs                                                       5 │                              
+   Home                │♥   1  Tokyo Nights                  Digital Daggers        3:34 │                              
+ ▾ Pins                │♥   2  東京は夜の七時                Pizzicato Five         4:07 │                              
+   :pin pins a page    │    3  Tokyo Drift (Fast & Furious)  Teriyaki Boyz          4:14 │                              
+ ▾ Playlists        30 │    4  東京フラッシュ                Vaundy                 4:12 │                              
+▌  Favoritos ★         │    5  Tokyo Girl                    Ataraxia               3:18 │                              
+   深夜の散歩          │ ▾ Artists                                                     2 │                              
+   東京ナイトドライブ  │    1  東京事変                                                  │                              
+   서울 시티팝         │    2  Tokyo Ska Paradise Orchestra                              │                              
+   Café con leche      │ ▾ Albums                                                      2 │──────────────────────────────
+   Ñandú cumbia        │    1  教育                          東京事変                    │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │    2  Tokyo Love Hotel EP           Rina Sawayama               │▌     사랑하기 때문에         
+   Русский рок         │ ▾ Playlists                                                   2 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │    1  Tokyo Essentials                                          │ ◆    Ride on Time            
+   Lo-fi para estudiar │    2  Ciudad de Tokio                                           │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │── Tokyo Girl · Song ────────────────────────────────────────────│ ◆    September               
+   Jazz ・ ジャズ      │ Tokyo Girl                                                      │      Los Shapis         4:11 
+   Synthwave ▲         │ Ataraxia · Tokyo Girl                                           │ ◆    青い珊瑚礁              
+   Bossa nova          │ 3:18                                                            │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  

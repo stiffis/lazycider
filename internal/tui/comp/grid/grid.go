@@ -503,16 +503,17 @@ func (m *Model) Act(env *comp.Env, inv keymap.Invocation) comp.Outcome {
 	case keymap.ActRefresh:
 		return comp.Outcome{Handled: true, Effect: comp.Effect{Intent: intent.Refresh{}}}
 	}
-	before, beforeTop := m.cur, m.top
+	before := m.cur
 	if !m.move(inv) {
 		return comp.Outcome{}
 	}
-	m.clampOffsets()
-	m.follow()
-	if m.cur != before || m.top != beforeTop {
+	out := comp.Outcome{Handled: true}
+	if m.cur != before {
+		m.clampOffsets()
+		m.follow()
 		m.rev++
+		out.Effect = m.WantArt(env)
 	}
-	out := comp.Outcome{Handled: true, Effect: m.WantArt(env)}
 	sh := m.shelves[m.cur.shelf]
 	if sh.Next != "" && !m.more && sh.Rows <= 0 && m.cur.idx >= len(sh.Items)-2*m.cols() {
 		m.more = true

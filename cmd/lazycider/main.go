@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/term"
 
+	"github.com/stiffis/lazycider/internal/clock"
 	"github.com/stiffis/lazycider/internal/secret"
 	"github.com/stiffis/lazycider/internal/term/kitty"
 	"github.com/stiffis/lazycider/internal/term/probe"
@@ -52,10 +54,26 @@ func main() { os.Exit(run()) }
 
 func run() int {
 	s := prepare(os.Getenv)
-	p := tea.NewProgram(tui.NewModel(), tea.WithAltScreen(), tea.WithReportFocus(), tea.WithInput(s.in))
-	_, err := p.Run()
-	finish(os.Stdout, s, term.IsTerminal(os.Stdout.Fd()))
-	warnings(os.Stderr, s)
+	tty := term.IsTerminal(os.Stdout.Fd())
+	defer finish(os.Stdout, s, tty)
+	defer warnings(os.Stderr, s)
+	defer s.stores.config.Close()
+	d, err := compose(context.Background(), os.Getenv, s.stores, s.probe, lipgloss.ColorProfile(), clock.Real{})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return 1
+	}
+	if d.State != nil {
+		defer d.State.Close()
+	}
+	model := tui.New(d)
+	defer model.Close()
+	p := tea.NewProgram(model, tea.WithAltScreen(), tea.WithReportFocus(), tea.WithInput(s.in))
+	s.in.OnScheme(func(dark bool) { p.Send(probe.SchemeChanged{Dark: dark}) })
+	if tty && s.probe.SchemeNotify {
+		_, _ = io.WriteString(os.Stdout, "\x1b[?2031h")
+	}
+	_, err = p.Run()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		return 1

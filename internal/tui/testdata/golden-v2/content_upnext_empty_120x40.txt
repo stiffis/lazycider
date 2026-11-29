@@ -1,82 +1,82 @@
 === frame 1: empty queue ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
- ⌕ Search           g/ │navbar                                                           │ «Queue 0»  History         ∞ 
-▌▾ Apple Music         │ Pinned Items                                                    │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │                              
+ ▾ Apple Music         │ Pinned Items                                                    │                              
 ▎  Home                │ :pin pins a page                                                │                              
  ▾ Pins                │                                                                 │                              
    :pin pins a page    │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │        Nothing queued        
-                       │                                                                 │                              
-                       │                                                                 │     ∞ Autoplay continues     
-                       │                                                                 │      with similar songs      
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ▾ Playlists        30 │                                                                 │                              
+▌  Favoritos ★         │                                                                 │                              
+   深夜の散歩          │                                                                 │                              
+   東京ナイトドライブ  │                                                                 │                              
+   서울 시티팝         │                                                                 │                              
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 0»  History         ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │                              
+   Русский рок         │                                                                 │                              
+   中文流行 精选       │                                                                 │                              
+   Lo-fi para estudiar │                                                                 │                              
+   Huayno de Huancayo  │                                                                 │                              
+   Música criolla      │                                                                 │                              
+   City pop 80s        │                                                                 │                              
+   🌙 Noche tranquila  │                                                                 │                              
+   Rock en español     │                                                                 │                              
+   Jazz ・ ジャズ      │                                                                 │        Nothing queued        
+   Synthwave ▲         │                                                                 │                              
+   Bossa nova          │                                                                 │     ∞ Autoplay continues     
+   Clásicos de los 70  │                                                                 │      with similar songs      
+   Anime OST アニメ    │                                                                 │                              
+   K-pop 케이팝        │                                                                 │                              
+   Indie peruano       │                                                                 │                              
+   Chicha psicodélica  │                                                                 │                              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │                              
+   Música para progra… │                                                                 │                              
+   Baladas             │                                                                 │                              
+   Salsa brava         │                                                                 │                              
+   Ambient 環境音楽    │                                                                 │                              
+   A very long playli… │                                                                 │                              
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  
 === frame 2: queue focused ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
- ⌕ Search           g/ │navbar                                                           │ «Queue 0»  History         ∞ 
-▌▾ Apple Music         │ Pinned Items                                                    │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬─────────────────────────────────────────────────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │                              
+ ▾ Apple Music         │ Pinned Items                                                    │                              
 ▎  Home                │ :pin pins a page                                                │                              
  ▾ Pins                │                                                                 │                              
    :pin pins a page    │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │        Nothing queued        
-                       │                                                                 │                              
-                       │                                                                 │     ∞ Autoplay continues     
-                       │                                                                 │      with similar songs      
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ▾ Playlists        30 │                                                                 │                              
+▌  Favoritos ★         │                                                                 │                              
+   深夜の散歩          │                                                                 │                              
+   東京ナイトドライブ  │                                                                 │                              
+   서울 시티팝         │                                                                 │                              
+   Café con leche      │                                                                 │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Ñandú cumbia        │                                                                 │ «Queue 0»  History         ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │                              
+   Русский рок         │                                                                 │                              
+   中文流行 精选       │                                                                 │                              
+   Lo-fi para estudiar │                                                                 │                              
+   Huayno de Huancayo  │                                                                 │                              
+   Música criolla      │                                                                 │                              
+   City pop 80s        │                                                                 │                              
+   🌙 Noche tranquila  │                                                                 │                              
+   Rock en español     │                                                                 │                              
+   Jazz ・ ジャズ      │                                                                 │        Nothing queued        
+   Synthwave ▲         │                                                                 │                              
+   Bossa nova          │                                                                 │     ∞ Autoplay continues     
+   Clásicos de los 70  │                                                                 │      with similar songs      
+   Anime OST アニメ    │                                                                 │                              
+   K-pop 케이팝        │                                                                 │                              
+   Indie peruano       │                                                                 │                              
+   Chicha psicodélica  │                                                                 │                              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │                              
+   Música para progra… │                                                                 │                              
+   Baladas             │                                                                 │                              
+   Salsa brava         │                                                                 │                              
+   Ambient 環境音楽    │                                                                 │                              
+   A very long playli… │                                                                 │                              
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  

@@ -1,45 +1,46 @@
 === frame 1: g? ===
                                                             
                                                             
-  ╭─ Help · General ─────────────────────────────────────╮  
+  ╭─ Help · Grid ────────────────────────────────────────╮  
   │ COMMANDS                                             │  
   │  <C-c>       save and quit                           │  
   │  :           command line                            │  
   │  <Esc>       cancel                                  │  
   │  <C-z>       suspend                                 │  
-  ╰─ 1/8 · <C-f> more · / find · q close ────────────────╯  
+  ╰─ 1/13 · <C-f> more · / find · q close ───────────────╯  
                                                             
                                                             
-bottombar                                                   
+                                        ● Cider  0:42/4:23  
 === frame 2: j ===
                                                             
                                                             
-  ╭─ Help · General ─────────────────────────────────────╮  
+  ╭─ Help · Grid ────────────────────────────────────────╮  
   │  <C-c>       save and quit                           │  
   │  :           command line                            │  
   │  <Esc>       cancel                                  │  
   │  <C-z>       suspend                                 │  
   │  @: @@       repeat the last command line            │  
-  ╰─ 1/8 · <C-f> more · / find · q close ────────────────╯  
+  ╰─ 1/13 · <C-f> more · / find · q close ───────────────╯  
                                                             
                                                             
-bottombar                                                   
+                                        ● Cider  0:42/4:23  
 === frame 3: G ===
                                                             
                                                             
-  ╭─ Help · General ─────────────────────────────────────╮  
+  ╭─ Help · Grid ────────────────────────────────────────╮  
   │  yos [os ]os shuffle: toggle / on / off              │  
   │  yor [or ]or repeat: cycle / all / off               │  
   │  yoa [oa ]oa autoplay ∞: toggle / on / off           │  
   │  yom [om ]om mute: toggle / on / off                 │  
   │  yof [of ]of follow lyrics: toggle / on / off        │  
-  ╰─ 8/8 · <C-f> more · / find · q close ────────────────╯  
+  ╰─ 13/13 · <C-f> more · / find · q close ──────────────╯  
                                                             
                                                             
-bottombar                                                   
+                                        ● Cider  0:42/4:23  
 === frame 4: q ===
-navbar                                                      
-home                                                        
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
                                                             
                                                             
                                                             
@@ -48,5 +49,4 @@ home
                                                             
                                                             
                                                             
-                                                            
-bottombar                                                   
+ ❚❚ Un año de amor — Seiko Matsuda · Magical      0:42/4:23 

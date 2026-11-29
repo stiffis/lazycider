@@ -57,6 +57,7 @@ type inputState struct {
 	findPane   layout.Region
 	confirm    keymap.Invocation
 	confirmIn  intent.Intent
+	answer     func(bool) svc.Out
 	confirmTo  layout.Region
 	confirming bool
 	muted      bool
@@ -710,6 +711,24 @@ func (a *App) askConfirm(inv keymap.Invocation, in intent.Intent, k i18n.Key, n 
 	a.pump(svc.Out{Events: []event.Event{event.Notice{Source: noticeSource, Severity: event.SevWarn, Key: k, Args: []string{strconv.Itoa(n)}, TTL: errorTTL}}})
 }
 
+func (a *App) requestConfirmation(e event.ConfirmRequested) {
+	var answer func(uint64, bool) svc.Out
+	switch e.Source {
+	case "settings":
+		answer = a.set.Confirm
+	case "persist":
+		answer = a.per.Confirm
+	default:
+		return
+	}
+	st := a.ist()
+	st.answer = func(yes bool) svc.Out { return answer(e.Token, yes) }
+	st.confirming, st.confirmTo = true, a.focus.pane
+	a.keys.Reset()
+	a.setMode(keymap.ModeConfirm)
+	a.pump(svc.Out{Events: []event.Event{event.Notice{Source: e.Source, Severity: event.SevWarn, Key: e.Key, Args: e.Args}}})
+}
+
 func (a *App) onConfirmKey(msg tea.KeyMsg) {
 	st := a.ist()
 	st.confirming = false
@@ -717,6 +736,11 @@ func (a *App) onConfirmKey(msg tea.KeyMsg) {
 	yes := !msg.Paste && !msg.Alt && msg.Type == tea.KeyRunes && len(msg.Runes) == 1 && msg.Runes[0] == 'y'
 	inv, in := st.confirm, st.confirmIn
 	st.confirm, st.confirmIn = keymap.Invocation{}, nil
+	if answer := st.answer; answer != nil {
+		st.answer = nil
+		a.pump(answer(yes && a.focus.pane == st.confirmTo))
+		return
+	}
 	if !yes || a.focus.pane != st.confirmTo {
 		return
 	}

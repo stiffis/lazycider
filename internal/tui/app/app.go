@@ -20,6 +20,7 @@ import (
 	"github.com/stiffis/lazycider/internal/svc/persistsvc"
 	"github.com/stiffis/lazycider/internal/svc/playback"
 	"github.com/stiffis/lazycider/internal/svc/settingsvc"
+	"github.com/stiffis/lazycider/internal/term/probe"
 	"github.com/stiffis/lazycider/internal/tui/comp"
 	"github.com/stiffis/lazycider/internal/tui/comp/bottombar"
 	"github.com/stiffis/lazycider/internal/tui/comp/cover"
@@ -72,15 +73,16 @@ type App struct {
 	ctx      context.Context
 	cancel   context.CancelFunc
 	play     *playback.Service
-	lib      *library.Service
-	cat      *catalog.Service
-	lyr      *lyricsvc.Service
-	art      *artsvc.Service
-	set      *settingsvc.Service
-	per      *persistsvc.Service
+	lib      *library.Engine
+	cat      *catalog.Engine
+	lyr      *lyricsvc.Engine
+	art      *artsvc.Engine
+	set      *settingsvc.Engine
+	per      *persistsvc.Engine
 	unfocus  bool
 	loaded   bool
 	quitting bool
+	closed   bool
 }
 
 type Model struct{ a *App }
@@ -98,25 +100,28 @@ func New(d Deps) Model {
 		have = d.Backend.Caps()
 	}
 	a.ctx, a.cancel = context.WithCancel(context.Background())
+	table := keymap.DefaultVim()
 	a.env = comp.Env{
 		Theme: theme.Compile(themeSpec(d.Config, d.Probe), d.Profile),
-		Text:  i18n.Load(d.Config.Language),
+		Text:  i18n.Load(language(d.Config)),
 		Caps:  have,
-		Hints: keymap.NewHints(keymap.Bootstrap()),
+		Hints: keymap.NewHints(table),
 		Img:   d.Image,
 		Clock: d.Clock,
 		Rev:   1,
 	}
-	a.keys = keymap.NewResolver(keymap.Bootstrap(), keymap.Options{Timeout: time.Second})
+	a.keys = keymap.NewResolver(table, keyOptions(d.Config))
 	a.input = lineinput.New()
 
 	a.play = playback.New(d.Backend, playback.Options{Profile: playback.Normal(), Clock: d.Clock, Rand: d.Rand, LaneCap: laneCap})
-	a.lib = library.New(library.Deps{Ctx: a.ctx, Backend: d.Backend, Clock: d.Clock})
-	a.cat = catalog.New(catalog.Deps{Ctx: a.ctx, Backend: d.Backend, Clock: d.Clock})
-	a.lyr = lyricsvc.New(lyricsvc.Deps{Ctx: a.ctx, Chain: d.Lyrics, Clock: d.Clock})
-	a.art = artsvc.New(artsvc.Deps{Ctx: a.ctx, Store: d.Artwork, Backend: d.Backend})
-	a.set = settingsvc.New(settingsvc.Deps{Ctx: a.ctx, Eff: d.Config, Store: d.Store, Secrets: d.Secrets, Backends: d.Backends, Clock: d.Clock})
-	a.per = persistsvc.New(persistsvc.Deps{Ctx: a.ctx, Store: d.State})
+	a.lib = library.NewEngine(library.Deps{Ctx: a.ctx, Backend: d.Backend, Clock: d.Clock})
+	a.cat = catalog.NewEngine(catalog.Deps{Ctx: a.ctx, Backend: d.Backend, Clock: d.Clock})
+	a.lyr = lyricsvc.NewEngine(lyricsvc.Deps{Ctx: a.ctx, Chain: d.Lyrics, Clock: d.Clock})
+	a.art = artsvc.NewEngine(artsvc.Deps{Ctx: a.ctx, Store: d.Artwork, Backend: d.Backend})
+	a.set = settingsvc.NewEngine(settingsvc.Deps{Ctx: a.ctx, Eff: d.Config, Store: d.Store, Secrets: d.Secrets, Backends: d.Backends, Clock: d.Clock})
+	a.set.SetInitialBackend(d.Backend)
+	a.per = persistsvc.NewEngine(persistsvc.Deps{Ctx: a.ctx, Store: d.State})
+	a.per.OnQuitFlush(a.set.Flush)
 	for _, s := range []svc.Service{a.play, a.lib, a.cat, a.lyr, a.art, a.set, a.per} {
 		a.svcs[s.ID()] = s
 	}
@@ -165,6 +170,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.setTermFocus(true)
 	case tea.BlurMsg:
 		a.setTermFocus(false)
+	case probe.SchemeChanged:
+		if msg.Dark != a.deps.Probe.Dark {
+			a.deps.Probe.Dark = msg.Dark
+			a.deps.Probe.HasBG, a.deps.Probe.HasFG, a.deps.Probe.PaletteMask = false, false, 0
+			a.applyAreas(config.AreaSet(config.AreaTheme), a.deps.Config)
+		}
 	case frameMsg:
 		a.onFrame(time.Time(msg))
 	case bootMsg:
@@ -176,6 +187,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() string { return m.a.compose() }
+
+func (m Model) Close() {
+	a := m.a
+	if a.closed {
+		return
+	}
+	a.closed = true
+	a.cancel()
+	for _, service := range a.svcs {
+		if service != nil {
+			service.Stop()
+		}
+	}
+}
 
 func (a *App) flush() tea.Cmd {
 	a.cmds = append(a.cmds, a.rearmClock())
@@ -196,7 +221,22 @@ func (a *App) root(ev event.Event) {
 		}
 	case event.ConfigChanged:
 		a.onConfig(e)
+	case event.ConfirmRequested:
+		a.requestConfirmation(e)
+	case event.BackendSwapped:
+		a.deps.Backend = e.B
+	case event.CapsChanged:
+		a.setCaps(e.Caps)
 	}
+}
+
+func (a *App) setCaps(have caps.Set) {
+	if a.env.Caps == have {
+		return
+	}
+	a.env.Caps = have
+	a.env.Rev++
+	a.relayout()
 }
 
 func (a *App) rebuildSubs() {

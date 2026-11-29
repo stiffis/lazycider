@@ -2,13 +2,12 @@ package all
 
 import "testing"
 
-func TestLookupListsCider(t *testing.T) {
-	d, ok := Lookup("cider")
-	if !ok || d.Kind != "cider" || d.Open == nil {
-		t.Fatalf("Lookup(cider) = %+v, %v", d, ok)
-	}
-	if _, ok := Lookup("mpd"); ok {
-		t.Error("mpd is listed before M10")
+func TestLookupListsCiderAndMPD(t *testing.T) {
+	for _, kind := range []string{"cider", "mpd"} {
+		d, ok := Lookup(kind)
+		if !ok || d.Kind != kind || d.Open == nil {
+			t.Fatalf("Lookup(%s) = %+v, %v", kind, d, ok)
+		}
 	}
 	seen := map[string]bool{}
 	for _, d := range Backends() {

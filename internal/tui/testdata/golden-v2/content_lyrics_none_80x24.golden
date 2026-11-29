@@ -1,6 +1,6 @@
 === frame 1: no lyrics found ===
-transport                                                                       
-navbar                                               [90m│[0m [1mLyrics                  [0m[90m[0m 
+ ⇄  ◀◀  [91m▐[0m[1;7;31m ❚❚ [0m[91m▌[0m  ▶▶  ↻                 [90mvol[0m [91m━━━━━━[0m[90m────[0m [90m65[0m   [91m▐[0m[1;7;31m Lyrics [0m[91m▌[0m [90m  Up Next  [0m
+ [90m≡[0m [90m‹[0m [90m›[0m  [1mHome                                        [0m [90m│[0m [1mLyrics                  [0m[90m[0m 
  [1mPinned Items                                       [0m[90m[0m [90m│[0m                          
  [90m:pin pins a page                                   [0m [90m│[0m                          
                                                      [90m│[0m                          
@@ -9,23 +9,23 @@ navbar                                               [90m│[0m [1mLyrics    
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
+                                                     [90m│[0m     [90mNo lyrics found[0m      
                                                      [90m│[0m                          
-                                                     [90m│[0m   [90mLooking for lyrics…[0m    
-                                                     [90m│[0m                          
-                                                     [90m│[0m                          
-                                                     [90m│[0m                          
-                                                     [90m│[0m                          
+                                                     [90m│[0m  [90mtried backend, lrclib[0m   
+                                                     [90m│[0m         [90mR retry[0m          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
-bottombar                                                                       
-statusline                                                                      
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+ [1;92m♪[0m [1mUn año de amor[0m[90m — [0m[90mSeiko Matsuda[0m[90m · [0m[90mMagical[0m    [90m0:42[0m [91m━━━━[0m[90m──────────────────[0m [90m4:23[0m 
+                                                                       [92m● Cider[0m  
 === frame 2: lyrics focused ===
-transport                                                                       
-navbar                                               [90m│[0m [91mLyrics                  [0m[90m[0m 
+ ⇄  ◀◀  [91m▐[0m[1;7;31m ❚❚ [0m[91m▌[0m  ▶▶  ↻                 [90mvol[0m [91m━━━━━━[0m[90m────[0m [90m65[0m   [91m▐[0m[1;7;31m Lyrics [0m[91m▌[0m [90m  Up Next  [0m
+ [90m≡[0m [90m‹[0m [90m›[0m  [1mHome                                        [0m [90m│[0m [91mLyrics                  [0m[90m[0m 
  [1mPinned Items                                       [0m[90m[0m [90m│[0m                          
  [90m:pin pins a page                                   [0m [90m│[0m                          
                                                      [90m│[0m                          
@@ -34,17 +34,17 @@ navbar                                               [90m│[0m [91mLyrics   
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
+                                                     [90m│[0m     [90mNo lyrics found[0m      
                                                      [90m│[0m                          
-                                                     [90m│[0m   [90mLooking for lyrics…[0m    
-                                                     [90m│[0m                          
-                                                     [90m│[0m                          
-                                                     [90m│[0m                          
-                                                     [90m│[0m                          
+                                                     [90m│[0m  [90mtried backend, lrclib[0m   
+                                                     [90m│[0m         [90mR retry[0m          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
                                                      [90m│[0m                          
-bottombar                                                                       
-statusline                                                                      
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+ [1;92m♪[0m [1mUn año de amor[0m[90m — [0m[90mSeiko Matsuda[0m[90m · [0m[90mMagical[0m    [90m0:42[0m [91m━━━━[0m[90m──────────────────[0m [90m4:23[0m 
+                                                                       [92m● Cider[0m  

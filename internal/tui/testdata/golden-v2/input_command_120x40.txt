@@ -1,205 +1,205 @@
 === frame 1: : ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
-sidebar                │navbar                                                           │upnext                        
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+ :                                                                                                             ● Cider  
 === frame 2: set bg ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
-sidebar                │navbar                                                           │upnext                        
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+ :set bg                                                                                                       ● Cider  
 === frame 3: <Left><Left> ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
-sidebar                │navbar                                                           │upnext                        
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+ :set bg                                                                                                       ● Cider  
 === frame 4: <Esc> ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
-sidebar                │navbar                                                           │upnext                        
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  
 === frame 5: :nosuch<CR> ===
-transport                                                                                                               
-───────────────────────┬─────────────────────────────────────────────────────────────────┬──────────────────────────────
-sidebar                │navbar                                                           │upnext                        
-                       │home                                                             │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
-                       │                                                                 │                              
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
 ───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
-bottombar                                                                                                               
-statusline                                                                                                              
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+ E492: Not a command: nosuch                                                                                   ● Cider  
