@@ -32,10 +32,10 @@ var scenarios = []scenario{
 		{label: "playlists loaded", frame: true},
 	}},
 	{"playlist_open", []step{
-		{label: "playlist opened, PLAY selected", actions: []string{"open"}, frame: true},
+		{label: "playlist opened, PLAY selected", actions: []string{"pane-left", "open", "focus-right"}, frame: true},
 	}},
 	{"selection", []step{
-		{actions: []string{"open"}},
+		{actions: []string{"pane-left", "open", "focus-right"}},
 		{label: "j j j", actions: []string{"down", "down", "down"}, frame: true},
 		{label: "G", actions: []string{"bottom"}, frame: true},
 		{label: "gg", actions: []string{"top"}, frame: true},
@@ -47,10 +47,10 @@ var scenarios = []scenario{
 	}},
 	{"album_detail", []step{
 		{actions: []string{"search", "type:tokyo", "submit"}},
-		{label: "album detail", actions: []string{"down", "down", "down", "down", "down", "down", "down", "down", "down", "open"}, frame: true},
+		{label: "album detail", actions: []string{"down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "open"}, frame: true},
 	}},
 	{"lyrics_synced", []step{
-		{actions: []string{"open"}},
+		{actions: []string{"pane-left", "open", "focus-right"}},
 		{label: "synced lyrics at fixed position", actions: []string{"lyrics"}, frame: true},
 	}},
 	{"queue", []step{
@@ -79,7 +79,7 @@ func variantScenarios(v *variant) []scenario {
 
 func playScenario(tb testing.TB, be *backend, sc scenario, w, h int, frame func(label, view string)) *session {
 	tb.Helper()
-	return playVariant(tb, be, v1, sc, w, h, frame)
+	return playVariant(tb, be, v2, sc, w, h, frame)
 }
 
 func playVariant(tb testing.TB, be *backend, v *variant, sc scenario, w, h int, frame func(label, view string)) *session {
@@ -137,7 +137,9 @@ func frameExact(view string, w, h int) error {
 }
 
 func TestGoldenScenarios(t *testing.T) {
-	runGoldens(t, v1)
+	v := *v2
+	v.goldenTest = "TestGoldenScenarios"
+	runGoldens(t, &v)
 }
 
 func runGoldens(t *testing.T, v *variant) {
@@ -191,6 +193,19 @@ func TestGoldenFilesMatchScenarios(t *testing.T) {
 			t.Fatal(err)
 		}
 		var orphans []string
+		for _, cs := range contentScenarios {
+			addGoldenNames(expected, cs.name)
+		}
+		for _, sc := range chromeScenarios {
+			addGoldenNames(expected, sc.name)
+		}
+		for _, sc := range inputScenarios {
+			addGoldenNames(expected, sc.name)
+		}
+		for _, sc := range settingsCases {
+			addGoldenNames(expected, sc.name)
+		}
+		addGoldenNames(expected, "boot")
 		for _, e := range entries {
 			if !expected[e.Name()] {
 				orphans = append(orphans, filepath.Join(v.goldenDir, e.Name()))
@@ -325,4 +340,11 @@ func excerpt(s string, ok bool, at int) string {
 		out += "…"
 	}
 	return out
+}
+
+func addGoldenNames(expected map[string]bool, sc string) {
+	for _, size := range goldenSizes {
+		base := goldenName(sc, size[0], size[1])
+		expected[base+".golden"], expected[base+".txt"] = true, true
+	}
 }

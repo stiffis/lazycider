@@ -4,11 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/stiffis/lazycider/internal/artwork"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stiffis/lazycider/internal/artwork"
 )
 
 func liveClient(t *testing.T) *Client {
@@ -190,11 +191,16 @@ func TestLiveReversibleControls(t *testing.T) {
 			t.Log("current track has no artwork")
 		} else {
 			t.Setenv("XDG_CACHE_HOME", t.TempDir())
-			_, w, h, err := artwork.Cache(np.ArtworkURL)
+			store, err := artwork.NewStore(artwork.StoreOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			store.SetBackendOrigin(NewAdapter(c, nil).Info())
+			img, err := store.Load(t.Context(), artRef(np.ArtworkURL), 600, nil)
 			if err != nil {
 				t.Error("artwork: ", err)
 			} else {
-				t.Logf("artwork=%dx%d", w, h)
+				t.Logf("artwork=%dx%d", img.W, img.H)
 			}
 		}
 		doc, err := c.LyricsDocument(context.Background(), np.TrackID)

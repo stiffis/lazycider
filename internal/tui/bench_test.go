@@ -11,82 +11,14 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-
-	"github.com/stiffis/lazycider/internal/svc/playback"
-	"github.com/stiffis/lazycider/internal/tui"
 )
 
 var benchSizes = [][2]int{{120, 40}, {200, 60}}
 
 func variantName(v *variant, format string, args ...any) string {
 	name := fmt.Sprintf(format, args...)
-	if v == v1 {
-		return name
-	}
+
 	return v.name + "/" + name
-}
-
-func BenchmarkView(b *testing.B) {
-	for _, v := range variants {
-		for _, sc := range scenarios {
-			for _, size := range benchSizes {
-				b.Run(variantName(v, "%s/%dx%d", sc.name, size[0], size[1]), func(b *testing.B) {
-					be := startLoopbackCider(b)
-					s := playVariant(b, be, v, sc, size[0], size[1], nil)
-					_ = s.view()
-					b.ReportAllocs()
-					for b.Loop() {
-						_ = s.view()
-					}
-				})
-			}
-		}
-	}
-}
-
-func BenchmarkViewCold(b *testing.B) {
-	for _, v := range variants {
-		for _, sc := range scenarios {
-			for _, size := range benchSizes {
-				b.Run(variantName(v, "%s/%dx%d", sc.name, size[0], size[1]), func(b *testing.B) {
-					be := startLoopbackCider(b)
-					s := playVariant(b, be, v, sc, size[0], size[1], nil)
-					sizes := [2]tea.WindowSizeMsg{{Width: size[0] - 1, Height: size[1]}, {Width: size[0], Height: size[1]}}
-					i := 0
-					b.ReportAllocs()
-					for b.Loop() {
-						next, _ := s.model.Update(sizes[i&1])
-						s.model = next
-						_ = s.view()
-						i++
-					}
-				})
-			}
-		}
-	}
-}
-
-func BenchmarkKeyNavigation(b *testing.B) {
-	for _, v := range variants {
-		for _, size := range benchSizes {
-			b.Run(variantName(v, "%dx%d", size[0], size[1]), func(b *testing.B) {
-				be := startLoopbackCider(b)
-				s := playVariant(b, be, v, scenarioByName("playlist_open"), size[0], size[1], nil)
-				span := playlistTrackCount(nowPlayingList) + 2
-				i := 0
-				b.ReportAllocs()
-				for b.Loop() {
-					if (i/span)%2 == 0 {
-						s.do("down")
-					} else {
-						s.do("up")
-					}
-					_ = s.view()
-					i++
-				}
-			})
-		}
-	}
 }
 
 var timeType = reflect.TypeOf(time.Time{})
@@ -94,54 +26,6 @@ var timeType = reflect.TypeOf(time.Time{})
 func isAnimationFrame(msg tea.Msg) bool {
 	t := reflect.TypeOf(msg)
 	return t != nil && t != timeType && t.ConvertibleTo(timeType)
-}
-
-func animationFrame(tb testing.TB, s *session) tea.Msg {
-	tb.Helper()
-	got := make(chan tea.Msg, 16)
-	for _, c := range s.takeTimers() {
-		go func(c tea.Cmd) { got <- c() }(c)
-	}
-	deadline := time.After(2 * time.Second)
-	for {
-		select {
-		case msg := <-got:
-			if isAnimationFrame(msg) {
-				return msg
-			}
-		case <-deadline:
-			tb.Fatal("lyrics view did not schedule a karaoke frame")
-			return nil
-		}
-	}
-}
-
-func BenchmarkKaraokeFrame(b *testing.B) {
-	for _, size := range benchSizes {
-		b.Run(fmt.Sprintf("%dx%d", size[0], size[1]), func(b *testing.B) {
-			be := startLoopbackCider(b)
-			s := playScenario(b, be, scenarioByName("lyrics_synced"), size[0], size[1], nil)
-			first := animationFrame(b, s)
-			msgType := reflect.TypeOf(first)
-			base := reflect.ValueOf(first).Convert(timeType).Interface().(time.Time)
-			frames := make([]tea.Msg, 600)
-			for i := range frames {
-				frames[i] = reflect.ValueOf(base.Add(time.Duration(i) * 200 * time.Millisecond)).Convert(msgType).Interface()
-			}
-			s.send(frames[0])
-			if !strings.Contains(s.view(), "Lyrics · Live") {
-				b.Fatal("karaoke view is not live")
-			}
-			i := 0
-			b.ReportAllocs()
-			for b.Loop() {
-				next, _ := s.model.Update(frames[i%len(frames)])
-				s.model = next
-				_ = s.view()
-				i++
-			}
-		})
-	}
 }
 
 type budgetMode uint8
@@ -284,13 +168,9 @@ func runPollingBudget(t *testing.T, v *variant, pb pollBudget) {
 			s.do(a)
 		}
 		if pb.saver {
-			inner := s.model.(countingModel)
-			next, cmd, ok := tui.SetPlaybackProfileForTest(inner.Model, playback.Saver())
-			if !ok {
-				t.Skipf("%s has no legacy playback profile switch", v.name)
-			}
-			s.model = countingModel{Model: next, updates: &updates}
-			s.run(cmd)
+			s.do("command")
+			s.do("type:set polling=saver")
+			s.do("submit")
 		}
 		before := be.fake.snapshot()
 		if pb.mode == modeDead {

@@ -14,6 +14,20 @@ import (
 	"github.com/stiffis/lazycider/internal/svc"
 )
 
+func TestChangeBackendDropsOldPlaylistAndKeepsUI(t *testing.T) {
+	e := NewEngine(Deps{})
+	e.finish(persist.State{ActivePlaylistID: "p.1", Right: "lyrics", Pins: []persist.Pin{{ID: "p.1"}}}, nil)
+	e.SetBackendKind("cider")
+	if e.Snapshot().State.ActivePlaylistID != "p.1" {
+		t.Fatal("legacy Cider session lost its playlist")
+	}
+	e.SetBackendKind("mpris")
+	st := e.Snapshot().Encode()
+	if st.ActivePlaylistID != "" || len(st.Pins) != 0 || st.Right != "lyrics" || st.BackendKind != "mpris" {
+		t.Fatalf("backend change retained another library or lost the layout: %+v", st)
+	}
+}
+
 func store(t *testing.T, body string) (*persist.Store, string) {
 	t.Helper()
 	parent := t.TempDir()

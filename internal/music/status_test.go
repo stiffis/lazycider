@@ -51,6 +51,23 @@ func TestInvariantS16_PositionAtExtrapolatesClampsAndFreezes(t *testing.T) {
 	}
 }
 
+func TestPlaybackRateDeadlinesAndMerge(t *testing.T) {
+	original := playing(10*time.Second, time.Minute)
+	for _, rate := range []float64{0.5, 2, -2} {
+		next := original
+		next.Rate = rate
+		if original.Diff(next, time.Second)&FieldPosition == 0 {
+			t.Fatal("rate change did not invalidate position")
+		}
+		s := original.Merge(next)
+		target := s.Position + time.Duration(rate*float64(time.Second))
+		at, ok := s.TimeAtPosition(target)
+		if !ok || at != t0.Add(time.Second) || s.PositionAt(at) != target {
+			t.Fatalf("rate %g gave deadline %v and position %v", rate, at, s.PositionAt(at))
+		}
+	}
+}
+
 func TestInvariantS13_MergeOverwritesOnlyKnownFields(t *testing.T) {
 	prev := playing(5*time.Second, time.Minute)
 	prev.Autoplay = true

@@ -1,25 +1,25 @@
 === frame 1: playlist opened, PLAY selected ===
-                    │            Un año de amor            │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-   Search...       │       Seiko Matsuda — Magical        │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-                    │     0:42  ━━━━━━━━━━━━━━━  4:23      │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-  Playlists         │       ⇄    ◀◀    ❚❚    ▶▶    ↻       │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Favoritos ★     │                                      │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    深夜の散歩      │▀▀▀▀▀▀▀▀▀▀▀▀    PLAYLIST              │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    東京ナイトドラ… │▀▀▀▀▀▀▀▀▀▀▀▀    Favoritos ★           │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    서울 시티팝     │▀▀▀▀▀▀▀▀▀▀▀▀    64 tracks             │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Café con leche  │▀▀▀▀▀▀▀▀▀▀▀▀                          │Up Next · 11        
-    Ñandú cumbia    │▀▀▀▀▀▀▀▀▀▀▀▀      ▶  PLAY             │                    
-    Ελληνικό καλοκα…│▀▀▀▀▀▀▀▀▀▀▀▀                          │사랑하기 때문에     
-    Русский рок     │                                      │Junko Ohashi        
-    中文流行 精选   │                                      │Ride on Time        
-    Lo-fi para estu…│Playlist · Favoritos ★                │Tomoko Aran         
-    Huayno de Huanc…│  #  Title         Artist      Durati…│La flor de la canela
-    Música criolla  │  1  Midnight Pr…  Daniel Al…     4:00│Earth, Wind & Fire  
-    City pop 80s    │  2  Telephone N…  Consuelo …     4:53│Sweet Memories      
-    🌙 Noche tranqu…│  ▶  Un año de a…  Seiko Mat…     4:23│Taeko Ohnuki        
-    Rock en español │  4  사랑하기 때…  Junko Oha…     3:39│September           
-    Jazz ・ ジャズ  │  5  Ride on Time  Tomoko Ar…     4:32│Los Shapis          
-    Synthwave ▲     │  6  La flor de …  Earth, Wi…     5:25│青い珊瑚礁          
-    Bossa nova      │  7  Sweet Memor…  Taeko Ohn…     3:18│Antônio Carlos Jobim
-                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                     
- ▶ playing  shf off  rep off  auto on           y lyrics  focus center  vol 65% 
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Home                                         │ «Queue»  History       ∞ 
+ Pinned Items                                        │      사랑하기 때문에     
+ :pin pins a page                                    │      Junko Ohashi   3:39 
+                                                     │ ◆    Ride on Time        
+                                                     │      Tomoko Aran    4:32 
+                                                     │ ◆    La flor de la cane… 
+                                                     │      Earth, Wind &… 5:25 
+                                                     │ ◆    Sweet Memories      
+                                                     │      Taeko Ohnuki   3:18 
+                                                     │ ◆    September           
+                                                     │      Los Shapis     4:11 
+                                                     │ ◆    青い珊瑚礁          
+                                                     │      Antônio Carlo… 5:04 
+                                                     │ ◆    Água de beber       
+                                                     │      유재하         2:57 
+                                                     │ ◆    Plastic Love        
+                                                     │      Mariya Takeuc… 3:50 
+                                                     │ ◆    夜に駆ける          
+                                                     │      Miki Matsubara 4:43 
+                                                     │ ◆    El cóndor pasa      
+                                                     │      Tatsuro Yamas… 2:36 
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  

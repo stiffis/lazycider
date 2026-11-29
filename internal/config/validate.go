@@ -114,7 +114,8 @@ func validString(p Path, raw string, s *Settings) (string, error) {
 	case PathMPDAddress:
 		return validAddress(p, v)
 	case PathMPRISPlayer:
-		if v == "" || len(v) <= 128 && allIn(v, "._-") {
+		suffix := strings.TrimPrefix(v, "org.mpris.MediaPlayer2.")
+		if v == "" || suffix != "" && len(suffix) <= 128 && allIn(suffix, "._-") {
 			return v, nil
 		}
 		return "", fieldErr(p, "use letters, digits, '.', '_' or '-'")

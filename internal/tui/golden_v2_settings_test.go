@@ -80,7 +80,7 @@ func settingsModel(c *cider.Client) tea.Model {
 
 var settingsV2 = &variant{
 	name:       "v2",
-	goldenDir:  "testdata/golden-v2",
+	goldenDir:  "testdata/golden",
 	goldenTest: "TestGoldenV2Settings",
 	Strict:     true,
 	newModel:   settingsModel,

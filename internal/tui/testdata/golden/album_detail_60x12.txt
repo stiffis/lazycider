@@ -1,13 +1,13 @@
 === frame 1: album detail ===
-                    │  Un año de amor  │      ▀▀▀▀▀▀▀▀      
-   Search...       │Seiko Matsuda — M…│      ▀▀▀▀▀▀▀▀      
-                    │  0:42  ━━━━━━━   │      ▀▀▀▀▀▀▀▀      
-  Playlists         │       4:23       │      ▀▀▀▀▀▀▀▀      
-    Favoritos ★     │  ⇄    ◀◀    ❚❚   │Up Next · 11        
-    深夜の散歩      │     ▶▶    ↻      │                    
-    東京ナイトドラ… │                  │사랑하기 때문에     
-    서울 시티팝     │                  │Junko Ohashi        
-    Café con leche  │Album · 教育      │Ride on Time        
-    Ñandú cumbia    │  #  Title     Ar…│Tomoko Aran         
-                     ━━━━━━━━━━━━━━━━━━                     
- ▶ playing  shf off  rep off  auto on  y lyrics  focus cente
+ ≡ ‹ ›  Album                                     Up Next › 
+  #  Title                                             Time 
+  1  林檎の唄                                          2:50 
+  2  群青日和                                          3:03 
+  3  入水願い                                          3:16 
+  4  サービス                                          3:29 
+  5  駅前                                              3:42 
+  6  現実に於て                                        3:55 
+  7  現実を嗤う                                        4:08 
+  8  クロール                                          4:21 
+  9  夢のあと                                          4:34 
+ ❚❚ Un año de amor — Seiko Matsuda · Magical      0:42/4:23 

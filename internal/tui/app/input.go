@@ -651,6 +651,8 @@ func (a *App) runCommand(line string) {
 		a.pinCurrent(r.Kind == command.KindPin)
 	case command.KindWrite:
 		a.pump(a.set.Flush())
+		a.rememberCursor()
+		a.per.SetUI(a.snapshotUI())
 		a.pump(a.per.Save())
 	case command.KindRun:
 		a.runResult(st, r)

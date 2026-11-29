@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/text"
 )
 
@@ -289,16 +288,16 @@ func keepLimit(next, original string) string {
 	return p + "?" + nq + "&limit=" + url.QueryEscape(limit)
 }
 
-func legacyTrack(r *amResource, fallbackType string) (music.LegacyTrack, bool) {
+func legacyTrack(r *amResource, fallbackType string) (apiTrack, bool) {
 	title := cleanName(r.Attributes.Name)
 	if title == "" {
-		return music.LegacyTrack{}, false
+		return apiTrack{}, false
 	}
 	kind := strings.TrimSpace(r.Type)
 	if kind == "" {
 		kind = fallbackType
 	}
-	return music.LegacyTrack{
+	return apiTrack{
 		ID: cleanID(r.ID), Type: kind, Title: title,
 		Artist:     cleanName(r.Attributes.ArtistName),
 		Album:      cleanName(r.Attributes.AlbumName),

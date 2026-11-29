@@ -166,7 +166,9 @@ func (m *Model) onPlayback(env *comp.Env, e event.PlaybackChanged) {
 		}
 	}
 	if e.Changed&(music.FieldPosition|music.FieldState|music.FieldTrack) != 0 {
-		m.status = m.status.Merge(music.Status{Known: e.Changed & (music.FieldPosition | music.FieldState | music.FieldTrack), Position: e.Status.Position, ObservedAt: e.Status.ObservedAt, State: e.Status.State, Track: e.Status.Track, HasTrack: e.Status.HasTrack, Duration: e.Status.Duration})
+		sample := e.Status
+		sample.Known = e.Changed & (music.FieldPosition | music.FieldState | music.FieldTrack)
+		m.status = m.status.Merge(sample)
 		if a := m.activeAt(env.Clock.Now()); a != m.active {
 			m.active = a
 			m.rev++
@@ -185,14 +187,16 @@ func (m *Model) Deadline() (time.Time, bool) {
 	if m.state != StateSynced || !m.follow || m.status.State != music.StatePlaying || m.status.ObservedAt.IsZero() {
 		return time.Time{}, false
 	}
-	pos := m.status.PositionAt(m.status.ObservedAt)
-	var next time.Duration
-	if m.active+1 < len(m.doc.Lines) {
-		next = time.Duration(m.doc.Lines[m.active+1].StartMS) * time.Millisecond
-	} else {
+	if m.status.PlaybackRate() < 0 {
+		if m.active < 0 {
+			return time.Time{}, false
+		}
+		return m.status.TimeAtPosition(time.Duration(m.doc.Lines[m.active].StartMS)*time.Millisecond - time.Nanosecond)
+	}
+	if m.active+1 >= len(m.doc.Lines) {
 		return time.Time{}, false
 	}
-	return m.status.ObservedAt.Add(max(0, next-pos)), true
+	return m.status.TimeAtPosition(time.Duration(m.doc.Lines[m.active+1].StartMS) * time.Millisecond)
 }
 
 func (m *Model) Tick(env *comp.Env, now time.Time) {

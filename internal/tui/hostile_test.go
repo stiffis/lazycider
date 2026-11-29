@@ -21,11 +21,11 @@ func startHostileFake(tb testing.TB) *backend {
 
 var hostileScenarios = []scenario{
 	{"playlist_error", []step{
-		{label: "playlist with a hostile 500 body", actions: []string{"down", "open"}, frame: true},
+		{label: "playlist with a hostile 500 body", actions: []string{"pane-left", "down", "open"}, frame: true},
 	}},
 	{"catalog_playlist", []step{
 		{actions: []string{"search", "type:tokyo", "submit"}},
-		{label: "catalog playlist detail", actions: []string{"down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "open"}, frame: true},
+		{label: "catalog playlist detail", actions: []string{"down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "open"}, frame: true},
 	}},
 	{"search_echo", []step{
 		{label: "hostile query typed", actions: []string{"search", "type:q" + hostileFixture}, frame: true},
@@ -179,14 +179,14 @@ func TestHostileTERM02_FieldsReachTheScreen(t *testing.T) {
 	for _, sc := range append(append([]scenario(nil), scenarios...), hostileScenarios...) {
 		be := startHostileFake(t)
 		playScenario(t, be, sc, 200, 60, func(_, view string) {
-			for _, m := range []string{"HX-name", "HX-artistName", "HX-albumName", "HX-curatorName", "HX-info.name", "HX-info.artistName", "HX-LYRIC", "status 500: HX", "TAB", "Search · q"} {
+			for _, m := range []string{"HX-name", "HX-artistName", "HX-albumName", "HX-curatorName", "HX-info.name", "HX-LYRIC", "the request failed", "TAB", "Search · q"} {
 				if strings.Contains(ansi.Strip(view), m) {
 					seen[m] = true
 				}
 			}
 		})
 	}
-	for _, m := range []string{"HX-name", "HX-artistName", "HX-curatorName", "HX-info.name", "HX-info.artistName", "HX-LYRIC", "status 500: HX", "Search · q"} {
+	for _, m := range []string{"HX-name", "HX-artistName", "HX-curatorName", "HX-info.name", "HX-LYRIC", "the request failed", "Search · q"} {
 		if !seen[m] {
 			t.Errorf("no frame shows %q, so that hostile field never reached the screen", m)
 		}

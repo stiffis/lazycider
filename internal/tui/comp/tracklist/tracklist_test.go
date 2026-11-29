@@ -45,6 +45,22 @@ func act(env *comp.Env, m *Model, a keymap.Action, n int) comp.Outcome {
 	return m.Act(env, keymap.Invocation{Action: a, Count: n})
 }
 
+func TestRestoreSelectionLoadsThePageContainingTheSavedRow(t *testing.T) {
+	env := comptest.Env()
+	m := newPlaylist(env)
+	m.RestoreSelection("Favorites", 5)
+	first := loaded(4)
+	first.Page.Next = "page2"
+	want, ok := m.Handle(env, first).Intent.(intent.LoadMore)
+	if !ok || want.Token != "page2" {
+		t.Fatalf("missing next page, got %v", want)
+	}
+	m.Handle(env, event.ContainerLoaded{Ref: playlistRef, Append: true, Page: music.TrackPage{Tracks: tracks(4)}})
+	if index, hero := m.Cursor(); index != 5 || hero {
+		t.Fatalf("restored index %d, hero %v", index, hero)
+	}
+}
+
 func TestTracklistConformsToTheComponentKit(t *testing.T) {
 	hostile := func(s string) []event.Event {
 		tr := tracks(3)

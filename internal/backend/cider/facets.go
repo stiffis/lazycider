@@ -43,7 +43,7 @@ func artRef(url string) music.ArtworkRef {
 	return music.ArtworkRef{URL: url, Origin: music.ArtBackend, Backend: kindName}
 }
 
-func statusFromNowPlaying(np music.NowPlaying, at time.Time, want music.FieldMask) music.Status {
+func statusFromNowPlaying(np playerResponse, at time.Time, want music.FieldMask) music.Status {
 	st := music.Status{ObservedAt: at, Known: music.FieldTrack | music.FieldPosition}
 	st.HasTrack = np.TrackID != "" || np.Track != ""
 	st.Track = music.Track{
@@ -214,6 +214,9 @@ func playType(ref music.ItemRef) (string, bool) {
 }
 
 func (a *Adapter) Play(ctx context.Context, req music.PlayRequest) error {
+	if req.Item.IsZero() {
+		req.Item = req.Container
+	}
 	typ, ok := playType(req.Item)
 	if !ok {
 		return backend.NewError("play", backend.KindUnsupported, 0, "item cannot be played")
@@ -222,7 +225,7 @@ func (a *Adapter) Play(ctx context.Context, req music.PlayRequest) error {
 	return a.c.PlayItem(ctx, typ, id)
 }
 
-func trackFrom(t music.LegacyTrack) music.Track {
+func trackFrom(t apiTrack) music.Track {
 	ref := refFor(t.Type, t.ID)
 	if t.Type == "" {
 		ref = songRef(t.ID)
@@ -237,7 +240,7 @@ func trackFrom(t music.LegacyTrack) music.Track {
 	}
 }
 
-func tracksFrom(ts []music.LegacyTrack) []music.Track {
+func tracksFrom(ts []apiTrack) []music.Track {
 	if ts == nil {
 		return nil
 	}
@@ -286,7 +289,7 @@ func (a *Adapter) Tracks(ctx context.Context, container music.ItemRef, page musi
 	return music.TrackPage{Tracks: tracksFrom(ts), Total: len(ts)}, nil
 }
 
-func itemFrom(r music.SearchResult) music.Item {
+func itemFrom(r searchHit) music.Item {
 	sub := r.Artist
 	if strings.TrimSpace(sub) == "" {
 		sub = r.Album
@@ -294,7 +297,7 @@ func itemFrom(r music.SearchResult) music.Item {
 	return music.Item{Ref: refFor(r.Type, r.ID), Title: r.Title, Subtitle: sub, Art: artRef(r.ArtworkURL)}
 }
 
-func itemsFrom(rs []music.SearchResult) []music.Item {
+func itemsFrom(rs []searchHit) []music.Item {
 	if rs == nil {
 		return nil
 	}
@@ -314,7 +317,7 @@ func (a *Adapter) Search(ctx context.Context, q music.SearchQuery) (music.Search
 	if songs := buckets["songs"]; songs != nil {
 		res.Songs = make([]music.Track, len(songs))
 		for i, r := range songs {
-			t := trackFrom(music.LegacyTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, DurationMS: r.DurationMS})
+			t := trackFrom(apiTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, DurationMS: r.DurationMS})
 			t.Art = artRef(r.ArtworkURL)
 			res.Songs[i] = t
 		}

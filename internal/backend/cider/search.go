@@ -7,13 +7,12 @@ import (
 	"strings"
 
 	"github.com/stiffis/lazycider/internal/backend"
-	"github.com/stiffis/lazycider/internal/music"
 )
 
-func (c *Client) SearchAll(ctx context.Context, query string, limit int) (map[string][]music.SearchResult, error) {
+func (c *Client) SearchAll(ctx context.Context, query string, limit int) (map[string][]searchHit, error) {
 	q := strings.TrimSpace(query)
 	if q == "" {
-		return map[string][]music.SearchResult{"songs": nil, "artists": nil, "albums": nil, "playlists": nil}, nil
+		return map[string][]searchHit{"songs": nil, "artists": nil, "albums": nil, "playlists": nil}, nil
 	}
 	if limit < 1 {
 		limit = 10
@@ -22,11 +21,11 @@ func (c *Client) SearchAll(ctx context.Context, query string, limit int) (map[st
 		limit = 50
 	}
 
-	out := map[string][]music.SearchResult{
-		"songs":     make([]music.SearchResult, 0, limit*2),
-		"artists":   make([]music.SearchResult, 0, limit),
-		"albums":    make([]music.SearchResult, 0, limit),
-		"playlists": make([]music.SearchResult, 0, limit),
+	out := map[string][]searchHit{
+		"songs":     make([]searchHit, 0, limit*2),
+		"artists":   make([]searchHit, 0, limit),
+		"albums":    make([]searchHit, 0, limit),
+		"playlists": make([]searchHit, 0, limit),
 	}
 
 	seen := map[string]map[string]struct{}{
@@ -60,11 +59,11 @@ func (c *Client) SearchAll(ctx context.Context, query string, limit int) (map[st
 	return out, nil
 }
 
-func (c *Client) SearchDetail(ctx context.Context, kind, id string) (music.SearchDetail, error) {
+func (c *Client) SearchDetail(ctx context.Context, kind, id string) (searchDetail, error) {
 	k := strings.TrimSpace(kind)
 	seg, ok := segment(id)
 	if !ok {
-		return music.SearchDetail{}, backend.NewError("detail", backend.KindUnsupported, 0, "missing id")
+		return searchDetail{}, backend.NewError("detail", backend.KindUnsupported, 0, "missing id")
 	}
 
 	switch k {
@@ -75,24 +74,24 @@ func (c *Client) SearchDetail(ctx context.Context, kind, id string) (music.Searc
 	case "playlists", "library-playlists":
 		return c.fetchPlaylistDetail(ctx, url.PathEscape(c.storefront(ctx)), seg)
 	default:
-		return music.SearchDetail{}, backend.NewError("detail", backend.KindUnsupported, 0, "detail not supported for this item")
+		return searchDetail{}, backend.NewError("detail", backend.KindUnsupported, 0, "detail not supported for this item")
 	}
 }
 
-func (c *Client) SearchSongs(ctx context.Context, query string, limit int) ([]music.LegacyTrack, error) {
+func (c *Client) SearchSongs(ctx context.Context, query string, limit int) ([]apiTrack, error) {
 	buckets, err := c.SearchAll(ctx, query, limit)
 	if err != nil {
 		return nil, err
 	}
 	results := buckets["songs"]
-	out := make([]music.LegacyTrack, 0, len(results))
+	out := make([]apiTrack, 0, len(results))
 	for _, r := range results {
-		out = append(out, music.LegacyTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, URL: r.URL, DurationMS: r.DurationMS})
+		out = append(out, apiTrack{ID: r.ID, Type: r.Type, Title: r.Title, Artist: r.Artist, Album: r.Album, URL: r.URL, DurationMS: r.DurationMS})
 	}
 	return out, nil
 }
 
-func appendSearchBucket(out []music.SearchResult, seen map[string]struct{}, rows []amResource, typ string) []music.SearchResult {
+func appendSearchBucket(out []searchHit, seen map[string]struct{}, rows []amResource, typ string) []searchHit {
 	for i := range rows {
 		it := &rows[i]
 		id := cleanID(it.ID)
@@ -105,7 +104,7 @@ func appendSearchBucket(out []music.SearchResult, seen map[string]struct{}, rows
 			continue
 		}
 		seen[identity] = struct{}{}
-		out = append(out, music.SearchResult{
+		out = append(out, searchHit{
 			ID: id, Type: typ, Title: title,
 			Artist:     cleanName(it.Attributes.ArtistName),
 			Album:      cleanName(it.Attributes.AlbumName),
@@ -128,9 +127,9 @@ func (c *Client) firstRow(ctx context.Context, path string) (*amResource, error)
 	return &p.rows[0], nil
 }
 
-func (c *Client) fetchAlbumDetail(ctx context.Context, storefront, id string) (music.SearchDetail, error) {
+func (c *Client) fetchAlbumDetail(ctx context.Context, storefront, id string) (searchDetail, error) {
 	base := "/v1/catalog/" + storefront + "/albums/" + id
-	detail := music.SearchDetail{Type: "albums"}
+	detail := searchDetail{Type: "albums"}
 	if it, err := c.firstRow(ctx, base); err == nil && it != nil {
 		detail.Title = cleanName(it.Attributes.Name)
 		detail.Subtitle = cleanName(it.Attributes.ArtistName)
@@ -142,7 +141,7 @@ func (c *Client) fetchAlbumDetail(ctx context.Context, storefront, id string) (m
 		if detail.Title != "" {
 			return detail, nil
 		}
-		return music.SearchDetail{}, err
+		return searchDetail{}, err
 	}
 	detail.Tracks = tracks
 	if detail.Title == "" {
@@ -151,9 +150,9 @@ func (c *Client) fetchAlbumDetail(ctx context.Context, storefront, id string) (m
 	return detail, nil
 }
 
-func (c *Client) fetchPlaylistDetail(ctx context.Context, storefront, id string) (music.SearchDetail, error) {
+func (c *Client) fetchPlaylistDetail(ctx context.Context, storefront, id string) (searchDetail, error) {
 	base := "/v1/catalog/" + storefront + "/playlists/" + id
-	detail := music.SearchDetail{Type: "playlists"}
+	detail := searchDetail{Type: "playlists"}
 	if it, err := c.firstRow(ctx, base); err == nil && it != nil {
 		detail.Title = cleanName(it.Attributes.Name)
 		detail.Subtitle = cleanName(it.Attributes.CuratorName)
@@ -165,7 +164,7 @@ func (c *Client) fetchPlaylistDetail(ctx context.Context, storefront, id string)
 		if detail.Title != "" {
 			return detail, nil
 		}
-		return music.SearchDetail{}, err
+		return searchDetail{}, err
 	}
 	detail.Tracks = tracks
 	if detail.Title == "" {
@@ -174,16 +173,16 @@ func (c *Client) fetchPlaylistDetail(ctx context.Context, storefront, id string)
 	return detail, nil
 }
 
-func (c *Client) fetchArtistDetail(ctx context.Context, storefront, id string) (music.SearchDetail, error) {
+func (c *Client) fetchArtistDetail(ctx context.Context, storefront, id string) (searchDetail, error) {
 	base := "/v1/catalog/" + storefront + "/artists/" + id
 	it, err := c.firstRow(ctx, base)
 	if err != nil {
-		return music.SearchDetail{}, err
+		return searchDetail{}, err
 	}
 	if it == nil {
-		return music.SearchDetail{}, backend.NewError("detail", backend.KindNotFound, 0, "artist not found")
+		return searchDetail{}, backend.NewError("detail", backend.KindNotFound, 0, "artist not found")
 	}
-	detail := music.SearchDetail{
+	detail := searchDetail{
 		Type: "artists", Title: cleanName(it.Attributes.Name), Subtitle: it.genre(),
 		Description: cleanURL(it.Attributes.URL), ArtworkURL: normalizeArtworkURL(it.artwork()),
 	}
@@ -200,7 +199,7 @@ func fallbackType(path string) string {
 	return "songs"
 }
 
-func appendTracks(out []music.LegacyTrack, rows []amResource, fallback string) []music.LegacyTrack {
+func appendTracks(out []apiTrack, rows []amResource, fallback string) []apiTrack {
 	for i := range rows {
 		if t, ok := legacyTrack(&rows[i], fallback); ok {
 			out = append(out, t)
@@ -209,9 +208,9 @@ func appendTracks(out []music.LegacyTrack, rows []amResource, fallback string) [
 	return out
 }
 
-func (c *Client) fetchTracksPage(ctx context.Context, path string) ([]music.LegacyTrack, error) {
+func (c *Client) fetchTracksPage(ctx context.Context, path string) ([]apiTrack, error) {
 	fallback := fallbackType(path)
-	out := []music.LegacyTrack{}
+	out := []apiTrack{}
 	err := c.pages(ctx, path, func(rows []amResource) {
 		out = appendTracks(out, rows, fallback)
 	})
@@ -221,7 +220,7 @@ func (c *Client) fetchTracksPage(ctx context.Context, path string) ([]music.Lega
 	return out, nil
 }
 
-func (c *Client) fetchTracksPageLimit(ctx context.Context, path string, limit int) ([]music.LegacyTrack, error) {
+func (c *Client) fetchTracksPageLimit(ctx context.Context, path string, limit int) ([]apiTrack, error) {
 	var p amPage
 	if _, err := c.runV3(ctx, path, &p); err != nil {
 		return nil, err
@@ -230,5 +229,5 @@ func (c *Client) fetchTracksPageLimit(ctx context.Context, path string, limit in
 	if limit > 0 && len(rows) > limit {
 		rows = rows[:limit]
 	}
-	return appendTracks(make([]music.LegacyTrack, 0, len(rows)), rows, fallbackType(path)), nil
+	return appendTracks(make([]apiTrack, 0, len(rows)), rows, fallbackType(path)), nil
 }

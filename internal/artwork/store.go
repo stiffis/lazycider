@@ -67,6 +67,8 @@ func FromDisplay(id uint64, d *Display) *Image {
 	return &Image{ID: id, W: bnd.Dx(), H: bnd.Dy(), Pix: rgba.Pix, disp: d}
 }
 
+const maxArtworkBytes = 20 << 20
+
 type StoreOptions struct {
 	Dir       string
 	HTTP      http.RoundTripper
@@ -187,7 +189,7 @@ func (s *Store) Load(ctx context.Context, ref music.ArtworkRef, px int, src back
 		side = maxThumbnailSide
 	}
 	key := imageKey{side: side}
-	if ref.Origin == music.ArtFile || strings.HasPrefix(ref.URL, "file:") {
+	if ref.Origin == music.ArtFile {
 		f, identity, err := s.openLocal(ref.URL)
 		if err != nil {
 			return nil, err

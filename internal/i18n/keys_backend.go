@@ -26,10 +26,12 @@ const (
 	BackendTokenInvalidFile
 	BackendTokenUnsafe
 	BackendTokenWithheld
+	BackendWarning
 )
 
 func backendNames() []string {
 	return []string{
+		BackendWarning & areaMask:             "backend.warning",
 		BackendCider & areaMask:               "backend.cider",
 		BackendMPD & areaMask:                 "backend.mpd",
 		BackendMPRIS & areaMask:               "backend.mpris",

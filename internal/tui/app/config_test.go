@@ -1,8 +1,12 @@
 package app
 
 import (
+	"errors"
 	"slices"
+	"strings"
 	"testing"
+
+	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/stiffis/lazycider/internal/config"
 	"github.com/stiffis/lazycider/internal/event"
@@ -12,6 +16,16 @@ import (
 	"github.com/stiffis/lazycider/internal/tui/comp"
 	"github.com/stiffis/lazycider/internal/ui/layout"
 )
+
+func TestFS06_StateDirectoryFailureAppearsInView(t *testing.T) {
+	m := New(Deps{StateOpenError: errors.New("directory permission denied")})
+	defer m.Close()
+	m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	m.a.onLoaded(event.StateLoaded{})
+	if view := m.View(); !strings.Contains(view, "Cannot save this session") || !strings.Contains(view, "permission denied") {
+		t.Fatalf("missing persistence warning in frame: %q", view)
+	}
+}
 
 type cfgSpy struct {
 	rev    uint64

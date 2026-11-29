@@ -64,7 +64,18 @@ func (e *Engine) Snapshot() persist.Snapshot { return e.snap }
 
 func (e *Engine) ID() svc.ID { return svc.Persist }
 
-func (e *Engine) SetBackendKind(kind string) { e.snap.BackendKind = kind }
+func (e *Engine) SetBackendKind(kind string) {
+	previous := e.snap.BackendKind
+	if previous == "" {
+		previous = "cider" // Sessions written before backend selection used Cider.
+	}
+	if previous != kind {
+		e.snap.State = persist.State{}
+		e.snap.Pins = nil
+		e.gate.ContextReady = true
+	}
+	e.snap.BackendKind = kind
+}
 
 func (e *Engine) Start() svc.Out { return svc.Out{} }
 
@@ -157,7 +168,7 @@ func (e *Engine) OnEvent(ev event.Event) svc.Out {
 			e.snap.Pins = append(e.snap.Pins, it.Ref)
 		}
 	case event.BackendSwapped:
-		e.snap.BackendKind = ev.Info.Kind
+		e.SetBackendKind(ev.Info.Kind)
 	}
 	return svc.Out{}
 }

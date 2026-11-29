@@ -13,5 +13,6 @@ func esCore() []Entry {
 		CoreStateNewer & areaMask:         {Other: "state.json es de una versión más nueva; esta sesión no lo guardará"},
 		CoreStateSaveFailed & areaMask:    {Other: "no se pudo guardar state.json: {1}"},
 		CoreSaveLocked & areaMask:         {Other: "otra instancia de lazycider está guardando; se reintentará"},
+		CoreStateUnavailable & areaMask:   {Other: "No se puede guardar esta sesión ({1})"},
 	}
 }

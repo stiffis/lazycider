@@ -5,7 +5,6 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/text"
 )
 
@@ -28,7 +27,7 @@ func requireCleanField(t *testing.T, where, s string, maxRunes int) {
 	}
 }
 
-func requireCleanTracks(t *testing.T, ts []music.LegacyTrack) {
+func requireCleanTracks(t *testing.T, ts []apiTrack) {
 	t.Helper()
 	for _, tr := range ts {
 		for where, s := range map[string]string{"title": tr.Title, "artist": tr.Artist, "album": tr.Album} {

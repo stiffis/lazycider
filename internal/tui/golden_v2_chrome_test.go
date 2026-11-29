@@ -34,10 +34,10 @@ var chromeScenarios = []scenario{
 
 var chromeV2 = &variant{
 	name:       "v2",
-	goldenDir:  "testdata/golden-v2",
+	goldenDir:  "testdata/golden",
 	goldenTest: "TestGoldenV2Chrome",
 	Strict:     true,
-	newModel:   func(c *cider.Client) tea.Model { return tui.NewModelWithClientV2(c) },
+	newModel:   func(c *cider.Client) tea.Model { return tui.NewModelWithClient(c) },
 	actions:    v2Actions,
 }
 
@@ -112,7 +112,7 @@ func TestV2ChromeRowsFollowTheFrameGrammar(t *testing.T) {
 func v2Variant(goldenTest string, strict bool, renderer func() image.Renderer) *variant {
 	return &variant{
 		name:       "v2",
-		goldenDir:  "testdata/golden-v2",
+		goldenDir:  "testdata/golden",
 		goldenTest: goldenTest,
 		Strict:     strict,
 		actions:    v2Actions,

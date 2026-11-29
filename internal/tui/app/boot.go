@@ -4,9 +4,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/stiffis/lazycider/internal/event"
+	"github.com/stiffis/lazycider/internal/i18n"
 	"github.com/stiffis/lazycider/internal/intent"
 	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/svc"
+	"github.com/stiffis/lazycider/internal/text"
 )
 
 type bootMsg struct{}
@@ -34,13 +36,18 @@ func (a *App) onLoaded(e event.StateLoaded) {
 			for _, ref := range e.Snapshot.Pins {
 				a.pump(a.lib.Pin(ref, 0, true))
 			}
-			if id := e.Snapshot.State.ActivePlaylistID; id != "" {
+			if id := e.Snapshot.State.ActivePlaylistID; id != "" && b.Facets().Library != nil {
 				origin := music.OriginLibrary
 				if kind == "mpd" {
 					origin = music.OriginLocal
 				}
 				route := intent.Route{Page: intent.PagePlaylist, Ref: music.ItemRef{Kind: music.KindPlaylist, Origin: origin, ID: id}}
-				a.navigate(a.router.Open(route))
+				c := a.router.Open(route)
+				if page, ok := c.(interface{ RestoreSelection(string, int) }); ok {
+					page.RestoreSelection(e.Snapshot.State.ActivePlaylistName, e.Snapshot.State.CenterSelected)
+				}
+				a.navigate(c)
+				a.pump(svc.Out{Events: []event.Event{event.ContextChanged{Ctx: event.PlaylistContext{Ref: route.Ref, Ready: false}}}})
 			}
 		}
 		a.per.SetBackendKind(kind)
@@ -50,6 +57,12 @@ func (a *App) onLoaded(e event.StateLoaded) {
 	a.pump(a.play.SetVisibility(a.visibility()))
 	route, _ := a.router.Current()
 	a.load(route)
+	if b, ok := a.deps.Backend.(interface{ Warning() string }); ok && b.Warning() != "" {
+		a.notice(event.SevWarn, i18n.BackendWarning, b.Warning())
+	}
+	if err := a.deps.StateOpenError; err != nil {
+		a.notice(event.SevWarn, i18n.CoreStateUnavailable, text.Clean(err.Error(), 128))
+	}
 }
 
 func (a *App) startServices() {

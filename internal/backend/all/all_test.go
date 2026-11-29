@@ -2,8 +2,8 @@ package all
 
 import "testing"
 
-func TestLookupListsCiderAndMPD(t *testing.T) {
-	for _, kind := range []string{"cider", "mpd"} {
+func TestLookupListsAllBackends(t *testing.T) {
+	for _, kind := range []string{"cider", "mpd", "mpris"} {
 		d, ok := Lookup(kind)
 		if !ok || d.Kind != kind || d.Open == nil {
 			t.Fatalf("Lookup(%s) = %+v, %v", kind, d, ok)

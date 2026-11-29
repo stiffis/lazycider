@@ -41,12 +41,13 @@ type state struct {
 }
 
 type Model struct {
-	rev    uint64
-	st     state
-	status music.Status
-	next   time.Time
-	armed  bool
-	buf    []byte
+	rev               uint64
+	st                state
+	status            music.Status
+	next              time.Time
+	armed             bool
+	buf               []byte
+	elapsed, duration string
 }
 
 func New(env *comp.Env) *Model {
@@ -63,6 +64,15 @@ func (m *Model) HasSong() bool { return m.st.has }
 
 func (m *Model) set(st state) {
 	if st != m.st {
+		if m.elapsed == "" || st.sec != m.st.sec {
+			m.elapsed = clock(st.sec)
+		}
+		if m.duration == "" || st.dur != m.st.dur {
+			m.duration = "-:--"
+			if st.dur > 0 {
+				m.duration = clock(st.dur)
+			}
+		}
 		m.st = st
 		m.rev++
 	}
@@ -112,9 +122,19 @@ func (m *Model) refresh(now time.Time) {
 		dur = s.Track.Duration
 	}
 	st.dur = int(dur / time.Second)
-	m.armed = st.has && st.playing && (dur <= 0 || pos < dur)
-	if m.armed {
-		m.next = now.Add(time.Second - pos%time.Second)
+	m.armed = false
+	if st.has && st.playing {
+		target := pos.Truncate(time.Second) + time.Second
+		if s.PlaybackRate() < 0 {
+			target = pos.Truncate(time.Second) - time.Nanosecond
+		} else if dur > 0 {
+			if pos >= dur {
+				m.set(st)
+				return
+			}
+			target = min(dur, target)
+		}
+		m.next, m.armed = s.TimeAtPosition(target)
 	}
 	m.set(st)
 }
@@ -140,18 +160,11 @@ func clock(sec int) string {
 	return string(strconv.AppendInt(b, int64(ss), 10))
 }
 
-func (m *Model) durText() string {
-	if m.st.dur <= 0 {
-		return "-:--"
-	}
-	return clock(m.st.dur)
-}
-
 func (m *Model) Clock() string {
 	if !m.st.has {
 		return ""
 	}
-	return clock(m.st.sec) + "/" + m.durText()
+	return m.elapsed + "/" + m.duration
 }
 
 func barWidth(w int) int { return min(max(w*barPermille/1000, barMin), barMax) }
@@ -164,7 +177,7 @@ type plan struct {
 func (m *Model) rightWidth(p plan) int {
 	n := 1
 	if p.bar > 0 {
-		n += text.Width(clock(m.st.sec)) + 1 + p.bar + 1 + text.Width(m.durText())
+		n += text.Width(m.elapsed) + 1 + p.bar + 1 + text.Width(m.duration)
 	} else {
 		n += text.Width(m.Clock())
 	}
@@ -267,7 +280,7 @@ func (m *Model) info(env *comp.Env, r *text.Row, avail int) {
 func (m *Model) right(env *comp.Env, r *text.Row, p plan) {
 	st := m.st
 	if p.bar > 0 {
-		pos := clock(st.sec)
+		pos := m.elapsed
 		r.Paint(env.Theme, theme.TextMuted, pos, text.Width(pos))
 		r.Space(1)
 		fill := 0
@@ -275,13 +288,13 @@ func (m *Model) right(env *comp.Env, r *text.Row, p plan) {
 			fill = min((st.sec*p.bar+st.dur/2)/st.dur, p.bar)
 		}
 		if fill > 0 {
-			r.Paint(env.Theme, theme.ProgressFill, repeat("━", fill), fill)
+			r.Paint(env.Theme, theme.ProgressFill, fullBar[:fill*len("━")], fill)
 		}
 		if p.bar-fill > 0 {
-			r.Paint(env.Theme, theme.ProgressTrack, repeat("─", p.bar-fill), p.bar-fill)
+			r.Paint(env.Theme, theme.ProgressTrack, emptyBar[:(p.bar-fill)*len("─")], p.bar-fill)
 		}
 		r.Space(1)
-		d := m.durText()
+		d := m.duration
 		r.Paint(env.Theme, theme.TextMuted, d, text.Width(d))
 	} else {
 		c := m.Clock()
@@ -294,13 +307,8 @@ func (m *Model) right(env *comp.Env, r *text.Row, p plan) {
 	r.Space(1)
 }
 
-func repeat(g string, n int) string {
-	b := make([]byte, 0, len(g)*n)
-	for i := 0; i < n; i++ {
-		b = append(b, g...)
-	}
-	return string(b)
-}
+const fullBar = "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+const emptyBar = "────────────────────────────────────────────────"
 
 var (
 	_ comp.Subscriber = (*Model)(nil)

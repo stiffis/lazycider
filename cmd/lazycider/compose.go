@@ -57,30 +57,28 @@ func compose(ctx context.Context, getenv func(string) string, s stores, pr probe
 	chain := lyrics.NewChain(lyricsall.Providers(), lyrics.Env{Backend: b.Facets().Lyrics, Name: info.Name, Clock: clk}, app.LyricsConfig(eff))
 	art, err := artwork.NewStore(artwork.StoreOptions{
 		Clock: clk, DiskBytes: int64(eff.Artwork.CacheMaxMB) << 20,
-		FileRoots: []string{eff.Backend.MPD.MusicDir, getenv("XDG_RUNTIME_DIR")},
+		FileRoots: []string{getenv("XDG_RUNTIME_DIR")},
 	})
 	if err != nil {
 		art = nil
 	}
 	mode := image.Mode(eff.Artwork.Mode)
-	state, err := persist.Open()
-	if err != nil {
-		state = nil
-	}
+	state, stateErr := persist.Open()
 	return app.Deps{
-		Backend:  b,
-		Backends: all.Backends(),
-		Config:   eff,
-		Store:    s.config,
-		Secrets:  s.secrets,
-		Lyrics:   chain,
-		Artwork:  art,
-		Image:    image.NewRenderer(mode, image.Detect(getenv, mode, pr)),
-		Probe:    pr,
-		Profile:  prof,
-		State:    state,
-		Clock:    clk,
-		Rand:     rand.Float64,
-		Version:  version,
+		Backend:        b,
+		Backends:       all.Backends(),
+		Config:         eff,
+		Store:          s.config,
+		Secrets:        s.secrets,
+		Lyrics:         chain,
+		Artwork:        art,
+		Image:          image.NewRenderer(mode, image.Detect(getenv, mode, pr)),
+		Probe:          pr,
+		Profile:        prof,
+		State:          state,
+		StateOpenError: stateErr,
+		Clock:          clk,
+		Rand:           rand.Float64,
+		Version:        version,
 	}, nil
 }

@@ -174,7 +174,6 @@ func externalRules() []externalRule {
 		{"github.com/charmbracelet/lipgloss", ui},
 		{"github.com/charmbracelet/x/ansi", ui},
 		{"github.com/muesli/termenv", append(ui, "internal/tui/comp/comptest")},
-		{"github.com/mattn/go-runewidth", []string{"internal/tui"}},
 		{"github.com/charmbracelet/x/term", []string{"internal/term/**", "cmd/lazycider"}},
 		{"github.com/godbus/dbus/v5", []string{"internal/backend/mpris"}},
 	}
@@ -194,10 +193,6 @@ type violation struct {
 
 func exemptions() map[string][]string {
 	return map[string][]string{
-		"internal/artwork/cache.go":              {"fs", "http-literal"},
-		"internal/artwork/display.go":            {"fs"},
-		"internal/tui/styles.go":                 {"package-var"},
-		"internal/tui/cmds.go":                   {"package-var"},
 		"internal/term/kitty/inline.go":          {"package-var"},
 		"internal/backend/cider/kinds.go":        {"package-var"},
 		"internal/backend/fake/fake.go":          {"image-literal"},

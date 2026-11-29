@@ -33,32 +33,33 @@ const (
 )
 
 type Model struct {
-	rev      uint64
-	data     uint64
-	route    intent.Route
-	kind     Kind
-	title    string
-	sub      string
-	art      music.ArtworkRef
-	quality  music.Quality
-	tracks   []music.Track
-	next     music.PageToken
-	total    int
-	loaded   bool
-	more     bool
-	failed   bool
-	view     listview.View
-	hero     bool
-	moved    bool
-	h, w     int
-	playing  music.ItemRef
-	state    music.State
-	thumbs   *pane.Thumbs
-	cache    rowCache
-	shelves  []music.Shelf
-	lines    []line
-	ltop     int
-	shelfArt *pane.Thumbs
+	rev          uint64
+	data         uint64
+	route        intent.Route
+	kind         Kind
+	title        string
+	sub          string
+	art          music.ArtworkRef
+	quality      music.Quality
+	tracks       []music.Track
+	next         music.PageToken
+	total        int
+	loaded       bool
+	more         bool
+	failed       bool
+	view         listview.View
+	hero         bool
+	moved        bool
+	restoreIndex *int
+	h, w         int
+	playing      music.ItemRef
+	state        music.State
+	thumbs       *pane.Thumbs
+	cache        rowCache
+	shelves      []music.Shelf
+	lines        []line
+	ltop         int
+	shelfArt     *pane.Thumbs
 }
 
 func New(env *comp.Env) *Model { return ForRoute(env, intent.Route{Page: intent.PageSongs}) }
@@ -159,7 +160,7 @@ func (m *Model) Handle(env *comp.Env, ev event.Event) comp.Effect {
 		}
 		return m.load(env, e.Page.Tracks, e.Page.Next, e.Page.Total, e.Append, e.Err)
 	case event.DetailLoaded:
-		if (m.kind != KindAlbum && m.kind != KindArtist) || e.Ref != m.route.Ref {
+		if !m.container() || e.Ref != m.route.Ref {
 			return comp.Effect{}
 		}
 		if e.Err == nil {
@@ -218,6 +219,17 @@ func (m *Model) load(env *comp.Env, tracks []music.Track, next music.PageToken, 
 	}
 	m.next, m.total, m.loaded = next, total, true
 	m.view.SetLen(len(m.tracks))
+	if m.restoreIndex != nil {
+		if !m.moved {
+			m.hero = false
+			m.view.GoTo(*m.restoreIndex)
+			if *m.restoreIndex >= len(m.tracks) && next != "" {
+				m.more = true
+				return comp.Effect{Intent: intent.LoadMore{Route: m.route, Token: next}}
+			}
+		}
+		m.restoreIndex = nil
+	}
 	if pane.ArtKey(m.art) == "" && len(m.tracks) > 0 && m.container() {
 		m.art = m.tracks[0].Art
 	}
@@ -342,6 +354,13 @@ func (m *Model) enqueue(inv keymap.Invocation) comp.Outcome {
 		return comp.Outcome{Handled: true}
 	}
 	return comp.Outcome{Handled: true, Effect: comp.Effect{Intent: intent.Enqueue{Refs: refs, Next: next}}}
+}
+
+// RestoreSelection follows the paginated playlist until the saved row is available.
+func (m *Model) RestoreSelection(title string, index int) {
+	m.title = title
+	m.restoreIndex = &index
+	m.bump()
 }
 
 func (m *Model) Cursor() (int, bool) { return m.view.Cursor, m.hero && m.heroVisible(m.h) }

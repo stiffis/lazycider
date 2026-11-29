@@ -1,13 +1,13 @@
 === frame 1: playlist opened, PLAY selected ===
-                    │  Un año de amor  │      ▀▀▀▀▀▀▀▀      
-   Search...       │Seiko Matsuda — M…│      ▀▀▀▀▀▀▀▀      
-                    │  0:42  ━━━━━━━   │      ▀▀▀▀▀▀▀▀      
-  Playlists         │       4:23       │      ▀▀▀▀▀▀▀▀      
-    Favoritos ★     │  ⇄    ◀◀    ❚❚   │Up Next · 11        
-    深夜の散歩      │     ▶▶    ↻      │                    
-    東京ナイトドラ… │                  │사랑하기 때문에     
-    서울 시티팝     │                  │Junko Ohashi        
-    Café con leche  │Playlist · Favori…│Ride on Time        
-    Ñandú cumbia    │  #  Title     Ar…│Tomoko Aran         
-                     ━━━━━━━━━━━━━━━━━━                     
- ▶ playing  shf off  rep off  auto on  y lyrics  focus cente
+ ≡ ‹ ›  Home                                      Up Next › 
+ Pinned Items                                               
+ :pin pins a page                                           
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+ ❚❚ Un año de amor — Seiko Matsuda · Magical      0:42/4:23 

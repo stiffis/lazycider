@@ -13,10 +13,10 @@ import (
 
 var v2 = &variant{
 	name:       "v2",
-	goldenDir:  "testdata/golden-v2",
+	goldenDir:  "testdata/golden",
 	goldenTest: "TestGoldenV2Boot",
 	Strict:     true,
-	newModel:   func(c *cider.Client) tea.Model { return tui.NewModelWithClientV2(c) },
+	newModel:   func(c *cider.Client) tea.Model { return tui.NewModelWithClient(c) },
 	actions:    v2Actions,
 }
 

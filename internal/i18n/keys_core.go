@@ -12,6 +12,7 @@ const (
 	CoreStateNewer
 	CoreStateSaveFailed
 	CoreSaveLocked
+	CoreStateUnavailable
 )
 
 func coreNames() []string {
@@ -27,5 +28,6 @@ func coreNames() []string {
 		CoreStateNewer & areaMask:         "core.state_newer",
 		CoreStateSaveFailed & areaMask:    "core.state_save_failed",
 		CoreSaveLocked & areaMask:         "core.save_locked",
+		CoreStateUnavailable & areaMask:   "core.state_unavailable",
 	}
 }

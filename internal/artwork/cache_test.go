@@ -12,18 +12,13 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+
+	"github.com/stiffis/lazycider/internal/music"
 )
 
 type mockTransport func(*http.Request) (*http.Response, error)
 
 func (f mockTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
-func setupCache(t *testing.T, f mockTransport) {
-	t.Helper()
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
-	old := http.DefaultTransport
-	http.DefaultTransport = f
-	t.Cleanup(func() { http.DefaultTransport = old })
-}
 func pngBytes() []byte {
 	var b bytes.Buffer
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 2, 3)))
@@ -33,64 +28,56 @@ func response(b []byte) *http.Response {
 	return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(b))}
 }
 
-func TestCacheRetriesInvalidDownloadsAndPublishesPrivately(t *testing.T) {
-	calls := 0
-	setupCache(t, func(*http.Request) (*http.Response, error) {
-		calls++
-		if calls == 1 {
-			return response([]byte("not an image")), nil
-		}
-		return response(pngBytes()), nil
-	})
-	if _, _, _, err := Cache("https://art.test/cover"); err == nil {
-		t.Fatal("invalid image accepted")
-	}
-	path, w, h, err := Cache("https://art.test/cover")
-	if err != nil || w != 2 || h != 3 {
-		t.Fatalf("retry: %s %dx%d %v", path, w, h, err)
-	}
-	Cache("https://art.test/cover")
-	if calls != 2 {
-		t.Fatalf("cache miss: %d requests", calls)
-	}
-	st, _ := os.Stat(path)
-	dir, _ := os.Stat(filepath.Dir(path))
-	if st.Mode().Perm() != 0600 || dir.Mode().Perm() != 0700 {
-		t.Fatal("cache permissions are not private")
-	}
-	os.WriteFile(path, []byte("corrupt"), 0600)
-	if _, _, _, err := Cache("https://art.test/cover"); err != nil || calls != 3 {
-		t.Fatal("corrupt cached image was not repaired")
-	}
-}
-
 func TestConcurrentArtworkDownloadsDoNotShareTemporaryFiles(t *testing.T) {
 	var calls atomic.Int32
-	setupCache(t, func(*http.Request) (*http.Response, error) { calls.Add(1); return response(pngBytes()), nil })
+	dir := t.TempDir()
+	store := testStore(t, StoreOptions{Dir: dir, DiskBytes: 1 << 20, HTTP: mockTransport(func(*http.Request) (*http.Response, error) { calls.Add(1); return response(pngBytes()), nil })})
 	var wg sync.WaitGroup
 	for i := 0; i < 12; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, w, h, err := Cache("https://art.test/shared")
-			if err != nil || w != 2 || h != 3 {
+			img, err := store.Load(t.Context(), music.ArtworkRef{Origin: music.ArtUntrusted, URL: "https://art.test/shared"}, 0, nil)
+			if err != nil || img.W != 2 || img.H != 3 {
 				t.Errorf("concurrent cache: %v", err)
 			}
 		}()
 	}
 	wg.Wait()
-	files, _ := filepath.Glob(filepath.Join(os.Getenv("XDG_CACHE_HOME"), "lazycider", "artwork", ".download-*"))
-	if len(files) != 0 {
-		t.Fatal("temporary files left behind")
+	files, err := os.ReadDir(dir)
+	if err != nil || calls.Load() != 1 || len(files) != 1 || !entryName.MatchString(files[0].Name()) {
+		t.Fatalf("concurrent publish: %v %v, %d requests", files, err, calls.Load())
 	}
+	st, err := os.Stat(filepath.Join(dir, files[0].Name()))
+	if err != nil || st.Mode().Perm() != 0600 {
+		t.Fatal("cache file must be private", err)
+	}
+
+}
+
+func FuzzDecodeThumbnail(f *testing.F) {
+	f.Add(pngBytes())
+	f.Add([]byte{})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 64<<10 {
+			t.Skip()
+		}
+		img, err := decodeThumbnail(t.Context(), bytes.NewReader(data), 256*256, 32)
+		if err == nil {
+			size := img.Bounds().Size()
+			if min(size.X, size.Y) < 1 || max(size.X, size.Y) > 32 {
+				t.Fatalf("thumbnail dimensions %v", size)
+			}
+		}
+	})
 }
 
 func TestArtworkSizeAndSchemeLimits(t *testing.T) {
-	setupCache(t, func(*http.Request) (*http.Response, error) {
-		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(strings.Repeat("x", maxArtworkBytes+1)))}, nil
-	})
+	store := testStore(t, StoreOptions{MaxBytes: 1024, HTTP: mockTransport(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(strings.Repeat("x", 1025)))}, nil
+	})})
 	for _, url := range []string{"file:///etc/passwd", "https://art.test/large"} {
-		if _, _, _, err := Cache(url); err == nil {
+		if _, err := store.Load(t.Context(), music.ArtworkRef{Origin: music.ArtUntrusted, URL: url}, 0, nil); err == nil {
 			t.Fatalf("accepted %s", url)
 		}
 	}

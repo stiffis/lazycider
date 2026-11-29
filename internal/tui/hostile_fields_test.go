@@ -131,7 +131,7 @@ func TestTERM01_HeroTitlesAreSanitized(t *testing.T) {
 	frames := hostileFrames(t, be, 120, 40, []string{"open"})
 	requireMarker(t, frames, "HX-PLAYLIST")
 	catalog := []string{"search", "type:tokyo", "submit"}
-	for n := range 14 {
+	for n := range 16 {
 		open := append([]string(nil), catalog...)
 		for range n {
 			open = append(open, "down")
@@ -145,7 +145,7 @@ func TestTERM01_HeroTitlesAreSanitized(t *testing.T) {
 }
 
 func TestSECFS01_RestoredPlaylistNameIsSanitized(t *testing.T) {
-	be := startHostileCider(t, false)
+	be := startHostileCider(t, true)
 	path := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "lazycider", "state.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
@@ -171,5 +171,9 @@ func TestNET16_BidiAndFormatCharactersNeverReachTheFrame(t *testing.T) {
 	requireMarker(t, frames, "HX-TRACK")
 	requireMarker(t, frames, "HX-LYRIC")
 	failing := startHostileCider(t, true)
-	requireMarker(t, hostileFrames(t, failing, 120, 40), "HX-ERROR")
+	for _, frame := range hostileFrames(t, failing, 120, 40) {
+		if strings.Contains(frame, "HX-ERROR") {
+			t.Fatal("raw server error in frame")
+		}
+	}
 }

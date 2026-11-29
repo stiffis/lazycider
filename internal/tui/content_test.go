@@ -64,18 +64,18 @@ func both(checks ...func(string) error) func(string) error {
 var contentChecks = []contentCheck{
 	{"startup", "playlists loaded", containsAll(playlistPrefixes()...)},
 	{"playlist_open", "playlist opened, PLAY selected", both(
-		containsAll(playlistNames[0], fmt.Sprintf("%d tracks", playlistTrackCount(nowPlayingList)), "PLAY"),
+		containsAll(playlistNames[0], fmt.Sprintf("%d songs", playlistTrackCount(nowPlayingList)), "▶ Play"),
 		lineWithAll("▶", trackTitle(nowPlayingList, nowPlayingIndex)),
 	)},
 	{"selection", "G", lineWithAll(fmt.Sprint(playlistTrackCount(nowPlayingList)), trackTitle(nowPlayingList, playlistTrackCount(nowPlayingList)))},
-	{"search", "grouped results", containsAll("Search · tokyo", "Songs (5)", "Artists (2)", "Albums (2)", "Playlists (2)",
+	{"search", "grouped results", containsAll("Search · tokyo", "▾ Songs", "▾ Artists", "▾ Albums", "▾ Playlists",
 		"Tokyo Nights", "Tokyo Drift", "東京事変", "教育", "Tokyo Essentials")},
 	{"album_detail", "album detail", both(
 		containsAll(append([]string{catalogAlbums[0].name, catalogAlbums[0].artist}, catalogAlbums[0].tracks...)...),
 		lineWithAll("12", catalogAlbums[0].tracks[11]),
 	)},
 	{"lyrics_synced", "synced lyrics at fixed position", lineWithAll("›", lyricPhrases[8])},
-	{"queue", "queue focused, second row selected", containsAll("Up Next · 11", trackTitle(nowPlayingList, nowPlayingIndex+1))},
+	{"queue", "queue focused, second row selected", containsAll("«Queue 11»", trackTitle(nowPlayingList, nowPlayingIndex+1))},
 	{"command", "colon q", containsAll(":q")},
 }
 

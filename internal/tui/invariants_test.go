@@ -15,6 +15,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+
 	"github.com/stiffis/lazycider/internal/backend/cider"
 )
 
@@ -136,7 +137,7 @@ func TestInvariantK2_QuitAfterAFailedStateLoadKeepsTheFile(t *testing.T) {
 			want := writeState(t, `{"schemaVersion":2,"activePlaylistId":"p.0003","centerSelected":4}`)
 			s := newSession(t, be)
 			s.boot(120, 40)
-			if !strings.Contains(plain(s.view()), "Could not load state") {
+			if !strings.Contains(plain(s.view()), "state.json is from a newer version") {
 				t.Fatalf("a schema 2 state was not refused:\n%s", plain(s.view()))
 			}
 			s.do("open")
@@ -181,19 +182,23 @@ func TestInvariantK5_KeysAreIgnoredUntilStateLoads(t *testing.T) {
 }
 
 func TestInvariantK6_AnotherKeyCancelsAPendingG(t *testing.T) {
-	be, _ := startIntercepted(t, nil)
+	be, in := startIntercepted(t, nil)
 	s := newSession(t, be)
 	s.boot(120, 40)
+	s.do("pane-left")
 	s.do("open")
+	s.do("focus-right")
 	s.do("bottom")
-	atBottom := s.view()
 	s.press(runes("g"), runes("x"), runes("g"))
-	if s.view() != atBottom {
-		t.Fatal("g x g moved the selection like gg")
+	s.press(tea.KeyMsg{Type: tea.KeyEsc})
+	s.do("submit")
+	if got := in.lastPlay(t); got["id"] != trackID(1, playlistTrackCount(1)) {
+		t.Fatalf("g x g moved the playlist selection: %v", got)
 	}
-	s.press(runes("g"))
-	if s.view() == atBottom {
-		t.Fatal("the last g did not complete gg")
+	s.press(runes("g"), runes("g"))
+	s.do("submit")
+	if got := in.lastPlay(t); got["id"] != playlistID(1) {
+		t.Fatalf("gg did not select the playlist hero: %v", got)
 	}
 }
 
@@ -201,7 +206,9 @@ func TestInvariantK8_GGSelectsTheHeroAndGClearsIt(t *testing.T) {
 	be, in := startIntercepted(t, nil)
 	s := newSession(t, be)
 	s.boot(120, 40)
+	s.do("pane-left")
 	s.do("open")
+	s.do("focus-right")
 	s.do("bottom")
 	s.do("submit")
 	if p := in.lastPlay(t); p["type"] != "library-songs" || p["id"] != trackID(1, playlistTrackCount(1)) {
@@ -214,17 +221,6 @@ func TestInvariantK8_GGSelectsTheHeroAndGClearsIt(t *testing.T) {
 	}
 }
 
-func focusCenter(t *testing.T, s *session) {
-	t.Helper()
-	for range 4 {
-		if strings.Contains(plain(s.view()), "focus center") {
-			return
-		}
-		s.press(tea.KeyMsg{Type: tea.KeyCtrlH})
-	}
-	t.Fatalf("could not focus the center panel:\n%s", plain(s.view()))
-}
-
 func TestInvariantK12_EnterOnASearchHeaderTogglesItInPlace(t *testing.T) {
 	be, _ := startIntercepted(t, nil)
 	s := newSession(t, be)
@@ -232,7 +228,7 @@ func TestInvariantK12_EnterOnASearchHeaderTogglesItInPlace(t *testing.T) {
 	s.do("search")
 	s.do("type:tokyo")
 	s.do("submit")
-	focusCenter(t, s)
+
 	s.do("top")
 	open := s.view()
 	if !strings.Contains(plain(open), "Tokyo Drift") {
@@ -240,7 +236,7 @@ func TestInvariantK12_EnterOnASearchHeaderTogglesItInPlace(t *testing.T) {
 	}
 	s.do("submit")
 	folded := s.view()
-	if folded == open || strings.Contains(plain(folded), "Tokyo Drift") || !strings.Contains(plain(folded), "Songs (5)") {
+	if folded == open || strings.Contains(plain(folded), "Tokyo Drift") || !strings.Contains(plain(folded), "▸ Songs") {
 		t.Fatalf("enter on the header did not fold the songs section:\n%s", plain(folded))
 	}
 	s.do("submit")
@@ -256,9 +252,9 @@ func TestInvariantK15_EscInTheSearchPromptRestoresFocusAndResults(t *testing.T) 
 	s.do("search")
 	s.do("type:tokyo")
 	s.do("submit")
-	focusCenter(t, s)
+
 	before := s.view()
-	s.press(ctrlS)
+	s.do("search")
 	s.do("type:abc")
 	s.press(escKey)
 	if s.view() != before {
@@ -266,24 +262,26 @@ func TestInvariantK15_EscInTheSearchPromptRestoresFocusAndResults(t *testing.T) 
 	}
 }
 
-func TestInvariantK22_PromptsEditRunesAndRejectMultiRuneKeys(t *testing.T) {
-	for name, open := range map[string]tea.KeyMsg{"command": runes(":"), "search": ctrlS} {
+func TestInvariantK22_PromptsEditAndPasteRunes(t *testing.T) {
+	for _, name := range []string{"command", "search"} {
 		t.Run(name, func(t *testing.T) {
 			be, _ := startIntercepted(t, nil)
 			ref := newSession(t, be)
 			ref.boot(120, 40)
-			ref.press(open, runes("教"))
+			ref.do(name)
+			ref.press(runes("教"))
 			want := ref.view()
 
 			s := newSession(t, be)
 			s.boot(120, 40)
-			s.press(open, runes("教"), runes("育"), backspace)
+			s.do(name)
+			s.press(runes("教"), runes("育"), backspace)
 			if s.view() != want {
 				t.Fatalf("backspace did not delete exactly one rune:\n%s", plain(s.view()))
 			}
-			s.press(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("ab")}, ctrlA, tea.KeyMsg{Type: tea.KeyF1})
-			if s.view() != want {
-				t.Fatalf("a multi-rune key reached the prompt:\n%s", plain(s.view()))
+			s.press(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("ab")})
+			if !strings.Contains(plain(s.view()), "教ab") {
+				t.Fatal("Unicode input burst was not inserted into the prompt")
 			}
 		})
 	}

@@ -1,25 +1,29 @@
-package tui
+package tui_test
 
 import (
 	"strings"
 	"testing"
 
+	tea "github.com/charmbracelet/bubbletea"
+
 	"github.com/stiffis/lazycider/internal/backend/cider"
+	"github.com/stiffis/lazycider/internal/tui"
 )
 
 func TestSECFS02_StartupStatusShowsTheClientWarning(t *testing.T) {
-	m := NewModelWithClient(cider.New("http://localhost:10767@evil.example", "fake-token"))
-	m.width, m.height = 120, 40
-	bar := m.renderStatusBar(120)
-	if !strings.Contains(bar, "CIDER_API_BASE rejected") || strings.Contains(bar, "evil") {
-		t.Fatalf("status bar = %q", bar)
-	}
-	m = NewModelWithClient(cider.New("http://cider.example:10767", "fake-token"))
-	if bar := m.renderStatusBar(120); !strings.Contains(bar, "token not sent over plain http to cider.example:10767") {
-		t.Fatalf("status bar = %q", bar)
-	}
-	m = NewModelWithClient(cider.New("http://localhost:10767", "fake-token"))
-	if m.statusError != "" {
-		t.Fatalf("valid base produced a warning: %q", m.statusError)
+	for _, tc := range []struct{ base, want string }{
+		{"http://localhost:10767@evil.example", "CIDER_API_BASE rejected"},
+		{"http://cider.example:10767", "token not sent over plain http"},
+		{"http://localhost:10767", ""},
+	} {
+		isolateEnvironment(t)
+		m := tui.NewModelWithClient(cider.New(tc.base, "fixture"))
+		m.Update(tea.WindowSizeMsg{Width: 200, Height: 60})
+		// Deliver the persisted state before executing any network commands.
+		m.Update(m.Init()())
+		bar := plain(m.View())
+		if strings.Contains(bar, "evil") || strings.Contains(bar, "fixture") || (tc.want != "" && !strings.Contains(bar, tc.want)) || (tc.want == "" && strings.Contains(bar, "Player warning")) {
+			t.Fatalf("invalid startup warning for %q", tc.base)
+		}
 	}
 }

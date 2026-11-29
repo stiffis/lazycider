@@ -1,41 +1,41 @@
 === frame 1: playlists loaded ===
-                      │                           Un año de amor                            │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-   Search...         │                       Seiko Matsuda — Magical                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-                      │               0:42  ━━━━━━━━━━━━━━━━━━━━━━━━━━━  4:23               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-  Playlists           │                      ⇄    ◀◀    ❚❚    ▶▶    ↻                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Favoritos ★       │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    深夜の散歩        │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    東京ナイトドライブ│Center Content                                                       │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    서울 시티팝       │  #  Title                                 Artist             Durati…│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Café con leche    │  1  Select a playlist                     Left panel           --:--│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Ñandú cumbia      │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Ελληνικό καλοκαίρι│                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Русский рок       │                                                                     │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    中文流行 精选     │                                                                     │Up Next · 11               
-    Lo-fi para estudi…│                                                                     │                           
-    Huayno de Huancayo│                                                                     │사랑하기 때문에            
-    Música criolla    │                                                                     │Junko Ohashi               
-    City pop 80s      │                                                                     │Ride on Time               
-    🌙 Noche tranquila│                                                                     │Tomoko Aran                
-    Rock en español   │                                                                     │La flor de la canela       
-    Jazz ・ ジャズ    │                                                                     │Earth, Wind & Fire         
-    Synthwave ▲       │                                                                     │Sweet Memories             
-    Bossa nova        │                                                                     │Taeko Ohnuki               
-    Clásicos de los 70│                                                                     │September                  
-    Anime OST アニメ  │                                                                     │Los Shapis                 
-    K-pop 케이팝      │                                                                     │青い珊瑚礁                 
-    Indie peruano     │                                                                     │Antônio Carlos Jobim       
-    Chicha psicodélica│                                                                     │Água de beber              
-    Ｖａｐｏｒｗａｖ… │                                                                     │유재하                     
-    Música para progr…│                                                                     │Plastic Love               
-    Baladas           │                                                                     │Mariya Takeuchi            
-    Salsa brava       │                                                                     │夜に駆ける                 
-    Ambient 環境音楽  │                                                                     │Miki Matsubara             
-    A very long playl…│                                                                     │El cóndor pasa             
-    Último            │                                                                     │Tatsuro Yamashita          
-                      │                                                                     │Fly-Day Chinatown          
-                      │                                                                     │YOASOBI                    
-                      │                                                                     │                           
-                      │                                                                     │                           
-━━━━━━━━━━━━━━━━━━━━━━                                                                                                  
- ▶ playing  shf off  rep off  auto on                                                     y lyrics  focus left  vol 65% 
+ ⇄   ◀◀   ▐ ❚❚ ▌   ▶▶   ↻                                               vol ━━━━━━━━━━────── 65     Lyrics   ▐ Up Next ▌
+───────────────────────┬━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┬──────────────────────────────
+ ⌕ Search           g/ │ ‹ ›  Home                                                       │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Apple Music         │ Pinned Items                                                    │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▎  Home                │ :pin pins a page                                                │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Pins                │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   :pin pins a page    │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+ ▾ Playlists        30 │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+▌  Favoritos ★         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   深夜の散歩          │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   東京ナイトドライブ  │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   서울 시티팝         │                                                                 │     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     
+   Café con leche      │                                                                 │──────────────────────────────
+   Ñandú cumbia        │                                                                 │ «Queue 11»  History        ∞ 
+   Ελληνικό καλοκαίρι  │                                                                 │▌     사랑하기 때문에         
+   Русский рок         │                                                                 │▌     Junko Ohashi       3:39 
+   中文流行 精选       │                                                                 │ ◆    Ride on Time            
+   Lo-fi para estudiar │                                                                 │      Tomoko Aran        4:32 
+   Huayno de Huancayo  │                                                                 │ ◆    La flor de la canela    
+   Música criolla      │                                                                 │      Earth, Wind & Fire 5:25 
+   City pop 80s        │                                                                 │ ◆    Sweet Memories          
+   🌙 Noche tranquila  │                                                                 │      Taeko Ohnuki       3:18 
+   Rock en español     │                                                                 │ ◆    September               
+   Jazz ・ ジャズ      │                                                                 │      Los Shapis         4:11 
+   Synthwave ▲         │                                                                 │ ◆    青い珊瑚礁              
+   Bossa nova          │                                                                 │      Antônio Carlos Jo… 5:04 
+   Clásicos de los 70  │                                                                 │ ◆    Água de beber           
+   Anime OST アニメ    │                                                                 │      유재하             2:57 
+   K-pop 케이팝        │                                                                 │ ◆    Plastic Love            
+   Indie peruano       │                                                                 │      Mariya Takeuchi    3:50 
+   Chicha psicodélica  │                                                                 │ ◆    夜に駆ける              
+   Ｖａｐｏｒｗａｖｅ… │                                                                 │      Miki Matsubara     4:43 
+   Música para progra… │                                                                 │ ◆    El cóndor pasa          
+   Baladas             │                                                                 │      Tatsuro Yamashita  2:36 
+   Salsa brava         │                                                                 │ ◆    Fly-Day Chinatown       
+   Ambient 環境音楽    │                                                                 │      YOASOBI            3:29 
+   A very long playli… │                                                                 │ ∞ then similar songs         
+───────────────────────┴─────────────────────────────────────────────────────────────────┴──────────────────────────────
+ ♪ Un año de amor — Seiko Matsuda · Magical                                 0:42 ━━━━━──────────────────────────── 4:23 
+                                                                                                               ● Cider  

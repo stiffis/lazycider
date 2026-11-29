@@ -282,7 +282,7 @@ func (e *Engine) loaded(en *entry, appended bool, tracks []music.Track) []event.
 		Ref: en.ref, Title: en.title, Append: appended,
 		Page: music.TrackPage{Tracks: append([]music.Track(nil), tracks...), Next: en.next, Total: en.total},
 	}}
-	if en.ref.Kind == music.KindPlaylist && en.ref.Origin == music.OriginLibrary {
+	if en.ref.Kind == music.KindPlaylist && (en.ref.Origin == music.OriginLibrary || en.ref.Origin == music.OriginLocal) {
 		evs = append(evs, e.setContext(en))
 	}
 	return evs
@@ -309,7 +309,8 @@ func (e *Engine) contextCopy() event.PlaylistContext {
 	return c
 }
 
-func (e *Engine) Context() event.PlaylistContext { return e.contextCopy() }
+func (e *Engine) IsContext(ref music.ItemRef) bool { return e.pctx.Ready && e.pctx.Ref == ref }
+func (e *Engine) Context() event.PlaylistContext   { return e.contextCopy() }
 
 func (e *Engine) title(ref music.ItemRef) string {
 	for _, p := range e.playlists {

@@ -1,6 +1,9 @@
 package music
 
-import "time"
+import (
+	"math"
+	"time"
+)
 
 type State uint8
 
@@ -52,6 +55,7 @@ type Status struct {
 	Position   time.Duration
 	Duration   time.Duration
 	ObservedAt time.Time
+	Rate       float64 // Media seconds per wall second. Zero uses the normal speed.
 	Volume     int
 	Shuffle    bool
 	Repeat     RepeatMode
@@ -61,10 +65,38 @@ type Status struct {
 	Inferred   FieldMask
 }
 
+func (s Status) PlaybackRate() float64 {
+	if s.Rate == 0 || math.IsNaN(s.Rate) || math.IsInf(s.Rate, 0) {
+		return 1
+	}
+	return s.Rate
+}
+
+// TimeAtPosition converts a media-time boundary to a wall-clock deadline.
+func (s Status) TimeAtPosition(target time.Duration) (time.Time, bool) {
+	if s.State != StatePlaying || s.ObservedAt.IsZero() || target < 0 || s.Duration > 0 && target > s.Duration {
+		return time.Time{}, false
+	}
+	delay := math.Ceil(float64(target-s.Position) / s.PlaybackRate())
+	if delay < 0 || delay >= float64(math.MaxInt64) {
+		return time.Time{}, false
+	}
+	return s.ObservedAt.Add(time.Duration(delay)), true
+}
+
 func (s Status) PositionAt(t time.Time) time.Duration {
 	pos := s.Position
 	if s.State == StatePlaying && !s.ObservedAt.IsZero() {
-		pos += max(0, t.Sub(s.ObservedAt))
+		elapsed := max(0, t.Sub(s.ObservedAt))
+		position := float64(pos) + float64(elapsed)*s.PlaybackRate()
+		switch {
+		case position <= 0:
+			pos = 0
+		case position >= float64(math.MaxInt64):
+			pos = time.Duration(math.MaxInt64)
+		default:
+			pos = time.Duration(position)
+		}
 	}
 	if s.Duration > 0 {
 		pos = min(pos, s.Duration)
@@ -78,7 +110,7 @@ func (s Status) Merge(next Status) Status {
 		s.Track, s.HasTrack, s.Duration = next.Track, next.HasTrack, next.Duration
 	}
 	if k.has(FieldPosition) {
-		s.Position, s.ObservedAt = next.Position, next.ObservedAt
+		s.Position, s.ObservedAt, s.Rate = next.Position, next.ObservedAt, next.Rate
 	}
 	if k.has(FieldState) {
 		s.State = next.State
@@ -118,7 +150,7 @@ func (s Status) Diff(next Status, seekTol time.Duration) FieldMask {
 	differs(FieldAutoplay, s.Autoplay != next.Autoplay)
 	differs(FieldQuality, s.Quality != next.Quality)
 	drift := next.Position - s.PositionAt(next.ObservedAt)
-	differs(FieldPosition, drift > max(0, seekTol) || -drift > max(0, seekTol))
+	differs(FieldPosition, s.PlaybackRate() != next.PlaybackRate() || drift > max(0, seekTol) || -drift > max(0, seekTol))
 	return d
 }
 

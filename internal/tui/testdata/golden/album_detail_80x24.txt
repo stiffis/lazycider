@@ -1,25 +1,25 @@
 === frame 1: album detail ===
-                    │            Un año de amor            │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-   Search...       │       Seiko Matsuda — Magical        │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-                    │     0:42  ━━━━━━━━━━━━━━━  4:23      │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-  Playlists         │       ⇄    ◀◀    ❚❚    ▶▶    ↻       │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Favoritos ★     │                                      │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    深夜の散歩      │▀▀▀▀▀▀▀▀▀▀▀▀    ALBUM                 │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    東京ナイトドラ… │▀▀▀▀▀▀▀▀▀▀▀▀    教育                  │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    서울 시티팝     │▀▀▀▀▀▀▀▀▀▀▀▀    東京事変              │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
-    Café con leche  │▀▀▀▀▀▀▀▀▀▀▀▀    12 songs              │Up Next · 11        
-    Ñandú cumbia    │▀▀▀▀▀▀▀▀▀▀▀▀                          │                    
-    Ελληνικό καλοκα…│▀▀▀▀▀▀▀▀▀▀▀▀    h / Esc  back         │사랑하기 때문에     
-    Русский рок     │                                      │Junko Ohashi        
-    中文流行 精选   │                                      │Ride on Time        
-    Lo-fi para estu…│Album · 教育                          │Tomoko Aran         
-    Huayno de Huanc…│  #  Title         Artist      Durati…│La flor de la canela
-    Música criolla  │  1  林檎の唄      東京事変       2:50│Earth, Wind & Fire  
-    City pop 80s    │  2  群青日和      東京事変       3:03│Sweet Memories      
-    🌙 Noche tranqu…│  3  入水願い      東京事変       3:16│Taeko Ohnuki        
-    Rock en español │  4  サービス      東京事変       3:29│September           
-    Jazz ・ ジャズ  │  5  駅前          東京事変       3:42│Los Shapis          
-    Synthwave ▲     │  6  現実に於て    東京事変       3:55│青い珊瑚礁          
-    Bossa nova      │  7  現実を嗤う    東京事変       4:08│Antônio Carlos Jobim
-                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                     
- ▶ playing  shf off  rep off  auto on           y lyrics  focus center  vol 65% 
+ ⇄  ◀◀  ▐ ❚❚ ▌  ▶▶  ↻                 vol ━━━━━━──── 65     Lyrics   ▐ Up Next ▌
+ ≡ ‹ ›  Album                                        │ «Queue»  History       ∞ 
+ ▀▀▀▀  教育 · Album                                  │▌     사랑하기 때문에     
+ ▀▀▀▀  ▐ ▶ Play ▌  12 songs · 48 min                 │▌     Junko Ohashi   3:39 
+  #  Title                                      Time │ ◆    Ride on Time        
+  1  林檎の唄                                   2:50 │      Tomoko Aran    4:32 
+  2  群青日和                                   3:03 │ ◆    La flor de la cane… 
+  3  入水願い                                   3:16 │      Earth, Wind &… 5:25 
+  4  サービス                                   3:29 │ ◆    Sweet Memories      
+  5  駅前                                       3:42 │      Taeko Ohnuki   3:18 
+  6  現実に於て                                 3:55 │ ◆    September           
+  7  現実を嗤う                                 4:08 │      Los Shapis     4:11 
+  8  クロール                                   4:21 │ ◆    青い珊瑚礁          
+  9  夢のあと                                   4:34 │      Antônio Carlo… 5:04 
+ 10  母国情緒                                   4:47 │ ◆    Água de beber       
+ 11  顔                                         5:00 │      유재하         2:57 
+ 12  御祭騒ぎ                                   5:13 │ ◆    Plastic Love        
+                                                     │      Mariya Takeuc… 3:50 
+                                                     │ ◆    夜に駆ける          
+                                                     │      Miki Matsubara 4:43 
+                                                     │ ◆    El cóndor pasa      
+                                                     │      Tatsuro Yamas… 2:36 
+ ♪ Un año de amor — Seiko Matsuda · Magical    0:42 ━━━━────────────────── 4:23 
+                                                                       ● Cider  

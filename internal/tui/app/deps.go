@@ -15,19 +15,20 @@ import (
 )
 
 type Deps struct {
-	Backend  backend.Backend
-	Backends []backend.Descriptor
-	Config   *config.Effective
-	Store    *config.Store
-	Secrets  *secret.Store
-	Lyrics   *lyrics.Chain
-	Artwork  *artwork.Store
-	Image    image.Renderer
-	Probe    probe.Result
-	Profile  termenv.Profile
-	State    *persist.Store
-	Clock    clock.Clock
-	Rand     func() float64
-	Version  string
-	Strict   bool
+	Backend        backend.Backend
+	Backends       []backend.Descriptor
+	Config         *config.Effective
+	Store          *config.Store
+	Secrets        *secret.Store
+	Lyrics         *lyrics.Chain
+	Artwork        *artwork.Store
+	Image          image.Renderer
+	Probe          probe.Result
+	Profile        termenv.Profile
+	State          *persist.Store
+	StateOpenError error
+	Clock          clock.Clock
+	Rand           func() float64
+	Version        string
+	Strict         bool
 }

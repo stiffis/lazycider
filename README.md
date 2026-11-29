@@ -1,6 +1,6 @@
 # lazycider
 
-A terminal music client for Cider and MPD, built with Go and Bubble Tea. Use Cider for Apple Music or MPD for a local music library.
+A terminal music client built with Go and Bubble Tea. Use Cider for Apple Music, MPD for a local library, or MPRIS to control a Linux desktop player.
 
 ## Install
 
@@ -28,6 +28,16 @@ LAZYCIDER_BACKEND=mpd MPD_HOST=/path/to/mpd/socket lazycider
 
 You can also use a loopback `host:port` or leave `MPD_HOST` unset for socket discovery. Set the MPD music directory in Settings to read `.lrc` sidecars alongside tracks. MPD owns the library and queue. Lazycider sends playback commands over the MPD protocol. [MPD protocol documentation](https://mpd.readthedocs.io/en/stable/protocol.html)
 
+### MPRIS
+
+Open an MPRIS-compatible player such as VLC and start a track. Launch lazycider in the same desktop session.
+
+```sh
+LAZYCIDER_BACKEND=mpris go run ./cmd/lazycider
+```
+
+From an installation, replace `go run ./cmd/lazycider` with `lazycider`. If several players are running, lazycider selects the first bus name in alphabetical order. To select a particular player, set `backend.mpris.player` in Settings or config.json to its name, for example `vlc` or `org.mpris.MediaPlayer2.vlc`. Press `Space` to pause or resume and `>` to skip. Volume, seeking and playback modes depend on the capabilities the player exposes. [MPRIS Player specification](https://specifications.freedesktop.org/mpris/latest/Player_Interface.html)
+
 ## Use the interface
 
 | Key | Action |
@@ -50,7 +60,7 @@ The interface adapts its panels to terminal width and backend capabilities. Kitt
 
 Settings can change the `system`, `dark`, or `light` theme, palette, English or Spanish language, artwork mode, polling profile, layout, and lyrics providers. Environment variables override saved settings, which override defaults. Common overrides are `LAZYCIDER_THEME`, `LAZYCIDER_THEME_FAMILY`, `LAZYCIDER_LANG`, `LAZYCIDER_ARTWORK`, and `LAZYCIDER_POLLING`. Settings displays the source of each effective value. Configuration and session state live under `$XDG_CONFIG_HOME/lazycider`, normally `~/.config/lazycider`.
 
-Cider can supply lyrics through its own API. When enabled, LRCLIB receives title, artist, album, and duration when available. lyrics.ovh receives artist and title. Disable either fallback in Settings. Remote lyrics default to off with MPD. Provider requests carry neither Cider credentials nor Apple Music item IDs.
+Cider can supply lyrics through its own API. When enabled, LRCLIB receives title, artist, album, and duration when available. lyrics.ovh receives artist and title. Disable either fallback in Settings. Remote lyrics default to off with MPD and MPRIS. Provider requests carry neither Cider credentials nor Apple Music item IDs.
 
 Authenticated Cider requests are bound to the configured origin. Artwork requests carry no Cider token. Downloads are limited to 20 MiB and PNG or JPEG images up to 2048 × 2048 pixels, with a lower pixel limit for 16-bit color. The disk cache stores downscaled thumbnails. Artwork loaded from `file://` stays in memory. State and settings use owner-only directories and atomic writes.
 
@@ -62,9 +72,17 @@ go test -race ./...
 go build ./...
 ```
 
-`cmd/lazycider` assembles the app. `internal/backend` defines capability interfaces for Cider and MPD. `internal/svc` runs requests, playback polling, and persistence. `internal/tui/app` routes input and composes views from `internal/tui/comp`. Theme, layout, text fitting, and the key resolver live under `internal/ui`.
+`cmd/lazycider` assembles the app. `internal/backend` defines capability interfaces for Cider, MPD and MPRIS. `internal/svc` runs requests, playback polling, and persistence. `internal/tui/app` routes input and composes views from `internal/tui/comp`. Theme, layout, text fitting, and the key resolver live under `internal/ui`.
 
 Normal tests use isolated configuration and simulated backends. Run the optional Cider read check against an open instance with `LAZYCIDER_LIVE_TEST=1 go test ./internal/backend/cider -run TestLiveReadAPI -v -count=1`. The playback and volume checks also require `LAZYCIDER_LIVE_CONTROLS=1`.
+
+Run the MPRIS integration test using an isolated D-Bus session and a fixture player.
+
+```sh
+dbus-run-session -- env LAZYCIDER_TEST_PRIVATE_BUS=1 go test -race ./internal/backend/mpris -run '^TestPrivateSession$' -count=1
+```
+
+The [security audit](docs/security-audit.md) tracks all findings against the original review. The [render benchmarks](docs/render-performance.md) record the key-navigation and karaoke measurements.
 
 ## License
 

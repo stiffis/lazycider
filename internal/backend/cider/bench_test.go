@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/text"
 )
 
@@ -83,7 +82,7 @@ func v1Int(v any) int64 {
 	return 0
 }
 
-func v1DecodeQueue(body []byte) ([]music.LegacyTrack, int, error) {
+func v1DecodeQueue(body []byte) ([]apiTrack, int, error) {
 	var shape []json.RawMessage
 	if err := json.Unmarshal(body, &shape); err != nil {
 		return nil, -1, err
@@ -92,7 +91,7 @@ func v1DecodeQueue(body []byte) ([]music.LegacyTrack, int, error) {
 	if err := json.Unmarshal(body, &raw); err != nil {
 		return nil, -1, err
 	}
-	out := make([]music.LegacyTrack, 0, len(raw))
+	out := make([]apiTrack, 0, len(raw))
 	current := -1
 	for _, item := range raw {
 		title := text.Clean(v1ExtractString(item, "attributes", "name"), text.MaxName)
@@ -103,7 +102,7 @@ func v1DecodeQueue(body []byte) ([]music.LegacyTrack, int, error) {
 		if id == "" {
 			id = strings.TrimSpace(v1ExtractString(item, "id"))
 		}
-		out = append(out, music.LegacyTrack{
+		out = append(out, apiTrack{
 			ID: id, Title: title,
 			Artist:     text.Clean(v1ExtractString(item, "attributes", "artistName"), text.MaxName),
 			Album:      text.Clean(v1ExtractString(item, "attributes", "albumName"), text.MaxName),
@@ -117,7 +116,7 @@ func v1DecodeQueue(body []byte) ([]music.LegacyTrack, int, error) {
 	return out, current, nil
 }
 
-func v1DecodePage(body []byte) ([]music.LegacyTrack, string, error) {
+func v1DecodePage(body []byte) ([]apiTrack, string, error) {
 	var root map[string]any
 	if err := json.Unmarshal(body, &root); err != nil {
 		return nil, "", err
@@ -127,7 +126,7 @@ func v1DecodePage(body []byte) ([]music.LegacyTrack, string, error) {
 		container = d
 	}
 	raw, _ := container["data"].([]any)
-	out := make([]music.LegacyTrack, 0, len(raw))
+	out := make([]apiTrack, 0, len(raw))
 	for _, r := range raw {
 		it, ok := r.(map[string]any)
 		if !ok {
@@ -137,7 +136,7 @@ func v1DecodePage(body []byte) ([]music.LegacyTrack, string, error) {
 		if title == "" {
 			continue
 		}
-		out = append(out, music.LegacyTrack{
+		out = append(out, apiTrack{
 			ID: strings.TrimSpace(v1ExtractString(it, "id")), Type: strings.TrimSpace(v1ExtractString(it, "type")), Title: title,
 			Artist:     text.Clean(v1ExtractString(it, "attributes", "artistName"), text.MaxName),
 			Album:      text.Clean(v1ExtractString(it, "attributes", "albumName"), text.MaxName),
@@ -149,7 +148,7 @@ func v1DecodePage(body []byte) ([]music.LegacyTrack, string, error) {
 	return out, next, nil
 }
 
-func typedDecodeQueue(body []byte) ([]music.LegacyTrack, int, error) {
+func typedDecodeQueue(body []byte) ([]apiTrack, int, error) {
 	rows, err := decodeQueue(body)
 	if err != nil {
 		return nil, -1, err
@@ -158,12 +157,12 @@ func typedDecodeQueue(body []byte) ([]music.LegacyTrack, int, error) {
 	return ts, current, nil
 }
 
-func typedDecodePage(body []byte) ([]music.LegacyTrack, string, error) {
+func typedDecodePage(body []byte) ([]apiTrack, string, error) {
 	var p amPage
 	if err := decodeRunV3(body, &p); err != nil {
 		return nil, "", err
 	}
-	return appendTracks(make([]music.LegacyTrack, 0, len(p.rows)), p.rows, "songs"), p.nextPath(), nil
+	return appendTracks(make([]apiTrack, 0, len(p.rows)), p.rows, "songs"), p.nextPath(), nil
 }
 
 func TestRES04_TypedDecodersMatchTheV1Decoders(t *testing.T) {
@@ -186,7 +185,7 @@ func TestRES04_TypedDecodersMatchTheV1Decoders(t *testing.T) {
 func BenchmarkDecodeQueue(b *testing.B) {
 	for _, n := range []int{14, 100} {
 		body := benchQueueBody(n)
-		for name, dec := range map[string]func([]byte) ([]music.LegacyTrack, int, error){"v1": v1DecodeQueue, "typed": typedDecodeQueue} {
+		for name, dec := range map[string]func([]byte) ([]apiTrack, int, error){"v1": v1DecodeQueue, "typed": typedDecodeQueue} {
 			b.Run(fmt.Sprintf("%s/%d", name, n), func(b *testing.B) {
 				b.ReportAllocs()
 				b.SetBytes(int64(len(body)))
@@ -203,7 +202,7 @@ func BenchmarkDecodeQueue(b *testing.B) {
 func BenchmarkDecodeRunV3Page(b *testing.B) {
 	for _, n := range []int{14, 100} {
 		body := benchPageBody(n)
-		for name, dec := range map[string]func([]byte) ([]music.LegacyTrack, string, error){"v1": v1DecodePage, "typed": typedDecodePage} {
+		for name, dec := range map[string]func([]byte) ([]apiTrack, string, error){"v1": v1DecodePage, "typed": typedDecodePage} {
 			b.Run(fmt.Sprintf("%s/%d", name, n), func(b *testing.B) {
 				b.ReportAllocs()
 				b.SetBytes(int64(len(body)))

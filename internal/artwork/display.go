@@ -1,12 +1,8 @@
 package artwork
 
 import (
-	"bytes"
-	"encoding/base64"
 	"image"
 	"image/color"
-	"image/png"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -68,43 +64,6 @@ type inlineTransferState struct {
 	slot      string
 	placement string
 	startedAt time.Time
-}
-
-func LoadDisplay(path string) (*Display, error) {
-	if _, _, err := imageDimensions(path); err != nil {
-		return nil, err
-	}
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	img, _, err := image.Decode(f)
-	if err != nil {
-		return nil, err
-	}
-	b := img.Bounds()
-	w, h := b.Dx(), b.Dy()
-	if max(w, h) > 480 {
-		if w >= h {
-			h = max(1, h*480/w)
-			w = 480
-		} else {
-			w = max(1, w*480/h)
-			h = 480
-		}
-	}
-	small := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
-			small.Set(x, y, img.At(b.Min.X+x*b.Dx()/w, b.Min.Y+y*b.Dy()/h))
-		}
-	}
-	var pngData bytes.Buffer
-	if err := png.Encode(&pngData, small); err != nil {
-		return nil, err
-	}
-	return &Display{Image: small, PNG: base64.StdEncoding.EncodeToString(pngData.Bytes())}, nil
 }
 
 func sizeKey(w, h int) string { return strconv.Itoa(w) + "x" + strconv.Itoa(h) }

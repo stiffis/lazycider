@@ -14,10 +14,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/mattn/go-runewidth"
 	"github.com/muesli/termenv"
+
 	"github.com/stiffis/lazycider/internal/backend/cider"
-	"github.com/stiffis/lazycider/internal/tui"
 )
 
 const (
@@ -35,15 +34,7 @@ type variant struct {
 	actions    map[string][]tea.KeyMsg
 }
 
-var v1 = &variant{
-	name:       "v1",
-	goldenDir:  "testdata/golden",
-	goldenTest: "TestGoldenScenarios",
-	newModel:   func(c *cider.Client) tea.Model { return tui.NewModelWithClient(c) },
-	actions:    v1Actions,
-}
-
-var variants = []*variant{v1}
+var variants = []*variant{v2}
 
 var envHooks []func(testing.TB)
 
@@ -76,11 +67,8 @@ func isolateEnvironment(tb testing.TB) {
 	tb.Setenv("XDG_CACHE_HOME", tb.TempDir())
 	oldProfile := lipgloss.ColorProfile()
 	lipgloss.SetColorProfile(termenv.ANSI256)
-	oldEastAsian := runewidth.DefaultCondition.EastAsianWidth
-	runewidth.DefaultCondition.EastAsianWidth = false
 	tb.Cleanup(func() {
 		lipgloss.SetColorProfile(oldProfile)
-		runewidth.DefaultCondition.EastAsianWidth = oldEastAsian
 	})
 	for _, hook := range envHooks {
 		hook(tb)
@@ -161,7 +149,7 @@ type session struct {
 }
 
 func newSession(tb testing.TB, be *backend) *session {
-	return newVariantSession(tb, be, v1)
+	return newVariantSession(tb, be, v2)
 }
 
 func newVariantSession(tb testing.TB, be *backend, v *variant) *session {
@@ -260,19 +248,6 @@ func (s *session) takeTimers() []tea.Cmd {
 }
 
 func runes(s string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)} }
-
-var v1Actions = map[string][]tea.KeyMsg{
-	"open":        {{Type: tea.KeyEnter}},
-	"submit":      {{Type: tea.KeyEnter}},
-	"down":        {runes("j")},
-	"up":          {runes("k")},
-	"bottom":      {runes("G")},
-	"top":         {runes("g"), runes("g")},
-	"search":      {{Type: tea.KeyCtrlS}},
-	"lyrics":      {runes("y")},
-	"focus-right": {{Type: tea.KeyCtrlL}},
-	"command":     {runes(":")},
-}
 
 func (s *session) do(action string) {
 	s.tb.Helper()

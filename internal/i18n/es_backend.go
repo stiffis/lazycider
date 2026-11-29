@@ -2,6 +2,7 @@ package i18n
 
 func esBackend() []Entry {
 	return []Entry{
+		BackendWarning & areaMask:             {Other: "Aviso del reproductor · {1}"},
 		BackendCider & areaMask:               {Other: "Cider"},
 		BackendMPD & areaMask:                 {Other: "MPD"},
 		BackendMPRIS & areaMask:               {Other: "MPRIS"},

@@ -84,6 +84,7 @@ func (a *App) quit(q intent.Quit) {
 		a.cmds = append(a.cmds, a.quitCmd())
 		return
 	}
+	a.rememberCursor()
 	a.per.SetUI(a.snapshotUI())
 	out := a.per.SaveAndQuit()
 	if out.Cmd == nil && len(out.Events) == 0 {
@@ -96,9 +97,16 @@ func (a *App) navigate(c comp.Component) {
 	if c == nil {
 		return
 	}
+	a.rememberCursor()
 	a.setRegion(int(layout.RegPage), c)
 	if rs, ok := c.(comp.Resizer); ok && a.lay.Visible(layout.RegPage) {
 		rs.Resize(&a.env, a.box(layout.RegPage))
+	}
+	if h, ok := c.(comp.Handler); ok {
+		st := a.play.Status()
+		if st.Known != 0 {
+			a.effect(h.Handle(&a.env, event.PlaybackChanged{Status: st, Changed: st.Known}))
+		}
 	}
 	a.announceRoute()
 }
@@ -245,4 +253,16 @@ func (a *App) transportAction(t intent.Transport) (playback.Action, bool) {
 		return playback.Action{Kind: playback.ActQueueClear}, true
 	}
 	return playback.Action{}, false
+}
+
+func (a *App) rememberCursor() {
+	page, ok := a.comps[layout.RegPage].(interface {
+		Route() intent.Route
+		Cursor() (int, bool)
+	})
+	if !ok || page.Route().Page != intent.PagePlaylist || !a.lib.IsContext(page.Route().Ref) {
+		return
+	}
+	i, _ := page.Cursor()
+	a.pump(a.lib.SetContextCursor(i))
 }

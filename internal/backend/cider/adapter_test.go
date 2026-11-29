@@ -398,14 +398,14 @@ func TestStatusFieldsAllMakesTheV1RequestsInOrder(t *testing.T) {
 func TestStatusKeepsTheV1PlaybackArithmetic(t *testing.T) {
 	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	for _, tc := range []struct {
-		np       music.NowPlaying
+		np       playerResponse
 		pos, dur time.Duration
 	}{
-		{music.NowPlaying{TrackID: "a", CurrentSec: 83.4, DurationMS: 254123}, 83400 * time.Millisecond, 254123 * time.Millisecond},
-		{music.NowPlaying{TrackID: "a", CurrentSec: 12, RemainingSec: 30}, 12 * time.Second, 42 * time.Second},
-		{music.NowPlaying{TrackID: "a", CurrentSec: -30, DurationMS: -5000, RemainingSec: 200}, 0, 170 * time.Second},
-		{music.NowPlaying{TrackID: "a", CurrentSec: 42}, 42 * time.Second, 0},
-		{music.NowPlaying{TrackID: "a", CurrentSec: 1e9, DurationMS: 1000}, 1e9 * time.Second, time.Second},
+		{playerResponse{TrackID: "a", CurrentSec: 83.4, DurationMS: 254123}, 83400 * time.Millisecond, 254123 * time.Millisecond},
+		{playerResponse{TrackID: "a", CurrentSec: 12, RemainingSec: 30}, 12 * time.Second, 42 * time.Second},
+		{playerResponse{TrackID: "a", CurrentSec: -30, DurationMS: -5000, RemainingSec: 200}, 0, 170 * time.Second},
+		{playerResponse{TrackID: "a", CurrentSec: 42}, 42 * time.Second, 0},
+		{playerResponse{TrackID: "a", CurrentSec: 1e9, DurationMS: 1000}, 1e9 * time.Second, time.Second},
 	} {
 		st := statusFromNowPlaying(tc.np, at, music.FieldsAll)
 		if st.Position != tc.pos || st.Duration != tc.dur || st.ObservedAt != at || !st.HasTrack {
@@ -413,7 +413,7 @@ func TestStatusKeepsTheV1PlaybackArithmetic(t *testing.T) {
 		}
 	}
 	for mode, want := range map[int]music.RepeatMode{0: music.RepeatOff, 1: music.RepeatOne, 2: music.RepeatAll} {
-		if got := statusFromNowPlaying(music.NowPlaying{RepeatMode: mode}, at, music.FieldsAll).Repeat; got != want {
+		if got := statusFromNowPlaying(playerResponse{RepeatMode: mode}, at, music.FieldsAll).Repeat; got != want {
 			t.Errorf("repeatMode %d = %d, want %d", mode, got, want)
 		}
 	}

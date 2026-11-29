@@ -203,8 +203,19 @@ func (m Model) Close() {
 }
 
 func (a *App) flush() tea.Cmd {
-	a.cmds = append(a.cmds, a.rearmClock())
-	cmd := tea.Batch(a.cmds...)
+	timer := a.rearmClock()
+	if len(a.cmds) == 0 {
+		return timer
+	}
+	if timer != nil {
+		a.cmds = append(a.cmds, timer)
+	}
+	var cmd tea.Cmd
+	if len(a.cmds) == 1 {
+		cmd = a.cmds[0]
+	} else {
+		cmd = tea.Batch(a.cmds...)
+	}
 	clear(a.cmds)
 	a.cmds = a.cmds[:0]
 	return cmd

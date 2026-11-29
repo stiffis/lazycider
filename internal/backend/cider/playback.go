@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/stiffis/lazycider/internal/backend"
-	"github.com/stiffis/lazycider/internal/music"
 )
 
 type nowPlayingResponse struct {
@@ -69,10 +68,10 @@ func (c *Client) read(ctx context.Context, path string, v any) error {
 	return err
 }
 
-func (c *Client) readNowPlaying(ctx context.Context) (music.NowPlaying, error) {
+func (c *Client) readNowPlaying(ctx context.Context) (playerResponse, error) {
 	var resp nowPlayingResponse
 	if err := c.read(ctx, nowPlayingPath, &resp); err != nil {
-		return music.NowPlaying{}, err
+		return playerResponse{}, err
 	}
 	return nowPlayingFrom(&resp), nil
 }
@@ -127,7 +126,7 @@ func (c *Client) writeVolume(ctx context.Context, percent int) error {
 	return err
 }
 
-func (c *Client) NowPlaying(ctx context.Context) (music.NowPlaying, error) {
+func (c *Client) NowPlaying(ctx context.Context) (playerResponse, error) {
 	return held(c, ctx, prioPoll, opFor(nowPlayingPath), c.readNowPlaying)
 }
 
@@ -150,8 +149,8 @@ func (c *Client) SetVolumePercent(ctx context.Context, percent int) error {
 	return err
 }
 
-func nowPlayingFrom(resp *nowPlayingResponse) music.NowPlaying {
-	np := music.NowPlaying{
+func nowPlayingFrom(resp *nowPlayingResponse) playerResponse {
+	np := playerResponse{
 		TrackID:      cleanID(resp.Info.Play.ID),
 		Track:        cleanName(resp.Info.Name),
 		Artist:       cleanName(resp.Info.Artist),
@@ -179,10 +178,10 @@ func (c *Client) queueRows(ctx context.Context) ([]amResource, error) {
 	return rows, nil
 }
 
-func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, error) {
+func (c *Client) QueueHeadWithArtwork(ctx context.Context) (playerResponse, error) {
 	rows, err := c.queueRows(ctx)
 	if err != nil {
-		return music.NowPlaying{}, err
+		return playerResponse{}, err
 	}
 	for i := range rows {
 		it := &rows[i]
@@ -190,7 +189,7 @@ func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, er
 		if art == "" {
 			continue
 		}
-		return music.NowPlaying{
+		return playerResponse{
 			TrackID:    it.trackID(),
 			Track:      cleanName(it.Attributes.Name),
 			Artist:     cleanName(it.Attributes.ArtistName),
@@ -199,7 +198,7 @@ func (c *Client) QueueHeadWithArtwork(ctx context.Context) (music.NowPlaying, er
 		}, nil
 	}
 
-	return music.NowPlaying{}, backend.NewError("queue", backend.KindNotFound, 0, "queue missing usable artwork")
+	return playerResponse{}, backend.NewError("queue", backend.KindNotFound, 0, "queue missing usable artwork")
 }
 
 func (c *Client) PlayItem(ctx context.Context, itemType, id string) error {
@@ -278,7 +277,7 @@ func (c *Client) Previous(ctx context.Context) error {
 	return err
 }
 
-func (c *Client) QueueTracks(ctx context.Context) ([]music.LegacyTrack, int, error) {
+func (c *Client) QueueTracks(ctx context.Context) ([]apiTrack, int, error) {
 	rows, err := c.queueRows(ctx)
 	if err != nil {
 		return nil, -1, err
@@ -303,8 +302,8 @@ func PlaylistTrackURL(playlistURL, trackID string) string {
 	return u.String()
 }
 
-func queueTracksFrom(rows []amResource) ([]music.LegacyTrack, int) {
-	out := make([]music.LegacyTrack, 0, len(rows))
+func queueTracksFrom(rows []amResource) ([]apiTrack, int) {
+	out := make([]apiTrack, 0, len(rows))
 	currentIndex := -1
 	for i := range rows {
 		it := &rows[i]
@@ -312,7 +311,7 @@ func queueTracksFrom(rows []amResource) ([]music.LegacyTrack, int) {
 		if title == "" {
 			continue
 		}
-		out = append(out, music.LegacyTrack{
+		out = append(out, apiTrack{
 			ID: it.trackID(), Title: title,
 			Artist:     cleanName(it.Attributes.ArtistName),
 			Album:      cleanName(it.Attributes.AlbumName),
