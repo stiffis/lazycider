@@ -3,6 +3,7 @@ package mpd
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
@@ -12,7 +13,10 @@ import (
 	"github.com/stiffis/lazycider/internal/text"
 )
 
-const refPrefix = "mpd:"
+const (
+	refPrefix = "mpd:"
+	allSongs  = `(file != "")`
+)
 
 func makeRef(kind music.Kind, raw string) music.ItemRef {
 	if raw == "" || len(raw) > 4096 || !utf8.ValidString(raw) || strings.ContainsAny(raw, "\x00\r\n") {
@@ -157,7 +161,7 @@ func (m *client) Songs(ctx context.Context, page music.PageToken) (music.TrackPa
 	if err != nil {
 		return music.TrackPage{}, err
 	}
-	return m.trackPage(ctx, cmd("find", "base", "", "window", window(start, start+pageSize)), start)
+	return m.trackPage(ctx, cmd("find", allSongs, "window", window(start, start+pageSize)), start)
 }
 
 func (m *client) trackPage(ctx context.Context, c command, start int) (music.TrackPage, error) {
@@ -181,7 +185,7 @@ func (m *client) Section(ctx context.Context, section music.Section, page music.
 	}
 	w := window(start, start+pageSize)
 	if section == music.SectionRecentlyAdded {
-		p, err := m.trackPage(ctx, cmd("find", "base", "", "sort", "-Last-Modified", "window", w), start)
+		p, err := m.trackPage(ctx, cmd("find", allSongs, "sort", "-Last-Modified", "window", w), start)
 		if err != nil {
 			return music.ItemPage{}, err
 		}
@@ -201,18 +205,52 @@ func (m *client) Section(ctx context.Context, section music.Section, page music.
 	default:
 		return music.ItemPage{}, backend.NewError("section", backend.KindUnsupported, 0, "")
 	}
-	r, err := m.request(ctx, cmd("list", tag, "window", w))
+	r, skip, err := m.listTag(ctx, tag, start)
 	if err != nil {
 		return music.ItemPage{}, err
 	}
 	var items []music.Item
-	for _, f := range r[0].fields {
-		if f.key == tag && len(items) < pageSize {
-			if ref := makeRef(kind, f.value); !ref.IsZero() {
-				items = append(items, music.Item{Ref: ref, Title: text.Clean(f.value, text.MaxName)})
-			}
+	for _, f := range r.fields {
+		if f.key != tag {
+			continue
+		}
+		if skip > 0 {
+			skip--
+			continue
+		}
+		if len(items) == pageSize {
+			break
+		}
+		if ref := makeRef(kind, f.value); !ref.IsZero() {
+			items = append(items, music.Item{Ref: ref, Title: text.Clean(f.value, text.MaxName)})
 		}
 	}
 	next, total := nextPage(start, len(items))
 	return music.ItemPage{Items: items, Next: next, Total: total}, nil
+}
+
+func (m *client) listTag(ctx context.Context, tag string, start int) (reply, int, error) {
+	var result reply
+	skip := 0
+	err := m.use(ctx, "list", func(ctx context.Context, w *wire) error {
+		if !w.noListWindow {
+			r, err := w.run(ctx, cmd("list", tag, "window", window(start, start+pageSize)))
+			if err == nil {
+				result = r[0]
+				return nil
+			}
+			var rejected *ack
+			if !errors.As(err, &rejected) || rejected.code != 2 {
+				return err
+			}
+			w.noListWindow = true
+		}
+		r, err := w.run(ctx, cmd("list", tag))
+		if err != nil {
+			return err
+		}
+		result, skip = r[0], start
+		return nil
+	})
+	return result, skip, err
 }

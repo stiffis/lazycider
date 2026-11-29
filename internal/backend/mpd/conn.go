@@ -50,7 +50,8 @@ func (*ack) Error() string { return "mpd: command rejected" }
 
 type wire struct {
 	net.Conn
-	reader *bufio.Reader
+	reader       *bufio.Reader
+	noListWindow bool
 }
 
 func newWire(conn net.Conn) *wire {
