@@ -45,6 +45,7 @@ func NewRemote(env Env, hosts []string) *Remote {
 	}
 	hc, err := httpx.NewClient(httpx.Opts{
 		Timeout:       ProviderTimeout,
+		HeaderTimeout: 3 * time.Second,
 		Transport:     env.HTTP,
 		CheckRedirect: allow,
 		HTTPSOnly:     true,
