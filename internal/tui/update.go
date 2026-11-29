@@ -24,19 +24,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		delete(m.inFlight, msg.key)
-		next, cmd := m.Update(msg.msg)
-		m = next.(Model)
-		cmd = tea.Batch(cmd, pollTick(msg.key, msg.revision))
-		return m, cmd
-	case requestTickMsg:
-		if m.requests[msg.key] != msg.revision || m.inFlight[msg.key] || m.controlBusy {
-			return m, nil
-		}
-		var cmd tea.Cmd
-		if msg.key == "cover" {
-			cmd = m.refreshCover()
-		}
-		return m, cmd
+		return m.Update(msg.msg)
 	case svc.Addressed:
 		if msg.To() != svc.Playback {
 			return m, nil
@@ -251,6 +239,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		} else {
 			m.centerSongs = append([]centerSongRow(nil), msg.songs...)
+			clear(m.playlistCache)
 			m.playlistCache[msg.id] = append([]centerSongRow(nil), msg.songs...)
 			m.playlistLoading = false
 		}
@@ -378,7 +367,7 @@ func (m *Model) applyPlayback(msg playbackLoadedMsg) tea.Cmd {
 		m.coverW, m.coverH = 0, 0
 		cmds = append(cmds, m.refreshCover(), m.saveStateCmd())
 	}
-	if m.rightPanelMode == RightPanelLyrics && m.trackID != "" && (m.lyricsTrackID != m.trackID || (m.lyricsText == "" && m.lyricsErr == "" && !m.inFlight["lyrics"])) {
+	if m.rightPanelMode == RightPanelLyrics && m.trackID != "" && m.lyricsTrackID != m.trackID {
 		cmds = append(cmds, m.refreshLyrics())
 	}
 	cmds = append(cmds, m.startKaraokeTick())

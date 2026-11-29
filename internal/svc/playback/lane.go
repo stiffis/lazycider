@@ -32,21 +32,77 @@ func (laneMsg) To() svc.ID { return svc.Playback }
 func (s *Service) enqueue(a Action) svc.Out {
 	run := s.runner(a)
 	if run == nil {
-		return svc.Out{Events: []event.Event{event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported}}}
+		return svc.Out{Events: []event.Event{event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported, Backend: s.info.Name}}}
 	}
 	if !s.lane.busy {
 		cmd := s.begin(a, run)
 		return svc.Out{Cmd: cmd, Events: []event.Event{event.LaneChanged{Busy: true, Pending: s.Pending()}}}
 	}
+	limit := s.opts.LaneCap
+	if limit <= 0 {
+		s.lane.pending = append(s.lane.pending, a)
+		return svc.Out{}
+	}
+	if s.coalesce(a) {
+		return svc.Out{}
+	}
 	var evs []event.Event
-	if limit := s.opts.LaneCap; limit > 0 && len(s.lane.pending) >= limit {
+	if len(s.lane.pending) >= limit {
 		dropped := s.lane.pending[0]
 		s.lane.pending = append(s.lane.pending[:0], s.lane.pending[1:]...)
-		evs = append(evs, event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy})
+		evs = append(evs,
+			event.ControlFailed{Action: dropped.Kind.String(), Err: backend.ErrBusy, Backend: s.info.Name},
+			event.LaneOverflowNotice())
 	}
 	s.lane.pending = append(s.lane.pending, a)
 	return svc.Out{Events: evs}
 }
+
+func (s *Service) dropLast(n int) {
+	s.lane.pending = s.lane.pending[:len(s.lane.pending)-n]
+}
+
+func (s *Service) coalesce(a Action) bool {
+	p := s.lane.pending
+	if len(p) == 0 {
+		return false
+	}
+	last := &p[len(p)-1]
+	switch a.Kind {
+	case ActVolume:
+		switch last.Kind {
+		case ActVolume:
+			last.Delta += a.Delta
+			return true
+		case ActSetVolume:
+			last.Value = clampPercent(last.Value + a.Delta)
+			return true
+		}
+	case ActSetVolume:
+		if last.Kind == ActVolume || last.Kind == ActSetVolume {
+			*last = a
+			return true
+		}
+	case ActToggleShuffle, ActToggleAutoplay:
+		if last.Kind == a.Kind {
+			s.dropLast(1)
+			return true
+		}
+	case ActCycleRepeat:
+		if len(p) >= 2 && last.Kind == ActCycleRepeat && p[len(p)-2].Kind == ActCycleRepeat {
+			s.dropLast(2)
+			return true
+		}
+	case ActSeek:
+		if last.Kind == ActSeek {
+			*last = a
+			return true
+		}
+	}
+	return false
+}
+
+func clampPercent(p int) int { return max(0, min(100, p)) }
 
 func (s *Service) begin(a Action, run func(context.Context) (int, error)) tea.Cmd {
 	s.gen.Add(1)
@@ -68,7 +124,7 @@ func (s *Service) onLane(m laneMsg) svc.Out {
 	name := m.act.Kind.String()
 	if m.err != nil {
 		s.lane.failed = true
-		evs = append(evs, event.ControlFailed{Action: name, Err: m.err})
+		evs = append(evs, event.ControlFailed{Action: name, Err: m.err, Backend: s.info.Name})
 	} else {
 		evs = append(evs, event.ControlDone{Action: name, Ref: m.act.Req.Item})
 		if m.act.Kind == ActVolume || m.act.Kind == ActSetVolume {
@@ -84,7 +140,7 @@ func (s *Service) onLane(m laneMsg) svc.Out {
 		if run := s.runner(a); run != nil {
 			return svc.Out{Cmd: s.begin(a, run), Events: evs}
 		}
-		evs = append(evs, event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported})
+		evs = append(evs, event.ControlFailed{Action: a.Kind.String(), Err: backend.ErrUnsupported, Backend: s.info.Name})
 	}
 	refresh, queue := s.lane.refresh, s.lane.queue
 	if s.lane.failed {

@@ -13,6 +13,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if !m.stateLoaded {
 		return m, nil
 	}
+	m.play.NoteInput()
 	switch m.state {
 	case StateNormal:
 		key := msg.String()
@@ -218,10 +219,10 @@ func (m Model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 		case "r":
 			if m.rightPanelMode == RightPanelLyrics {
-				cmd := tea.Batch(m.startRequests(), m.refreshLyrics())
+				cmd := tea.Batch(m.refreshAll(), m.refreshLyrics())
 				return m, cmd
 			}
-			cmd := m.startRequests()
+			cmd := m.refreshAll()
 			return m, cmd
 		case "n", "p":
 			act := playback.Action{Kind: playback.ActNext}
@@ -254,16 +255,17 @@ func (m Model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.lyricsErr = ""
 				l := m.layoutInfo()
 				m.ensureUpNextViewport(upNextVisibleItems(l.rightQueueHeight))
-				return m, nil
+				return m, m.syncVisibility()
 			}
 
 			m.rightPanelMode = RightPanelLyrics
 			m.lyricsFollow = true
+			vis := m.syncVisibility()
 			if m.lyricsTrackID == m.trackID && (m.lyricsText != "" || m.inFlight["lyrics"]) {
-				return m, m.startKaraokeTick()
+				return m, tea.Batch(vis, m.startKaraokeTick())
 			}
 			cmd := m.refreshLyrics()
-			return m, cmd
+			return m, tea.Batch(vis, cmd)
 		case "esc":
 			if m.catalogDetailActive {
 				m.closeCatalogDetail()

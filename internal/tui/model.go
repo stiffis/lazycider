@@ -54,6 +54,8 @@ type searchSection struct {
 	Songs    []centerSongRow
 }
 
+const laneCap = 16
+
 const (
 	StateNormal State = iota
 	StateCommand
@@ -226,7 +228,7 @@ func NewModelWithClient(client *cider.Client) Model {
 		upNextTop:             0,
 		statusError:           client.Warning(),
 		facets:                &facets,
-		play:                  playback.New(adapter, playback.Options{Profile: playback.V1(), Clock: clock.Real{}}),
+		play:                  playback.New(adapter, playback.Options{Profile: playback.Normal(), Clock: clock.Real{}, LaneCap: laneCap}),
 	}
 }
 

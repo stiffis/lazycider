@@ -574,15 +574,6 @@ func TestControlsExecuteInOrderAndVolumeUsesActualValue(t *testing.T) {
 	}
 }
 
-func TestSupersededPollTimerDoesNotStartRequest(t *testing.T) {
-	m := readyModel()
-	m.requests["playback"] = 3
-	_, cmd := m.Update(requestTickMsg{key: "playback", revision: 2})
-	if cmd != nil {
-		t.Fatal("obsolete timer started another polling loop")
-	}
-}
-
 func TestQuitBeforeLoadPreservesDisk(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	savePersistedState(persistedState{ActivePlaylistID: "keep"})
@@ -641,9 +632,6 @@ func TestFailureOfControlRestartsPolling(t *testing.T) {
 	}
 	if !strings.HasPrefix(m.statusError, "Playback: ") {
 		t.Fatalf("failure was not reported: %q", m.statusError)
-	}
-	if !m.inFlight["cover"] {
-		t.Fatal("cover polling was not restarted")
 	}
 	if restart == nil {
 		t.Fatal("playback polling was not restarted")
@@ -724,4 +712,80 @@ func TestStateSaveFailureIsVisibleAndDoesNotQuit(t *testing.T) {
 	if cmd != nil || next.(Model).stateError == "" || next.(Model).state != StateNormal {
 		t.Fatal("failed save silently quit")
 	}
+}
+
+func TestRES06_LegacyTimestampOnlyLyricsFetchedOnce(t *testing.T) {
+	m := readyModel()
+	m.rightPanelMode = RightPanelLyrics
+	m.trackID = "song"
+	m.applyPlayback(playbackLoadedMsg{trackID: "song", track: "T", valid: true})
+	if m.requests["lyrics"] != 1 {
+		t.Fatalf("first status for a new lyrics panel made %d lyrics requests, want 1", m.requests["lyrics"])
+	}
+	next, _ := m.Update(requestResultMsg{key: "lyrics", revision: m.requests["lyrics"], msg: lyricsLoadedMsg{trackID: "song", document: music.ParseLyrics("[00:01.00]\n[00:02.00]\n", "test")}})
+	m = next.(Model)
+	if m.lyricsText != "" {
+		t.Fatalf("fixture is not timestamp-only: %q", m.lyricsText)
+	}
+	for range 60 {
+		m.applyPlayback(playbackLoadedMsg{trackID: "song", track: "T", valid: true})
+	}
+	if m.requests["lyrics"] != 1 || m.inFlight["lyrics"] {
+		t.Fatalf("timestamp-only lyrics were refetched: %d requests", m.requests["lyrics"])
+	}
+}
+
+func TestRES14_LegacyPlaylistCacheKeepsOnlyTheActivePlaylist(t *testing.T) {
+	m := readyModel()
+	for i := range 12 {
+		id := fmt.Sprintf("p.%d", i)
+		m.activePlaylistID = id
+		next, _ := m.Update(playlistTracksLoadedMsg{id: id, songs: []centerSongRow{{ID: id + ".1", Kind: "library-songs"}}})
+		m = next.(Model)
+	}
+	if len(m.playlistCache) != 1 || len(m.playlistCache["p.11"]) != 1 {
+		t.Fatalf("playlist cache holds %d playlists, want only the active one", len(m.playlistCache))
+	}
+}
+
+func TestLegacyCoverFollowsTrackChangesWithoutPolling(t *testing.T) {
+	var paths []string
+	mockHTTP(t, func(r *http.Request) (*http.Response, error) {
+		paths = append(paths, r.URL.Path)
+		return jsonReply(`{}`), nil
+	})
+	m := readyModel()
+	if cmd := m.refreshCover(); cmd != nil {
+		cmd()
+	}
+	for _, p := range paths {
+		if strings.Contains(p, "now-playing") {
+			t.Fatalf("the cover made its own status request: %v", paths)
+		}
+	}
+}
+
+func TestRES07_LegacyRefreshIgnoredWhileInFlight(t *testing.T) {
+	m := readyModel()
+	next, _ := m.Update(key("r"))
+	m = next.(Model)
+	if m.requests["playlists"] != 1 || !m.inFlight["playlists"] {
+		t.Fatalf("first refresh made %d playlist requests", m.requests["playlists"])
+	}
+	for range 5 {
+		next, _ = m.Update(key("r"))
+		m = next.(Model)
+	}
+	if m.requests["playlists"] != 1 {
+		t.Fatalf("refresh while in flight restarted the playlists request %d times", m.requests["playlists"])
+	}
+}
+
+func SetPlaybackProfileForTest(tm tea.Model, p playback.Profile) (tea.Model, tea.Cmd, bool) {
+	m, ok := tm.(Model)
+	if !ok {
+		return tm, nil, false
+	}
+	cmd := m.playbackOut(m.play.SetProfile(p))
+	return m, cmd, true
 }

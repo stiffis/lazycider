@@ -2,7 +2,6 @@ package tui
 
 import (
 	"strings"
-	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stiffis/lazycider/internal/event"
@@ -35,7 +34,7 @@ func (m *Model) invalidate(keys ...string) {
 }
 
 func (m *Model) refreshCover() tea.Cmd {
-	return m.request("cover", fetchCoverCmd(m.facets.Player, m.coverURL, m.coverArt))
+	return m.request("cover", fetchCoverCmd(m.play.Status().Track, m.coverURL, m.coverArt))
 }
 
 func (m *Model) refreshLyrics() tea.Cmd {
@@ -47,22 +46,23 @@ func (m *Model) refreshLyrics() tea.Cmd {
 }
 
 func (m *Model) startRequests() tea.Cmd {
-	return tea.Batch(m.playbackOut(m.play.Start()), m.refreshCover(), m.request("playlists", fetchPlaylistsCmd(m.facets.Library)))
+	return tea.Batch(m.playbackOut(m.play.Start()), m.request("playlists", fetchPlaylistsCmd(m.facets.Library)))
 }
 
-type requestTickMsg struct {
-	key      string
-	revision uint64
-}
-
-func pollTick(key string, revision uint64) tea.Cmd {
-	if key != "cover" {
-		return nil
+func (m *Model) refreshAll() tea.Cmd {
+	cmd := m.playbackOut(m.play.Refresh())
+	if m.inFlight["playlists"] {
+		return cmd
 	}
-	return tea.Tick(coverPollInterval, func(time.Time) tea.Msg { return requestTickMsg{key, revision} })
+	return tea.Batch(cmd, m.request("playlists", fetchPlaylistsCmd(m.facets.Library)))
 }
 
 func (m *Model) do(a playback.Action) tea.Cmd { return m.playbackOut(m.play.Do(a)) }
+
+func (m *Model) syncVisibility() tea.Cmd {
+	lyrics := m.rightPanelMode == RightPanelLyrics
+	return m.playbackOut(m.play.SetVisibility(playback.Visibility{Queue: !lyrics, Lyrics: lyrics, TermFocus: true}))
+}
 
 func (m *Model) playbackOut(out svc.Out) tea.Cmd {
 	cmds := []tea.Cmd{out.Cmd}
@@ -73,6 +73,9 @@ func (m *Model) playbackOut(out svc.Out) tea.Cmd {
 			if !applied {
 				applied = true
 				cmds = append(cmds, m.applyPlayback(playbackLoaded(m.play.Status())))
+			}
+			if art := strings.TrimSpace(e.Track.Art.URL); !m.inFlight["cover"] && (m.coverArt == nil || m.coverURL != art) {
+				cmds = append(cmds, m.refreshCover())
 			}
 		case event.PlaybackChanged:
 			if e.Changed&^(music.FieldVolume|music.FieldAutoplay) == 0 {
@@ -93,11 +96,6 @@ func (m *Model) playbackOut(out svc.Out) tea.Cmd {
 			m.statusError = "Playback: " + e.Err.Error()
 		case event.LaneChanged:
 			m.controlBusy = e.Busy
-			if e.Busy {
-				m.invalidate("cover")
-			} else {
-				cmds = append(cmds, m.refreshCover())
-			}
 		}
 	}
 	return tea.Batch(cmds...)

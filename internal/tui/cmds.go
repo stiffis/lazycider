@@ -16,8 +16,6 @@ import (
 	"github.com/stiffis/lazycider/internal/music"
 )
 
-const coverPollInterval = 6 * time.Second
-
 var (
 	errMissingID      = errors.New("missing id")
 	errMissingItemID  = errors.New("missing item id")
@@ -113,13 +111,9 @@ func legacyTracks(ts []music.Track) []music.LegacyTrack {
 	return out
 }
 
-func fetchCoverCmd(p backend.Player, knownURL string, knownArt *artwork.Display) tea.Cmd {
+func fetchCoverCmd(t music.Track, knownURL string, knownArt *artwork.Display) tea.Cmd {
 	return func() tea.Msg {
-		st, err := p.Status(context.Background(), backend.StatusRequest{Want: music.FieldTrack})
-		if err != nil {
-			return coverLoadedMsg{err: err}
-		}
-		trackID, artURL := st.Track.Ref.ID, st.Track.Art.URL
+		trackID, artURL := t.Ref.ID, t.Art.URL
 
 		if strings.TrimSpace(artURL) == "" {
 			return coverLoadedMsg{trackID: trackID}
@@ -144,9 +138,9 @@ func fetchCoverCmd(p backend.Player, knownURL string, knownArt *artwork.Display)
 			coverW:    w,
 			coverH:    h,
 			trackID:   trackID,
-			track:     st.Track.Title,
-			artist:    st.Track.Artist,
-			album:     st.Track.Album,
+			track:     t.Title,
+			artist:    t.Artist,
+			album:     t.Album,
 		}
 	}
 }

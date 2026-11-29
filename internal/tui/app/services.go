@@ -19,5 +19,6 @@ func (a *App) wireServices() {
 	sub(event.KindContextChanged, svc.Persist)
 	sub(event.KindPinsChanged, svc.Persist)
 	sub(event.KindLyricsProvidersChanged, svc.Lyrics)
+	sub(event.KindConnectionChanged, svc.Lyrics)
 	sub(event.KindBackendSwapped, svc.Playback, svc.Library, svc.Catalog, svc.Lyrics, svc.Art)
 }
