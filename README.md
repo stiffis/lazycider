@@ -1,162 +1,71 @@
 # lazycider
 
-Terminal UI client for Cider (Apple Music) built with Go and Bubble Tea.
+A terminal music client for Cider and MPD, built with Go and Bubble Tea. Use Cider for Apple Music or MPD for a local music library.
 
-[![Repository](https://img.shields.io/badge/repository-github-181717?logo=github)](https://github.com/stiffis/lazycider)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go)](https://go.dev/)
-[![Bubble Tea](https://img.shields.io/badge/Bubble%20Tea-TUI-ffb86c)](https://github.com/charmbracelet/bubbletea)
-[![Lip Gloss](https://img.shields.io/badge/Lip%20Gloss-styling-8be9fd)](https://github.com/charmbracelet/lipgloss)
-[![Kitty](https://img.shields.io/badge/Kitty-inline%20art-7aa2f7)](https://sw.kovidgoyal.net/kitty/)
+## Install
 
-## Screenshots
+Requires Go 1.25 or newer and a terminal of at least 60 columns × 12 rows.
 
-![Playlist and playback view](assets/main.png)
-
-| Lyrics fallback | Synchronized karaoke |
-| :---: | :---: |
-| ![Lyrics fallback view](assets/lyrics.png) | ![Synchronized karaoke view](assets/karaoke.png) |
-
-## Features
-
-- Three-pane layout (left navigation, center content, right now-playing/lyrics)
-- Cider-inspired playlist header and compact playback controls
-- Gruvbox-aware colors inherited from the terminal's ANSI palette
-- Cider integration for playback, queue, playlists, volume, shuffle, repeat, autoplay
-- Search mode (`Ctrl+s`) with grouped modules (`Songs`, `Artists`, `Albums`, `Playlists`)
-- Navigable artist, album and catalog-playlist pages with artwork and playable songs
-- Collapsible modules in search results (`h`/`l` or `Enter` on module headers)
-- Lyrics view with provider fallback chain:
-  1. Cider local API
-  2. LRCLIB
-  3. lyrics.ovh
-- Karaoke-style line following when synchronized lyrics are available
-- Cover and playlist artwork in Kitty, with a full-color block fallback in other terminals
-- Local state persistence in `~/.config/lazycider/state.json`
-
-## Requirements
-
-- Go 1.25+
-- Running Cider client with RPC enabled (compatibility target: paid Cider 3.1.8)
-- Terminal of at least 60 columns × 12 rows
-
-Kitty 0.28+ provides native inline artwork. Other terminals use a color-cell rendering automatically; set `LAZYCIDER_ARTWORK=blocks` to force that fallback.
-
-## Configuration
-
-Environment variables:
-
-- `CIDER_API_BASE` (default: `http://localhost:10767`)
-- `CIDER_API_TOKEN` (required if Cider RPC auth is enabled; sent as `apptoken`)
-- `CIDER_API_TOKEN_HEADER` (default: `apptoken`; set to `apitoken` only if your installation explicitly requires that older header)
-- `CIDER_STOREFRONT` (default: `us`, used for catalog search)
-
-## Cider compatibility
-
-The RPC contract was checked against the installed Linux build of **Cider 3.1.8** and the [official client RPC documentation](https://github.com/ciderapp/docs/blob/main/docs/1.client/rpc.md). This targets the purchased client; it does not claim compatibility with every Cider release or the discontinued 1.x API.
-
-Generate an application token in Cider's external application access settings and provide it through `CIDER_API_TOKEN`. Authentication uses `apptoken`, and volume writes use a JSON number between 0 and 1. Unit tests simulate these contracts. Opt-in live checks exercise a running instance; authentication settings and API behavior can still vary by release.
-
-`n` / `p`, shuffle, repeat and autoplay use Cider's playback queue. Browsing search results or another playlist does not replace that queue. Enter plays the selected song; it does not enqueue every row of the visible list.
-
-## Build and Run
-
-```bash
-go mod tidy
-go build ./...
-go run ./cmd/lazycider
+```sh
+go install github.com/stiffis/lazycider/cmd/lazycider@latest
 ```
 
-## Keybindings
+From a checkout, run `./install.sh`. It installs to `~/.local/bin` by default. Set `INSTALL_DIR` to select a different destination. For an existing system-wide install, `sudo chown root:root /usr/local/bin/lazycider` restores root ownership.
 
-### Global
+## Connect a player
 
-- `Ctrl+c`: save state and quit from any input mode
-- `:`: command mode (`:q` saves state and quits)
+### Cider
 
-### Focus
+Enable the RPC API in Cider and generate an application token if authentication is required. Start `lazycider` with the token in `CIDER_API_TOKEN` or place the token in a private file and set `CIDER_API_TOKEN_FILE` to its absolute path. The default API address is `http://localhost:10767`. Use `CIDER_API_BASE` for a different address and `CIDER_API_TOKEN_HEADER=apitoken` if your server requires that header. Storefront discovery defaults to `auto`. Set `CIDER_STOREFRONT` to a two-letter code to override it. [Cider RPC API](https://github.com/ciderapp/docs/blob/main/docs/1.client/rpc.md)
 
-- `Ctrl+h` / `Ctrl+k`: move focus left
-- `Ctrl+l` / `Ctrl+j`: move focus right
+### MPD
 
-When search is active, focus order is:
+Point MPD at your local music directory and update its database. Start lazycider with MPD selected:
 
-`left -> center results -> center detail -> right`
-
-### Navigation
-
-- `j` / `k` (or arrows): move selection/scroll in focused panel
-- `gg`: jump to top
-- `G`: jump to bottom
-
-### Playback
-
-- `Enter` or `l` on `PLAY`: play the complete open playlist
-- `Enter` on a song row: play selected track
-- `Space`: play/pause
-- `n` / `p`: next/previous
-- `+` / `-`: volume up/down
-- `s`: toggle shuffle
-- `e`: toggle repeat
-- `a`: toggle autoplay
-
-### Right Panel
-
-- `y`: toggle queue/lyrics subpanel
-- `j` / `k`: scroll lyrics manually
-- `f`: resume automatic lyric following
-- `r`: refresh playback, artwork, queue and playlists (also lyrics when visible)
-
-### Search
-
-- `Ctrl+s`: open search input (top-left bar)
-- `Enter` in search mode: execute query
-- `Esc` in search mode: cancel
-- `h` / `l` in center results: collapse/expand result modules
-- `Enter` or `l` on an artist, album or playlist result: open its artwork, metadata and songs
-- `j` / `k` and `Enter` inside that page: select and play a song
-- `h` or `Esc`: return to the search results at the previous selection
-
-## Security Notes
-
-- State is loaded before network requests start, and saved with atomic replacement and restrictive permissions (`0700` directory, `0600` file). Unreadable or unsupported state is preserved rather than overwritten.
-- Authenticated API redirects are restricted to the original origin; API response bodies are limited to 8 MiB.
-- Text from Cider, lyrics providers and saved state is stripped of control, format and private-use characters before it is shown; tests feed hostile strings through every view.
-- Artwork downloads are restricted to `http/https`, limited to 20 MiB and 25 million pixels, and cached privately in the OS user cache directory (`~/.cache/lazycider/artwork` on Linux).
-
-## Project Structure
-
-```text
-cmd/lazycider/        # entrypoint
-internal/cider/       # Cider API client (playback, library, lyrics, search)
-internal/tui/         # Bubble Tea model/update/view logic
-internal/artwork/     # cover cache/downloader
-internal/term/kitty/  # kitty image rendering helpers
-internal/music/       # shared domain types
+```sh
+LAZYCIDER_BACKEND=mpd MPD_HOST=/path/to/mpd/socket lazycider
 ```
+
+You can also use a loopback `host:port` or leave `MPD_HOST` unset for socket discovery. Set the MPD music directory in Settings to read `.lrc` sidecars alongside tracks. MPD owns the library and queue. Lazycider sends playback commands over the MPD protocol. [MPD protocol documentation](https://mpd.readthedocs.io/en/stable/protocol.html)
+
+## Use the interface
+
+| Key | Action |
+| --- | --- |
+| `j` / `k`, `gg` / `G` | Move or jump within the focused pane |
+| `Ctrl+w h/j/k/l` | Focus a neighboring pane |
+| `Enter` | Open the selection or play a track |
+| `Space`, `>` / `<` | Play/pause, next/previous |
+| `g/` | Search the catalog or library |
+| `/` / `?`, `n` / `N` | Search within a pane and move between matches |
+| `gl` / `gq` | Lyrics or Up Next |
+| `Ctrl+o` / `Ctrl+i` | Back or forward in page history |
+| `gs` or `:settings` | Open Settings |
+| `g?` or `F1` | Show available shortcuts |
+| `Ctrl+c` | Save and quit |
+
+The interface adapts its panels to terminal width and backend capabilities. Kitty graphics can display inline artwork. Other terminals can use colored blocks. See the [generated keyboard reference](docs/keybindings.md) for pane-specific shortcuts.
+
+## Settings and privacy
+
+Settings can change the `system`, `dark`, or `light` theme, palette, English or Spanish language, artwork mode, polling profile, layout, and lyrics providers. Environment variables override saved settings, which override defaults. Common overrides are `LAZYCIDER_THEME`, `LAZYCIDER_THEME_FAMILY`, `LAZYCIDER_LANG`, `LAZYCIDER_ARTWORK`, and `LAZYCIDER_POLLING`. Settings displays the source of each effective value. Configuration and session state live under `$XDG_CONFIG_HOME/lazycider`, normally `~/.config/lazycider`.
+
+Cider can supply lyrics through its own API. When enabled, LRCLIB receives title, artist, album, and duration when available. lyrics.ovh receives artist and title. Disable either fallback in Settings. Remote lyrics default to off with MPD. Provider requests carry neither Cider credentials nor Apple Music item IDs.
+
+Authenticated Cider requests are bound to the configured origin. Artwork requests carry no Cider token. Downloads are limited to 20 MiB and PNG or JPEG images up to 2048 × 2048 pixels, with a lower pixel limit for 16-bit color. The disk cache stores downscaled thumbnails. Artwork loaded from `file://` stays in memory. State and settings use owner-only directories and atomic writes.
 
 ## Development
 
-```bash
-gofmt -w cmd internal
-go test -race ./...
+```sh
 go vet ./...
+go test -race ./...
 go build ./...
 ```
 
-Tests cover authentication, redirects, pagination, volume, lyrics, concurrent cache/state writes, stale responses, queue navigation, terminal bounds and exit behavior. GitHub Actions runs them on Go 1.25 and the current stable Go release. Tests use temporary directories and mocked HTTP; they do not require a running Cider instance or modify your music library.
+`cmd/lazycider` assembles the app. `internal/backend` defines capability interfaces for Cider and MPD. `internal/svc` runs requests, playback polling, and persistence. `internal/tui/app` routes input and composes views from `internal/tui/comp`. Theme, layout, text fitting, and the key resolver live under `internal/ui`.
 
-To repeat the live read checks with Cider open:
-
-```bash
-LAZYCIDER_LIVE_TEST=1 go test ./internal/cider -run TestLiveReadAPI -v -count=1
-```
-
-To also exercise playback and volume, set `LAZYCIDER_LIVE_CONTROLS=1` and run `TestLiveReversibleControls`. This may briefly play a library track when Cider is stopped with an empty queue; cleanup restores the volume and stops/clears only the queue created by the test. These checks are excluded from normal test runs.
-
-The Cider 3.x RPC bridge uses shared response channels. Requests from one lazycider client are serialized, writes get a short settling period, and GET responses with impossible types are retried. Playback writes are never automatically retried.
+Normal tests use isolated configuration and simulated backends. Run the optional Cider read check against an open instance with `LAZYCIDER_LIVE_TEST=1 go test ./internal/backend/cider -run TestLiveReadAPI -v -count=1`. The playback and volume checks also require `LAZYCIDER_LIVE_CONTROLS=1`.
 
 ## License
 
-This project is licensed under GNU GPL v3.0 (`GPL-3.0`).
-See `LICENSE` for details.
+GNU GPL v3.0. See [LICENSE](LICENSE).
