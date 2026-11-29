@@ -7,7 +7,6 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/stiffis/lazycider/internal/text"
-	uitext "github.com/stiffis/lazycider/internal/ui/text"
 )
 
 const (
@@ -347,42 +346,6 @@ func (m *Model) Update(msg tea.KeyMsg) Result {
 	return Result{}
 }
 
-func cells(rs []rune) int {
-	n := 0
-	for _, r := range rs {
-		n += uitext.Width(string(r))
-	}
-	return n
-}
-
 func (m *Model) View(w int) (string, int) {
 	return window(m.buf, m.cur, w, m.opts.Masked)
-}
-
-func Window(value string, cursor, w int, masked bool) (string, int) {
-	rs := []rune(value)
-	return window(rs, min(max(cursor, 0), len(rs)), w, masked)
-}
-
-func window(rs []rune, cur, w int, masked bool) (string, int) {
-	if w <= 0 {
-		return "", 0
-	}
-	if masked {
-		rs = []rune(strings.Repeat(string(maskRune), len(rs)))
-	}
-	start := 0
-	for start < cur && cells(rs[start:cur]) >= w {
-		start++
-	}
-	end, used := start, 0
-	for end < len(rs) {
-		cw := uitext.Width(string(rs[end]))
-		if used+cw > w {
-			break
-		}
-		used += cw
-		end++
-	}
-	return string(rs[start:end]), cells(rs[start:cur])
 }
