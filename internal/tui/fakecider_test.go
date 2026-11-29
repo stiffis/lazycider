@@ -120,6 +120,9 @@ func (f *fakeCider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodGet && path == "/api/v1/playback/autoplay":
 		f.count("GET " + path)
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "value": true})
+	case r.Method == http.MethodGet && (path == "/api/v1/playback/shuffle-mode" || path == "/api/v1/playback/repeat-mode"):
+		f.count("GET " + path)
+		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "value": 0})
 	case r.Method == http.MethodGet && path == "/api/v1/playback/volume":
 		f.count("GET " + path)
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "volume": 0.65})

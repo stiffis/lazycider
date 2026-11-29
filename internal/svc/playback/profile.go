@@ -62,7 +62,7 @@ func Normal() Profile {
 		Name:         ProfileNormal,
 		Playing:      time.Second,
 		Paused:       3 * time.Second,
-		Stopped:      5 * time.Second,
+		Stopped:      10 * time.Second,
 		Stretch:      2 * time.Second,
 		StretchPause: 5 * time.Second,
 		StretchAfter: 30,

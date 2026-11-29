@@ -99,7 +99,7 @@ func TestSynctestCadencePerProfile(t *testing.T) {
 	}{
 		{"normal/playing", Normal, "playing", 44, 46},
 		{"normal/paused", Normal, "paused", 19, 21},
-		{"normal/stopped", Normal, "stopped", 11, 13},
+		{"normal/stopped", Normal, "stopped", 5, 7},
 		{"saver/playing", Saver, "playing", 19, 21},
 		{"saver/paused", Saver, "paused", 5, 7},
 		{"saver/stopped", Saver, "stopped", 3, 5},

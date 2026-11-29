@@ -302,9 +302,9 @@ func TestHiddenQueueIsNotFetched(t *testing.T) {
 	}
 }
 
-func TestProfilesTakeTheArchitectureValues(t *testing.T) {
+func TestProfilesKeepTheirPollingAndFrameBudgets(t *testing.T) {
 	n, s := Normal(), Saver()
-	if n.Playing != time.Second || n.Paused != 3*time.Second || n.Stopped != 5*time.Second || n.Stretch != 2*time.Second || n.StretchPause != 5*time.Second || n.Slow != 10*time.Second || n.QueueVisible != 15*time.Second || n.FrameCap != 200*time.Millisecond || n.ProbeTimeout != 3*time.Second {
+	if n.Playing != time.Second || n.Paused != 3*time.Second || n.Stopped != 10*time.Second || n.Stretch != 2*time.Second || n.StretchPause != 5*time.Second || n.Slow != 10*time.Second || n.QueueVisible != 15*time.Second || n.FrameCap != 200*time.Millisecond || n.ProbeTimeout != 3*time.Second {
 		t.Fatalf("normal %+v", n)
 	}
 	if s.Playing != 3*time.Second || s.Paused != 10*time.Second || s.Stopped != 15*time.Second || s.Slow != 30*time.Second || s.QueueVisible != time.Minute || s.FrameCap != 500*time.Millisecond {
