@@ -2,20 +2,42 @@ package app
 
 import (
 	"strconv"
-	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/stiffis/lazycider/internal/i18n"
 	"github.com/stiffis/lazycider/internal/tui/comp"
+	"github.com/stiffis/lazycider/internal/tui/comp/statusline"
 	"github.com/stiffis/lazycider/internal/ui/layout"
 	"github.com/stiffis/lazycider/internal/ui/memo"
 	"github.com/stiffis/lazycider/internal/ui/text"
 	"github.com/stiffis/lazycider/internal/ui/theme"
 )
 
-func (a *App) quitCmd() tea.Cmd { return tea.Quit }
+const clearDelay = 30 * time.Millisecond
+
+type clearTickMsg struct{}
+
+func clearTick(time.Time) tea.Msg { return clearTickMsg{} }
+
+func (a *App) startClear(once bool) {
+	if a.env.Img == nil {
+		return
+	}
+	a.clock.clearing, a.clock.clearOnce = a.env.Img.Clear(), once
+	a.frame.Reset()
+}
+
+func (a *App) quitCmd() tea.Cmd {
+	a.startClear(false)
+	return tea.Sequence(tea.Tick(clearDelay, clearTick), tea.Quit)
+}
+
+func (a *App) suspendCmd() tea.Cmd {
+	a.startClear(true)
+	return tea.Sequence(tea.Tick(clearDelay, clearTick), tea.Suspend)
+}
 
 func (a *App) box(r layout.Region) comp.Box {
 	rc := a.lay.Rects[r]
@@ -58,8 +80,20 @@ func (a *App) frameKey() memo.FrameKey {
 	k[i] = a.env.Rev
 	k[i+1] = a.lay.Rev
 	k[i+2] = uint64(a.mode)
+	if a.clock.clearing != "" {
+		k[i+2] |= 1 << 8
+	}
 	k[i+3] = uint64(a.size.W)<<32 | uint64(uint32(a.size.H))
 	return k
+}
+
+func (a *App) shared() layout.Region {
+	if a.lay.MergedStatus {
+		if sl, ok := a.comps[layout.RegStatusline].(*statusline.Model); ok && sl.Active() {
+			return layout.RegStatusline
+		}
+	}
+	return layout.RegBottombar
 }
 
 func (a *App) compose() string {
@@ -73,23 +107,29 @@ func (a *App) compose() string {
 	if s, ok := a.frame.Get(key); ok {
 		return s
 	}
-	buf := a.frame.Buffer()
-	if a.lay.TooSmall() {
-		msg := a.env.Text.T(i18n.CoreTerminalTooSmall) + " · " + strconv.Itoa(a.size.W) + "x" + strconv.Itoa(a.size.H)
-		buf = text.AppendFit(buf, msg, a.size.W)
-		return a.frame.Put(key, buf)
+	buf := append(a.frame.Buffer(), a.clock.clearing...)
+	if a.clock.clearOnce {
+		a.clock.clearing, a.clock.clearOnce = "", false
 	}
+	if a.lay.TooSmall() {
+		return a.frame.Put(key, a.appendTooSmall(buf))
+	}
+	shared := a.shared()
 	for _, row := range a.lay.Rows {
 		for _, seg := range row.Segs {
 			if seg.Div {
 				buf = a.appendDivider(buf, seg.Glyph, seg.Line)
 				continue
 			}
-			ls := a.lines(seg.Region)
+			r := seg.Region
+			if r == layout.RegBottombar {
+				r = shared
+			}
+			ls := a.lines(r)
 			if seg.Line < len(ls) {
 				buf = append(buf, ls[seg.Line]...)
 			} else {
-				buf = append(buf, text.Pad("", a.lay.Rects[seg.Region].W)...)
+				buf = text.AppendFit(buf, "", a.lay.Rects[r].W)
 			}
 		}
 		if !row.Last {
@@ -99,17 +139,83 @@ func (a *App) compose() string {
 	return a.frame.Put(key, buf)
 }
 
-func (a *App) appendDivider(buf []byte, g uint8, n int) []byte {
-	if n <= 1 {
-		return append(buf, a.env.Theme.Divider(g)...)
+func (a *App) appendTooSmall(buf []byte) []byte {
+	w, h := a.size.W, a.size.H
+	t := a.env.Text
+	need := strconv.Itoa(layout.MinW) + "×" + strconv.Itoa(layout.MinH)
+	now := strconv.Itoa(w) + "×" + strconv.Itoa(h)
+	msgs := []struct {
+		s    string
+		role theme.Role
+	}{
+		{t.T(i18n.CoreTerminalTooSmall), theme.TextStrong},
+		{t.F(i18n.ChromeTooSmallNeeds, need, now), theme.TextMuted},
+		{t.T(i18n.ChromeQuitHint), theme.KeyHint},
 	}
-	return a.env.Theme.AppendPaint(buf, theme.Divider, strings.Repeat(ansi.Strip(a.env.Theme.Divider(g)), n))
+	step := 2
+	if h < 2*len(msgs)-1 {
+		step = 1
+	}
+	n := min(len(msgs), (h+step-1)/step)
+	top := (h - (n-1)*step) / 2
+	for y := 0; y < h; y++ {
+		if y > 0 {
+			buf = append(buf, '\n')
+		}
+		at := y - top
+		if at < 0 || at%step != 0 || at/step >= n {
+			buf = text.AppendFit(buf, "", w)
+			continue
+		}
+		m := msgs[at/step]
+		mw := min(text.Width(m.s), w)
+		left := (w - mw) / 2
+		buf = text.AppendFit(buf, "", left)
+		buf = a.env.Theme.AppendPaint(buf, m.role, text.Fit(m.s, mw))
+		buf = text.AppendFit(buf, "", w-left-mw)
+	}
+	return buf
+}
+
+func (a *App) dividerRole(g uint8) (theme.Role, string) {
+	switch g {
+	case layout.GlyphFocusRule:
+		return theme.FocusMark, "━"
+	case layout.GlyphFocusEdge:
+		return theme.FocusMark, "┃"
+	case theme.GlyphHorizontal:
+		return theme.Divider, "─"
+	}
+	return theme.Divider, ""
+}
+
+func (a *App) appendDivider(buf []byte, g uint8, n int) []byte {
+	role, glyph := a.dividerRole(g)
+	if glyph == "" {
+		for i := 0; i < max(n, 1); i++ {
+			buf = append(buf, a.env.Theme.Divider(g)...)
+		}
+		return buf
+	}
+	open := a.env.Theme.Open(role)
+	buf = append(buf, open...)
+	for i := 0; i < n; i++ {
+		buf = append(buf, glyph...)
+	}
+	if open != "" {
+		buf = append(buf, "\x1b[0m"...)
+	}
+	return buf
 }
 
 func (a *App) verify() {
+	shared := a.shared()
 	for r := layout.Region(0); r < layout.RegionCount; r++ {
 		c := a.comps[r]
 		if c == nil || !a.lay.Visible(r) {
+			continue
+		}
+		if a.lay.MergedStatus && (r == layout.RegBottombar || r == layout.RegStatusline) && r != shared {
 			continue
 		}
 		cached := a.lines(r)

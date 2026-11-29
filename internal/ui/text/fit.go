@@ -8,7 +8,10 @@ import (
 	core "github.com/stiffis/lazycider/internal/text"
 )
 
-const ellipsis = "…"
+const (
+	ellipsis = "…"
+	spaces   = "                                                                                                                                "
+)
 
 func ascii(s string) bool {
 	for i := 0; i < len(s); i++ {
@@ -34,7 +37,13 @@ func cut(s string, w int) string {
 	return s
 }
 
-func clean(s string, w int) string { return core.Sanitize(cut(s, w)) }
+func clean(s string, w int) string {
+	s = cut(s, w)
+	if ascii(s) {
+		return s
+	}
+	return core.Sanitize(s)
+}
 
 func measure(s string) int {
 	if ascii(s) {
@@ -43,28 +52,89 @@ func measure(s string) int {
 	return ansi.StringWidth(s)
 }
 
-func truncate(s string, w int) string {
-	if measure(s) <= w {
-		return s
+func appendSpaces(dst []byte, n int) []byte {
+	for n > 0 {
+		k := min(n, len(spaces))
+		dst = append(dst, spaces[:k]...)
+		n -= k
 	}
+	return dst
+}
+
+func repeatSpaces(n int) string {
+	if n <= len(spaces) {
+		return spaces[:n]
+	}
+	return strings.Repeat(" ", n)
+}
+
+func truncate(s string, w int) string {
 	if ascii(s) {
+		if len(s) <= w {
+			return s
+		}
 		return s[:w-1] + ellipsis
 	}
+	if ansi.StringWidth(s) <= w {
+		return s
+	}
 	out := ansi.Truncate(s, w, ellipsis)
-	if gap := w - measure(out); gap > 0 {
-		out += strings.Repeat(" ", gap)
+	if gap := w - ansi.StringWidth(out); gap > 0 {
+		out += repeatSpaces(gap)
 	}
 	return out
 }
 
 func pad(s string, w int) string {
 	if n := measure(s); n < w {
-		return s + strings.Repeat(" ", w-n)
+		return s + repeatSpaces(w-n)
 	}
 	return s
 }
 
-func width(s string) int { return measure(core.Sanitize(s)) }
+func width(s string) int {
+	if ascii(s) {
+		return len(s)
+	}
+	n := 0
+	for s != "" {
+		i := strings.IndexByte(s, 0x1b)
+		if i < 0 {
+			return n + measureClean(s)
+		}
+		n += measureClean(s[:i])
+		s = s[i:]
+		if j := sgrLen(s); j > 0 {
+			s = s[j:]
+			continue
+		}
+		s = s[1:]
+	}
+	return n
+}
+
+func measureClean(s string) int {
+	if ascii(s) {
+		return len(s)
+	}
+	return ansi.StringWidth(core.Sanitize(s))
+}
+
+func sgrLen(s string) int {
+	if len(s) < 3 || s[1] != '[' {
+		return 0
+	}
+	for j := 2; j < len(s); j++ {
+		switch c := s[j]; {
+		case c >= '0' && c <= '9', c == ';', c == ':':
+		case c == 'm':
+			return j + 1
+		default:
+			return 0
+		}
+	}
+	return 0
+}
 
 func truncateTo(s string, w int) string {
 	if w <= 0 {
@@ -77,6 +147,9 @@ func padTo(s string, w int) string {
 	if w <= 0 {
 		return ""
 	}
+	if len(s) == w && ascii(s) {
+		return s
+	}
 	return pad(truncate(clean(s, w), w), w)
 }
 
@@ -86,12 +159,22 @@ func appendFit(dst []byte, s string, w int) []byte {
 	if w <= 0 {
 		return dst
 	}
-	if len(s) <= w && ascii(s) {
-		dst = append(dst, s...)
-		for i := len(s); i < w; i++ {
-			dst = append(dst, ' ')
+	if ascii(s) {
+		if len(s) <= w {
+			return appendSpaces(append(dst, s...), w-len(s))
 		}
-		return dst
+		return append(append(dst, s[:w-1]...), ellipsis...)
 	}
 	return append(dst, fit(s, w)...)
+}
+
+func appendFitRight(dst []byte, s string, w int) []byte {
+	if w <= 0 {
+		return dst
+	}
+	if ascii(s) && len(s) <= w {
+		return append(appendSpaces(dst, w-len(s)), s...)
+	}
+	t := truncate(clean(s, w), w)
+	return append(appendSpaces(dst, w-measure(t)), t...)
 }

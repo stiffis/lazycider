@@ -2,8 +2,8 @@ package image
 
 import (
 	"math"
-	"strings"
 
+	"github.com/stiffis/lazycider/internal/term/kitty"
 	"github.com/stiffis/lazycider/internal/term/probe"
 )
 
@@ -27,21 +27,7 @@ func detect(getenv func(string) string, m Mode, p probe.Result) Caps {
 	return c
 }
 
-func autoKitty(getenv func(string) string) bool {
-	if getenv == nil {
-		return false
-	}
-	term := getenv("TERM")
-	if getenv("ZELLIJ") != "" || getenv("TMUX") != "" || getenv("STY") != "" ||
-		strings.HasPrefix(term, "screen") || strings.HasPrefix(term, "tmux") {
-		return false
-	}
-	switch getenv("TERM_PROGRAM") {
-	case "kitty", "ghostty", "WezTerm":
-		return true
-	}
-	return term == "xterm-kitty"
-}
+func autoKitty(getenv func(string) string) bool { return kitty.Supported(getenv) }
 
 func cells(c Caps) (int, int) {
 	cw, ch := c.CellW, c.CellH
