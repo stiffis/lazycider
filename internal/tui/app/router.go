@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/stiffis/lazycider/internal/i18n"
 	"github.com/stiffis/lazycider/internal/intent"
 	"github.com/stiffis/lazycider/internal/tui/comp"
 	"github.com/stiffis/lazycider/internal/tui/pages"
@@ -22,12 +23,13 @@ type Router struct {
 	deps  pages.Deps
 	hist  []intent.Route
 	pos   int
+	alt   int
 	live  []livePage
 	tick  uint64
 }
 
 func newRouter(specs []pages.Spec, d pages.Deps) *Router {
-	r := &Router{specs: specs, deps: d, pos: -1}
+	r := &Router{specs: specs, deps: d, pos: -1, alt: -1}
 	r.Open(intent.Route{Page: intent.PageHome})
 	return r
 }
@@ -58,8 +60,10 @@ func (r *Router) Open(rt intent.Route) comp.Component {
 		return r.page(rt)
 	}
 	r.hist = append(r.hist[:r.pos+1], rt)
-	if len(r.hist) > historyCap {
-		r.hist = append(r.hist[:0], r.hist[len(r.hist)-historyCap:]...)
+	r.alt = r.pos
+	if over := len(r.hist) - historyCap; over > 0 {
+		r.hist = append(r.hist[:0], r.hist[over:]...)
+		r.alt -= over
 	}
 	r.pos = len(r.hist) - 1
 	return r.page(rt)
@@ -69,7 +73,7 @@ func (r *Router) Back(n int) (comp.Component, bool) {
 	if !r.CanBack() {
 		return nil, false
 	}
-	r.pos = max(r.pos-n, 0)
+	r.alt, r.pos = r.pos, max(r.pos-n, 0)
 	_, c := r.Current()
 	return c, true
 }
@@ -78,10 +82,21 @@ func (r *Router) Forward(n int) (comp.Component, bool) {
 	if !r.CanForward() {
 		return nil, false
 	}
-	r.pos = min(r.pos+n, len(r.hist)-1)
+	r.alt, r.pos = r.pos, min(r.pos+n, len(r.hist)-1)
 	_, c := r.Current()
 	return c, true
 }
+
+func (r *Router) Alternate() (comp.Component, bool) {
+	if r.alt < 0 || r.alt >= len(r.hist) || r.alt == r.pos {
+		return nil, false
+	}
+	r.alt, r.pos = r.pos, r.alt
+	_, c := r.Current()
+	return c, true
+}
+
+func (r *Router) Jumps() ([]intent.Route, int) { return r.hist, r.pos }
 
 func (r *Router) CanBack() bool { return r.pos > 0 }
 
@@ -112,4 +127,13 @@ func (r *Router) page(rt intent.Route) comp.Component {
 	}
 	r.live[old] = p
 	return p.c
+}
+
+func (r *Router) title(id intent.PageID) i18n.Key {
+	for _, s := range r.specs {
+		if s.ID == id {
+			return s.Title
+		}
+	}
+	return i18n.InputCtxGeneral
 }

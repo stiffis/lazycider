@@ -1,0 +1,100 @@
+=== frame 1: g? ===
+transport                                                                       
+                                                                                
+                                                                                
+  [90m╭─ [0m[91mHelp · General[0m[90m ─────────────────────────────────────────────────────────╮[0m  
+  [90m│[0m [1mCOMMANDS                                                                [0m [90m│[0m  
+  [90m│[0m [1m <C-c>      [0m save and quit                                               [90m│[0m  
+  [90m│[0m [1m :          [0m command line                                                [90m│[0m  
+  [90m│[0m [1m <Esc>      [0m cancel                                                      [90m│[0m  
+  [90m│[0m [1m <C-z>      [0m suspend                                                     [90m│[0m  
+  [90m│[0m [1m @: @@      [0m repeat the last command line                                [90m│[0m  
+  [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without saving                         [90m│[0m  
+  [90m│[0m [1m g?         [0m this help                                                   [90m│[0m  
+  [90m│[0m [1m <C-g>      [0m song and position                                           [90m│[0m  
+  [90m│[0m [1m q          [0m close or leave                                              [90m│[0m  
+  [90m│[0m [1mSEARCH                                                                  [0m [90m│[0m  
+  [90m│[0m [1m g/         [0m search the catalog                                          [90m│[0m  
+  [90m│[0m [1mPAGES                                                                   [0m [90m│[0m  
+  [90m│[0m [1m gl gq      [0m Lyrics / Up Next button                                     [90m│[0m  
+  [90m│[0m [1m <C-o> <Tab>[0m back / forward page                                         [90m│[0m  
+  [90m╰─ [0m[91m1/3 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────╯[0m  
+                                                                                
+                                                                                
+bottombar                                                                       
+statusline                                                                      
+=== frame 2: j ===
+transport                                                                       
+                                                                                
+                                                                                
+  [90m╭─ [0m[91mHelp · General[0m[90m ─────────────────────────────────────────────────────────╮[0m  
+  [90m│[0m [1m <C-c>      [0m save and quit                                               [90m│[0m  
+  [90m│[0m [1m :          [0m command line                                                [90m│[0m  
+  [90m│[0m [1m <Esc>      [0m cancel                                                      [90m│[0m  
+  [90m│[0m [1m <C-z>      [0m suspend                                                     [90m│[0m  
+  [90m│[0m [1m @: @@      [0m repeat the last command line                                [90m│[0m  
+  [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without saving                         [90m│[0m  
+  [90m│[0m [1m g?         [0m this help                                                   [90m│[0m  
+  [90m│[0m [1m <C-g>      [0m song and position                                           [90m│[0m  
+  [90m│[0m [1m q          [0m close or leave                                              [90m│[0m  
+  [90m│[0m [1mSEARCH                                                                  [0m [90m│[0m  
+  [90m│[0m [1m g/         [0m search the catalog                                          [90m│[0m  
+  [90m│[0m [1mPAGES                                                                   [0m [90m│[0m  
+  [90m│[0m [1m gl gq      [0m Lyrics / Up Next button                                     [90m│[0m  
+  [90m│[0m [1m <C-o> <Tab>[0m back / forward page                                         [90m│[0m  
+  [90m│[0m [1m <C-^>      [0m alternate page                                              [90m│[0m  
+  [90m╰─ [0m[91m1/3 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────╯[0m  
+                                                                                
+                                                                                
+bottombar                                                                       
+statusline                                                                      
+=== frame 3: G ===
+transport                                                                       
+                                                                                
+                                                                                
+  [90m╭─ [0m[91mHelp · General[0m[90m ─────────────────────────────────────────────────────────╮[0m  
+  [90m│[0m [1m <C-w>t     [0m top-left / bottom-right pane                                [90m│[0m  
+  [90m│[0m [1m <C-w>c     [0m hide this side pane                                         [90m│[0m  
+  [90m│[0m [1m <C-w>o     [0m content only (again restores)                               [90m│[0m  
+  [90m│[0m [1m <C-w><     [0m narrower / wider side pane                                  [90m│[0m  
+  [90m│[0m [1m <C-w>=     [0m reset the pane sizes                                        [90m│[0m  
+  [90m│[0m [1mPLAYBACK                                                                [0m [90m│[0m  
+  [90m│[0m [1m <Space>    [0m play / pause                                                [90m│[0m  
+  [90m│[0m [1m > <        [0m next / previous track                                       [90m│[0m  
+  [90m│[0m [1m + -        [0m volume +5 / -5                                              [90m│[0m  
+  [90m│[0m [1mTOGGLES                                                                 [0m [90m│[0m  
+  [90m│[0m [1m yos [os ]os[0m shuffle: toggle / on / off                                  [90m│[0m  
+  [90m│[0m [1m yor [or ]or[0m repeat: cycle / all / off                                   [90m│[0m  
+  [90m│[0m [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off                               [90m│[0m  
+  [90m│[0m [1m yom [om ]om[0m mute: toggle / on / off                                     [90m│[0m  
+  [90m│[0m [1m yof [of ]of[0m follow lyrics: toggle / on / off                            [90m│[0m  
+  [90m╰─ [0m[91m3/3 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────╯[0m  
+                                                                                
+                                                                                
+bottombar                                                                       
+statusline                                                                      
+=== frame 4: q ===
+transport                                                                       
+navbar                                               [90m│[0mupnext                    
+home                                                 [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+                                                     [90m│[0m                          
+bottombar                                                                       
+statusline                                                                      

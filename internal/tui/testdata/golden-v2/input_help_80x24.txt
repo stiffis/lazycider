@@ -1,0 +1,100 @@
+=== frame 1: g? ===
+transport                                                                       
+                                                                                
+                                                                                
+  ╭─ Help · General ─────────────────────────────────────────────────────────╮  
+  │ COMMANDS                                                                 │  
+  │  <C-c>       save and quit                                               │  
+  │  :           command line                                                │  
+  │  <Esc>       cancel                                                      │  
+  │  <C-z>       suspend                                                     │  
+  │  @: @@       repeat the last command line                                │  
+  │  ZZ ZQ       save and quit / quit without saving                         │  
+  │  g?          this help                                                   │  
+  │  <C-g>       song and position                                           │  
+  │  q           close or leave                                              │  
+  │ SEARCH                                                                   │  
+  │  g/          search the catalog                                          │  
+  │ PAGES                                                                    │  
+  │  gl gq       Lyrics / Up Next button                                     │  
+  │  <C-o> <Tab> back / forward page                                         │  
+  ╰─ 1/3 · <C-f> more · / find · q close ────────────────────────────────────╯  
+                                                                                
+                                                                                
+bottombar                                                                       
+statusline                                                                      
+=== frame 2: j ===
+transport                                                                       
+                                                                                
+                                                                                
+  ╭─ Help · General ─────────────────────────────────────────────────────────╮  
+  │  <C-c>       save and quit                                               │  
+  │  :           command line                                                │  
+  │  <Esc>       cancel                                                      │  
+  │  <C-z>       suspend                                                     │  
+  │  @: @@       repeat the last command line                                │  
+  │  ZZ ZQ       save and quit / quit without saving                         │  
+  │  g?          this help                                                   │  
+  │  <C-g>       song and position                                           │  
+  │  q           close or leave                                              │  
+  │ SEARCH                                                                   │  
+  │  g/          search the catalog                                          │  
+  │ PAGES                                                                    │  
+  │  gl gq       Lyrics / Up Next button                                     │  
+  │  <C-o> <Tab> back / forward page                                         │  
+  │  <C-^>       alternate page                                              │  
+  ╰─ 1/3 · <C-f> more · / find · q close ────────────────────────────────────╯  
+                                                                                
+                                                                                
+bottombar                                                                       
+statusline                                                                      
+=== frame 3: G ===
+transport                                                                       
+                                                                                
+                                                                                
+  ╭─ Help · General ─────────────────────────────────────────────────────────╮  
+  │  <C-w>t      top-left / bottom-right pane                                │  
+  │  <C-w>c      hide this side pane                                         │  
+  │  <C-w>o      content only (again restores)                               │  
+  │  <C-w><      narrower / wider side pane                                  │  
+  │  <C-w>=      reset the pane sizes                                        │  
+  │ PLAYBACK                                                                 │  
+  │  <Space>     play / pause                                                │  
+  │  > <         next / previous track                                       │  
+  │  + -         volume +5 / -5                                              │  
+  │ TOGGLES                                                                  │  
+  │  yos [os ]os shuffle: toggle / on / off                                  │  
+  │  yor [or ]or repeat: cycle / all / off                                   │  
+  │  yoa [oa ]oa autoplay ∞: toggle / on / off                               │  
+  │  yom [om ]om mute: toggle / on / off                                     │  
+  │  yof [of ]of follow lyrics: toggle / on / off                            │  
+  ╰─ 3/3 · <C-f> more · / find · q close ────────────────────────────────────╯  
+                                                                                
+                                                                                
+bottombar                                                                       
+statusline                                                                      
+=== frame 4: q ===
+transport                                                                       
+navbar                                               │upnext                    
+home                                                 │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+                                                     │                          
+bottombar                                                                       
+statusline                                                                      

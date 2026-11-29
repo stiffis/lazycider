@@ -1,0 +1,52 @@
+=== frame 1: g? ===
+                                                            
+                                                            
+  ╭─ Help · General ─────────────────────────────────────╮  
+  │ COMMANDS                                             │  
+  │  <C-c>       save and quit                           │  
+  │  :           command line                            │  
+  │  <Esc>       cancel                                  │  
+  │  <C-z>       suspend                                 │  
+  ╰─ 1/8 · <C-f> more · / find · q close ────────────────╯  
+                                                            
+                                                            
+bottombar                                                   
+=== frame 2: j ===
+                                                            
+                                                            
+  ╭─ Help · General ─────────────────────────────────────╮  
+  │  <C-c>       save and quit                           │  
+  │  :           command line                            │  
+  │  <Esc>       cancel                                  │  
+  │  <C-z>       suspend                                 │  
+  │  @: @@       repeat the last command line            │  
+  ╰─ 1/8 · <C-f> more · / find · q close ────────────────╯  
+                                                            
+                                                            
+bottombar                                                   
+=== frame 3: G ===
+                                                            
+                                                            
+  ╭─ Help · General ─────────────────────────────────────╮  
+  │  yos [os ]os shuffle: toggle / on / off              │  
+  │  yor [or ]or repeat: cycle / all / off               │  
+  │  yoa [oa ]oa autoplay ∞: toggle / on / off           │  
+  │  yom [om ]om mute: toggle / on / off                 │  
+  │  yof [of ]of follow lyrics: toggle / on / off        │  
+  ╰─ 8/8 · <C-f> more · / find · q close ────────────────╯  
+                                                            
+                                                            
+bottombar                                                   
+=== frame 4: q ===
+navbar                                                      
+home                                                        
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+bottombar                                                   

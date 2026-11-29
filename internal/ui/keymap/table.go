@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/stiffis/lazycider/internal/caps"
 	"github.com/stiffis/lazycider/internal/i18n"
@@ -43,6 +44,7 @@ type Table struct {
 	binds []Binding
 	roots [ModeCount][ContextCount]*node
 	err   error
+	full  bool
 }
 
 func NewTable(binds []Binding) *Table {
@@ -148,7 +150,7 @@ type Hints struct {
 func NewHints(t *Table) *Hints {
 	h := &Hints{m: map[hintKey]string{}}
 	for _, b := range t.binds {
-		s := SeqString(b.Seq)
+		s := Display(SeqString(b.Seq))
 		for c := Context(0); c < ContextCount; c++ {
 			k := hintKey{c, b.Action}
 			if _, ok := h.m[k]; !ok && b.Ctx.Has(c) {
@@ -157,6 +159,13 @@ func NewHints(t *Table) *Hints {
 		}
 	}
 	return h
+}
+
+func Display(seq string) string {
+	if !strings.Contains(seq, "<lt>") && !strings.Contains(seq, "<Bar>") {
+		return seq
+	}
+	return strings.ReplaceAll(strings.ReplaceAll(seq, "<lt>", "<"), "<Bar>", "|")
 }
 
 func (h *Hints) For(ctx Context, a Action) string {

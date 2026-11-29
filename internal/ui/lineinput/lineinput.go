@@ -20,8 +20,9 @@ type Source interface {
 }
 
 type History struct {
-	items []string
-	max   int
+	items  []string
+	max    int
+	reject func(string) bool
 }
 
 func NewHistory(n int) *History {
@@ -32,7 +33,7 @@ func NewHistory(n int) *History {
 }
 
 func (h *History) Add(s string) {
-	if h == nil || strings.TrimSpace(s) == "" {
+	if h == nil || strings.TrimSpace(s) == "" || h.reject != nil && h.reject(s) {
 		return
 	}
 	if n := len(h.items); n > 0 && h.items[n-1] == s {
@@ -126,7 +127,7 @@ func clean(s string) string {
 		}
 		return r
 	}, s)
-	return text.Clean(s, MaxRunes)
+	return text.Truncate(text.Sanitize(s), MaxRunes)
 }
 
 func (m *Model) insert(s string) bool {
@@ -346,17 +347,5 @@ func (m *Model) Update(msg tea.KeyMsg) Result {
 }
 
 func (m *Model) View(w int) (string, int) {
-	if w <= 0 {
-		return "", 0
-	}
-	rs := m.buf
-	if m.opts.Masked {
-		rs = []rune(strings.Repeat(string(maskRune), len(m.buf)))
-	}
-	start := 0
-	if m.cur >= w {
-		start = m.cur - w + 1
-	}
-	end := min(len(rs), start+w)
-	return string(rs[start:end]), m.cur - start
+	return window(m.buf, m.cur, w, m.opts.Masked)
 }

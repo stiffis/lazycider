@@ -1,8 +1,15 @@
 package keymap
 
-import tea "github.com/charmbracelet/bubbletea"
+import (
+	"time"
 
-const MaxBurst = 16
+	tea "github.com/charmbracelet/bubbletea"
+)
+
+const (
+	MaxBurst    = 16
+	ReplyWindow = 50 * time.Millisecond
+)
 
 func normalized(t tea.KeyType, buf *[16]Key, n int) int {
 	switch t {
@@ -46,9 +53,79 @@ func Normalize(msg tea.KeyMsg, buf *[16]Key) (n int, paste bool) {
 	if len(msg.Runes)+n > MaxBurst || len(msg.Runes) == 0 {
 		return 0, len(msg.Runes) > 0
 	}
+	if len(msg.Runes) > 1 && ReplyShaped(msg.Runes) {
+		return 0, false
+	}
 	for _, r := range msg.Runes {
 		buf[n] = R(r)
 		n++
 	}
 	return n, false
+}
+
+func ReplyShaped(rs []rune) bool {
+	if len(rs) < 2 {
+		return false
+	}
+	semi, digit, shape := false, false, true
+	for i, r := range rs {
+		switch {
+		case r == ';':
+			semi = true
+		case r >= '0' && r <= '9':
+			digit = true
+		case r == '?':
+		case i == len(rs)-1 && (r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z' || r == '~'):
+		default:
+			shape = false
+		}
+	}
+	last := rs[len(rs)-1]
+	shape = shape && (last >= 'A' && last <= 'Z' || last >= 'a' && last <= 'z' || last == '~')
+	return semi && digit || shape
+}
+
+type ReplyFilter struct {
+	until time.Time
+	open  bool
+}
+
+func replyIntroducer(msg tea.KeyMsg) bool {
+	if !msg.Alt || msg.Paste || msg.Type != tea.KeyRunes || len(msg.Runes) != 1 {
+		return false
+	}
+	switch msg.Runes[0] {
+	case ']', 'P', '_', '^', 'X', '[':
+		return true
+	}
+	return false
+}
+
+func replyTerminator(msg tea.KeyMsg) bool {
+	if msg.Type == tea.KeyCtrlG {
+		return true
+	}
+	if msg.Type == tea.KeyRunes && len(msg.Runes) > 0 && msg.Runes[len(msg.Runes)-1] == '\a' {
+		return true
+	}
+	return msg.Alt && msg.Type == tea.KeyRunes && len(msg.Runes) == 1 && msg.Runes[0] == '\\'
+}
+
+func (f *ReplyFilter) Open() bool { return f.open }
+
+func (f *ReplyFilter) Drop(msg tea.KeyMsg, now time.Time) bool {
+	if f.open {
+		if now.Before(f.until) {
+			if replyTerminator(msg) {
+				f.open = false
+			}
+			return true
+		}
+		f.open = false
+	}
+	if replyIntroducer(msg) {
+		f.open, f.until = true, now.Add(ReplyWindow)
+		return true
+	}
+	return false
 }
