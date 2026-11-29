@@ -79,7 +79,7 @@ func TestPlainLyricsLoseTheirStampsAndMissesAreErrors(t *testing.T) {
 		t.Fatalf("%+v %v", doc, err)
 	}
 	for _, b := range []string{`{}`, `{"plainLyrics":"  "}`, `not json`, `[]`} {
-		body = b
+		p = newProvider(t, func(*http.Request) (*http.Response, error) { return reply(200, b), nil })
 		if _, err := p.Lyrics(context.Background(), query()); !errors.Is(err, music.ErrNoLyrics) {
 			t.Errorf("%s: err = %v", b, err)
 		}

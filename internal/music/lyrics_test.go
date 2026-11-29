@@ -1,8 +1,10 @@
 package music
 
 import (
+	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 func TestParseLyricsAndFollowPosition(t *testing.T) {
@@ -27,6 +29,60 @@ func TestParseLyricsMergesSimultaneousVocals(t *testing.T) {
 	doc := ParseLyrics("[00:01.00]Lead\n[00:01.00]Backing", "test")
 	if len(doc.Lines) != 1 || doc.Lines[0].Text != "Lead\nBacking" {
 		t.Fatalf("simultaneous lines = %+v", doc.Lines)
+	}
+}
+
+func TestRES01_ParseLinear(t *testing.T) {
+	raw := strings.Repeat("[00:01.00]Lead\n", maxLyricCues) + "[00:02.00]discarded"
+	doc := ParseLyrics(raw, "test")
+	if len(doc.Lines) != 1 || len(doc.Lines[0].Text) > maxCueBytes || strings.Contains(doc.Text, "discarded") {
+		t.Fatalf("got %d cues and %d bytes of lyrics", len(doc.Lines), len(doc.Text))
+	}
+	stamped := strings.Repeat("[00:01]", maxLineStamps) + "[00:02]first\n[00:03]discarded"
+	if doc := ParseLyrics(stamped, "test"); len(doc.Lines) != 1 || doc.Lines[0].StartMS != 1000 || doc.Text != "first" {
+		t.Fatalf("stamps beyond cap were interpreted: %+v", doc)
+	}
+}
+
+func TestSECFS14_OffsetClamp(t *testing.T) {
+	for _, tc := range []struct {
+		offset string
+		want   int64
+	}{
+		{"+99999999999999999999", 601200},
+		{"-99999999999999999999", 0},
+		{"-1000", 200},
+	} {
+		doc := ParseLyrics("[offset:"+tc.offset+"]\n[00:01.20]test", "test")
+		if len(doc.Lines) != 1 || doc.Lines[0].StartMS != tc.want {
+			t.Errorf("offset %s: got %+v, want %d", tc.offset, doc.Lines, tc.want)
+		}
+	}
+}
+
+func FuzzParseLyrics(f *testing.F) {
+	f.Add("[offset:+50]\n[00:01.00][00:02]First\n[00:02]Second")
+	f.Add(strings.Repeat("ñ", MaxLyricsBytes/2+1))
+	f.Fuzz(func(t *testing.T, raw string) {
+		doc := ParseLyrics(raw, "test")
+		if !utf8.ValidString(doc.Text) || len(doc.Lines) > maxLyricCues {
+			t.Fatal("invalid or unbounded lyrics")
+		}
+		last := int64(-1)
+		for _, cue := range doc.Lines {
+			if cue.StartMS <= last || len(cue.Text) > maxCueBytes || !utf8.ValidString(cue.Text) {
+				t.Fatalf("invalid cue: %+v", cue)
+			}
+			last = cue.StartMS
+		}
+	})
+}
+
+func BenchmarkParseLyricsWorstCase(b *testing.B) {
+	raw := strings.Repeat("[00:01.00]Backing vocal\n", maxLyricCues)
+	b.ReportAllocs()
+	for b.Loop() {
+		ParseLyrics(raw, "test")
 	}
 }
 

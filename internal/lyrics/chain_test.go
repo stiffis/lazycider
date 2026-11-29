@@ -52,7 +52,7 @@ func TestApplicabilitySkipsProvidersWithoutTheirInputs(t *testing.T) {
 	}
 }
 
-func TestDisabledProviderMakesNoCalls(t *testing.T) {
+func TestNET08_DisabledProviderMakesNoCalls(t *testing.T) {
 	b, l, o, ds := fakes()
 	l.Set(lyricstest.Synced)
 	o.Set(lyricstest.Plain)
