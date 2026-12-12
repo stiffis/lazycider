@@ -67,6 +67,8 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `[of` | follow lyrics: toggle / on / off |
 | `]of` | follow lyrics: toggle / on / off |
 | `.` | repeat the last change |
+| `u` | undo / redo a queue or pin change |
+| `<C-r>` | undo / redo a queue or pin change |
 | `<C-z>` | suspend |
 | `@:` | repeat the last command line |
 | `@@` | repeat the last command line |

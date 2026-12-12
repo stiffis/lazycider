@@ -165,7 +165,7 @@ func refreshSet(k ActionKind) (music.FieldMask, bool) {
 		return music.FieldAutoplay, false
 	case ActSeek:
 		return music.FieldPosition, false
-	case ActPlayNext, ActPlayLater, ActQueueClear, ActQueueRemove, ActQueueMove:
+	case ActPlayNext, ActPlayLater, ActQueueClear, ActQueueRemove, ActQueueMove, ActQueueRestore, ActQueueDrop, ActUndo, ActRedo:
 		return 0, true
 	}
 	return 0, false
@@ -236,15 +236,41 @@ func (s *Service) runner(a Action) func(context.Context) (int, error) {
 			return func(ctx context.Context) (int, error) { return none(en.PlayLater(ctx, refs)) }
 		}
 		return func(ctx context.Context) (int, error) { return none(en.Clear(ctx)) }
-	case ActQueueRemove, ActQueueMove:
+	case ActQueueMove:
 		if f.QueueEd == nil {
 			return nil
 		}
 		qe, from, to := f.QueueEd, a.From, a.To
-		if a.Kind == ActQueueMove {
-			return func(ctx context.Context) (int, error) { return none(qe.Move(ctx, from, to)) }
+		return func(ctx context.Context) (int, error) { return none(qe.Move(ctx, from, to)) }
+	case ActQueueRemove:
+		if f.QueueEd == nil {
+			return nil
 		}
-		return func(ctx context.Context) (int, error) { return none(qe.Remove(ctx, from)) }
+		qe, from, n := f.QueueEd, a.From, max(a.N, 1)
+		return func(ctx context.Context) (int, error) {
+			for range n {
+				if err := qe.Remove(ctx, from); err != nil {
+					return 0, err
+				}
+			}
+			return 0, nil
+		}
+	case ActQueueRestore, ActQueueDrop, ActUndo, ActRedo:
+		if f.Queue == nil || f.QueueEd == nil || f.Enqueuer == nil {
+			return nil
+		}
+		ops := []Action{a}
+		if a.Kind == ActUndo || a.Kind == ActRedo {
+			ops = a.Ops
+		}
+		return func(ctx context.Context) (int, error) {
+			for _, op := range ops {
+				if err := runQueueOp(ctx, f, op); err != nil {
+					return 0, err
+				}
+			}
+			return 0, nil
+		}
 	}
 	return nil
 }

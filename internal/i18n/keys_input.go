@@ -167,6 +167,11 @@ const (
 	InputMsgNothingToRepeat
 	InputMsgNoVisual
 	InputGroupVisual
+	InputHelpUndo
+	InputMsgOldestChange
+	InputMsgNewestChange
+	InputMsgUndone
+	InputMsgRedone
 )
 
 func inputNames() []string {
@@ -335,6 +340,11 @@ func inputNames() []string {
 		InputMsgYanked & areaMask:             "input.msg.yanked",
 		InputMsgNothingInRegister & areaMask:  "input.msg.nothing_in_register",
 		InputMsgNothingToRepeat & areaMask:    "input.msg.nothing_to_repeat",
+		InputHelpUndo & areaMask:              "input.help.undo",
+		InputMsgOldestChange & areaMask:       "input.msg.oldest_change",
+		InputMsgNewestChange & areaMask:       "input.msg.newest_change",
+		InputMsgUndone & areaMask:             "input.msg.undone",
+		InputMsgRedone & areaMask:             "input.msg.redone",
 		InputGroupVisual & areaMask:           "input.group.visual",
 		InputMsgNoVisual & areaMask:           "input.msg.no_visual",
 	}

@@ -180,6 +180,8 @@ func vimRows() []row {
 		{"]e", ActExchangeDown, r, i18n.InputHelpExchange, ctxQueue, nm, caps.QueueEdit},
 		{"[e", ActExchangeUp, r, i18n.InputHelpExchange, ctxQueue, nm, caps.QueueEdit},
 		{".", ActDot, r, i18n.InputHelpDot, all, nm, 0},
+		{"u", ActUndo, r, i18n.InputHelpUndo, all, nm, 0},
+		{"<C-r>", ActRedo, r, i18n.InputHelpUndo, all, nm, 0},
 		{"V", ActVisual, n, i18n.InputHelpVisual, ctxVisual, nm, 0},
 		{"v", ActVisual, n, i18n.InputHelpVisual, ctxVisual, nm, 0},
 		{"gv", ActVisualReselect, n, i18n.InputHelpVisualReselect, ctxVisual, nm, 0},

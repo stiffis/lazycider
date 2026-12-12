@@ -149,6 +149,8 @@ const (
 	ActExchangeDown
 	ActExchangeUp
 	ActDot
+	ActUndo
+	ActRedo
 )
 
 const (

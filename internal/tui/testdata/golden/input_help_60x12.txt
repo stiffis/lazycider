@@ -7,7 +7,7 @@
   │  :           command line                            │  
   │  <Esc>       cancel                                  │  
   │  <C-z>       suspend                                 │  
-  ╰─ 1/13 · <C-f> more · / find · q close ───────────────╯  
+  ╰─ 1/14 · <C-f> more · / find · q close ───────────────╯  
                                                             
                                                             
                                         ● Cider  0:42/4:23  
@@ -20,7 +20,7 @@
   │  <Esc>       cancel                                  │  
   │  <C-z>       suspend                                 │  
   │  @: @@       repeat the last command line            │  
-  ╰─ 1/13 · <C-f> more · / find · q close ───────────────╯  
+  ╰─ 1/14 · <C-f> more · / find · q close ───────────────╯  
                                                             
                                                             
                                         ● Cider  0:42/4:23  
@@ -28,12 +28,12 @@
                                                             
                                                             
   ╭─ Help · Grid ────────────────────────────────────────╮  
-  │  yof [of ]of follow lyrics: toggle / on / off        │  
   │ QUEUE                                                │  
   │  .           repeat the last change                  │  
+  │  u <C-r>     undo / redo a queue or pin change       │  
   │ VISUAL MODE                                          │  
   │  <C-c>       save and quit                           │  
-  ╰─ 13/13 · <C-f> more · / find · q close ──────────────╯  
+  ╰─ 14/14 · <C-f> more · / find · q close ──────────────╯  
                                                             
                                                             
                                         ● Cider  0:42/4:23  

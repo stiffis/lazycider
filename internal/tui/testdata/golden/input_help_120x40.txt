@@ -31,8 +31,8 @@
           │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
           │  <C-^>       alternate page                     QUEUE                                            │          
           │  go          preview without moving focus        .           repeat the last change              │          
-          │  gh          Home                               VISUAL MODE                                      │          
-          │  gc          go to the current song              <C-c>       save and quit                       │          
+          │  gh          Home                                u <C-r>     undo / redo a queue or pin change   │          
+          │  gc          go to the current song             VISUAL MODE                                      │          
           ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
@@ -71,9 +71,9 @@
           │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
           │  <C-^>       alternate page                     QUEUE                                            │          
           │  go          preview without moving focus        .           repeat the last change              │          
-          │  gh          Home                               VISUAL MODE                                      │          
-          │  gc          go to the current song              <C-c>       save and quit                       │          
-          │  gs          Settings                                                                            │          
+          │  gh          Home                                u <C-r>     undo / redo a queue or pin change   │          
+          │  gc          go to the current song             VISUAL MODE                                      │          
+          │  gs          Settings                            <C-c>       save and quit                       │          
           ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
@@ -106,9 +106,9 @@
           │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
           │  <C-^>       alternate page                     QUEUE                                            │          
           │  go          preview without moving focus        .           repeat the last change              │          
-          │  gh          Home                               VISUAL MODE                                      │          
-          │  gc          go to the current song              <C-c>       save and quit                       │          
-          │  gs          Settings                                                                            │          
+          │  gh          Home                                u <C-r>     undo / redo a queue or pin change   │          
+          │  gc          go to the current song             VISUAL MODE                                      │          
+          │  gs          Settings                            <C-c>       save and quit                       │          
           │  R           refresh                                                                             │          
           │ SEARCH                                                                                           │          
           │  g/          search the catalog                                                                  │          

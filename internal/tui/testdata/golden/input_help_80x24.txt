@@ -53,7 +53,6 @@
                                                                                 
                                                                                 
   ╭─ Help · Grid ────────────────────────────────────────────────────────────╮  
-  │  zz zt zb    row to centre / top / bottom                                │  
   │ PLAYBACK                                                                 │  
   │  <Space>     play / pause                                                │  
   │  > <         next / previous track                                       │  
@@ -66,6 +65,7 @@
   │  yof [of ]of follow lyrics: toggle / on / off                            │  
   │ QUEUE                                                                    │  
   │  .           repeat the last change                                      │  
+  │  u <C-r>     undo / redo a queue or pin change                           │  
   │ VISUAL MODE                                                              │  
   │  <C-c>       save and quit                                               │  
   ╰─ 5/5 · <C-f> more · / find · q close ────────────────────────────────────╯  

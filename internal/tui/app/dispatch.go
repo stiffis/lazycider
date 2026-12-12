@@ -43,12 +43,14 @@ func (a *App) dispatch(in intent.Intent) {
 	case intent.Play:
 		a.pump(a.play.Do(playback.Action{Kind: playback.ActPlay, Req: in.Req}))
 	case intent.Enqueue:
+		a.recordQueue(in)
 		kind := playback.ActPlayLater
 		if in.Next {
 			kind = playback.ActPlayNext
 		}
 		a.pump(a.play.Do(playback.Action{Kind: kind, Refs: in.Refs}))
 	case intent.QueueEdit:
+		a.recordQueue(in)
 		a.queueEdit(in)
 	case intent.Transport:
 		if act, ok := a.transportAction(in); ok {
@@ -59,7 +61,7 @@ func (a *App) dispatch(in intent.Intent) {
 	case intent.SetConfig:
 		a.pump(a.set.Apply(in.Patch))
 	case intent.Pin:
-		a.pump(a.lib.Pin(in.Ref, in.Mark, in.On))
+		a.pin(in)
 	case intent.WantArt:
 		reqs := make([]artsvc.Request, len(in.Reqs))
 		for i, r := range in.Reqs {
@@ -185,9 +187,7 @@ func (a *App) refresh() {
 func (a *App) queueEdit(q intent.QueueEdit) {
 	switch q.Op {
 	case intent.OpQueueRemove:
-		for i := 0; i < max(q.N, 1); i++ {
-			a.pump(a.play.Do(playback.Action{Kind: playback.ActQueueRemove, From: q.From}))
-		}
+		a.pump(a.play.Do(playback.Action{Kind: playback.ActQueueRemove, From: q.From, N: max(q.N, 1)}))
 	case intent.OpQueueMove:
 		a.pump(a.play.Do(playback.Action{Kind: playback.ActQueueMove, From: q.From, To: q.To}))
 	case intent.OpQueueClear:

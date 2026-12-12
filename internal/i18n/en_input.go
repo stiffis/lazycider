@@ -166,6 +166,11 @@ func enInput() []Entry {
 		InputMsgYanked & areaMask:             {One: "1 item yanked", Other: "{n} items yanked"},
 		InputMsgNothingInRegister & areaMask:  {Other: "E353: Nothing in register {1}"},
 		InputMsgNothingToRepeat & areaMask:    {Other: "no change to repeat"},
+		InputHelpUndo & areaMask:              {Other: "undo / redo a queue or pin change"},
+		InputMsgOldestChange & areaMask:       {Other: "Already at oldest change"},
+		InputMsgNewestChange & areaMask:       {Other: "Already at newest change"},
+		InputMsgUndone & areaMask:             {One: "1 change undone", Other: "{n} changes undone"},
+		InputMsgRedone & areaMask:             {One: "1 change redone", Other: "{n} changes redone"},
 		InputGroupVisual & areaMask:           {Other: "VISUAL MODE"},
 		InputMsgNoVisual & areaMask:           {Other: "no previous Visual selection"},
 	}

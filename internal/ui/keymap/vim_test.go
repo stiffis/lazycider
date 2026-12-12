@@ -206,6 +206,8 @@ func appendixA() []vimCase {
 		{"]e", Q, nm, ActExchangeDown, 0},
 		{"[e", Q, nm, ActExchangeUp, 0},
 		{".", L, nm, ActDot, 0},
+		{"u", Q, nm, ActUndo, 0},
+		{"<C-r>", T, nm, ActRedo, 0},
 		{"V", L, nm, ActVisual, 0},
 		{"v", Q, nm, ActVisual, 0},
 		{"gv", Q, nm, ActVisualReselect, 0},
@@ -277,7 +279,7 @@ func TestDefaultVimCoversEveryRowWithATableTest(t *testing.T) {
 
 func TestDeferredKeysStayUnbound(t *testing.T) {
 	r := NewResolver(DefaultVim(), Options{})
-	for _, seq := range []string{"u", "<C-r>", "ma", "'a", "mA", "``", "''", `"a`, "<C-w>+", "<C-w>-"} {
+	for _, seq := range []string{"ma", "'a", "mA", "``", "''", `"a`, "<C-w>+", "<C-w>-"} {
 		r.Reset()
 		keys := MustSeq(seq)
 		first := r.Feed(keys[0], CtxQueue, ModeNormal, ^caps.Set(0), time.Time{})

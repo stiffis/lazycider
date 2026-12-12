@@ -7,7 +7,7 @@
   [90m│[0m [1m :          [0m command line                            [90m│[0m  
   [90m│[0m [1m <Esc>      [0m cancel                                  [90m│[0m  
   [90m│[0m [1m <C-z>      [0m suspend                                 [90m│[0m  
-  [90m╰─ [0m[91m1/13 · <C-f> more · / find · q close[0m[90m ───────────────╯[0m  
+  [90m╰─ [0m[91m1/14 · <C-f> more · / find · q close[0m[90m ───────────────╯[0m  
                                                             
                                                             
                                         [92m● Cider[0m  [90m0:42/4:23[0m  
@@ -20,7 +20,7 @@
   [90m│[0m [1m <Esc>      [0m cancel                                  [90m│[0m  
   [90m│[0m [1m <C-z>      [0m suspend                                 [90m│[0m  
   [90m│[0m [1m @: @@      [0m repeat the last command line            [90m│[0m  
-  [90m╰─ [0m[91m1/13 · <C-f> more · / find · q close[0m[90m ───────────────╯[0m  
+  [90m╰─ [0m[91m1/14 · <C-f> more · / find · q close[0m[90m ───────────────╯[0m  
                                                             
                                                             
                                         [92m● Cider[0m  [90m0:42/4:23[0m  
@@ -28,12 +28,12 @@
                                                             
                                                             
   [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────╮[0m  
-  [90m│[0m [1m yof [of ]of[0m follow lyrics: toggle / on / off        [90m│[0m  
   [90m│[0m [1mQUEUE                                               [0m [90m│[0m  
   [90m│[0m [1m .          [0m repeat the last change                  [90m│[0m  
+  [90m│[0m [1m u <C-r>    [0m undo / redo a queue or pin change       [90m│[0m  
   [90m│[0m [1mVISUAL MODE                                         [0m [90m│[0m  
   [90m│[0m [1m <C-c>      [0m save and quit                           [90m│[0m  
-  [90m╰─ [0m[91m13/13 · <C-f> more · / find · q close[0m[90m ──────────────╯[0m  
+  [90m╰─ [0m[91m14/14 · <C-f> more · / find · q close[0m[90m ──────────────╯[0m  
                                                             
                                                             
                                         [92m● Cider[0m  [90m0:42/4:23[0m  

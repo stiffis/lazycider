@@ -166,6 +166,11 @@ func esInput() []Entry {
 		InputMsgYanked & areaMask:             {One: "1 elemento copiado", Other: "{n} elementos copiados"},
 		InputMsgNothingInRegister & areaMask:  {Other: "E353: No hay nada en el registro {1}"},
 		InputMsgNothingToRepeat & areaMask:    {Other: "no hay ningún cambio que repetir"},
+		InputHelpUndo & areaMask:              {Other: "deshacer / rehacer un cambio de la cola o de un pin"},
+		InputMsgOldestChange & areaMask:       {Other: "Ya estás en el cambio más antiguo"},
+		InputMsgNewestChange & areaMask:       {Other: "Ya estás en el cambio más reciente"},
+		InputMsgUndone & areaMask:             {One: "1 cambio deshecho", Other: "{n} cambios deshechos"},
+		InputMsgRedone & areaMask:             {One: "1 cambio rehecho", Other: "{n} cambios rehechos"},
 		InputGroupVisual & areaMask:           {Other: "MODO VISUAL"},
 		InputMsgNoVisual & areaMask:           {Other: "no hay una selección Visual anterior"},
 	}

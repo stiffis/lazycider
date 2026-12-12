@@ -238,6 +238,10 @@ func (a *App) root(ev event.Event) {
 		a.deps.Backend = e.B
 	case event.CapsChanged:
 		a.setCaps(e.Caps)
+	case event.ControlDone:
+		a.settleUndo(e.Action, false)
+	case event.ControlFailed:
+		a.settleUndo(e.Action, true)
 	}
 }
 

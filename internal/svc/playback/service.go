@@ -2,6 +2,7 @@ package playback
 
 import (
 	"context"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -38,6 +39,10 @@ const (
 	ActQueueClear
 	ActQueueRemove
 	ActQueueMove
+	ActQueueRestore
+	ActQueueDrop
+	ActUndo
+	ActRedo
 )
 
 func (k ActionKind) String() string {
@@ -70,19 +75,31 @@ func (k ActionKind) String() string {
 		return "remove"
 	case ActQueueMove:
 		return "move"
+	case ActQueueRestore:
+		return "restore"
+	case ActQueueDrop:
+		return "drop"
+	case ActUndo:
+		return "undo"
+	case ActRedo:
+		return "redo"
 	}
 	return "unknown"
 }
 
 type Action struct {
-	Kind  ActionKind
-	Delta int
-	Value int
-	Req   music.PlayRequest
-	Refs  []music.ItemRef
-	From  int
-	To    int
-	Pos   time.Duration
+	Kind   ActionKind
+	Delta  int
+	Value  int
+	Req    music.PlayRequest
+	Refs   []music.ItemRef
+	Anchor music.ItemRef
+	From   int
+	To     int
+	N      int
+	Next   bool
+	Pos    time.Duration
+	Ops    []Action
 }
 
 type Options struct {
@@ -191,6 +208,8 @@ func (s *Service) Stop() {
 
 func (s *Service) Do(a Action) svc.Out {
 	s.quiet = 0
+	a.Refs = slices.Clone(a.Refs)
+	a.Ops = cloneOps(a.Ops)
 	return s.enqueue(a)
 }
 

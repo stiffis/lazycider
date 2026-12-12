@@ -529,7 +529,7 @@ func TestHelpOverlayListsOnlyBoundKeys(t *testing.T) {
 	if n < 40 {
 		t.Fatalf("help lists only %d keys", n)
 	}
-	for _, deferred := range []string{"u", "<C-r>", "ma", "'a"} {
+	for _, deferred := range []string{"ma", "'a", "mA"} {
 		if bound[deferred] {
 			t.Errorf("deferred key %s is bound", deferred)
 		}
