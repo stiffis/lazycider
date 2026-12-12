@@ -218,3 +218,37 @@ func TestLibrarySongsSectionsAndRecent(t *testing.T) {
 		t.Fatal("recently played")
 	}
 }
+
+func TestPinLettersAreUniqueAndKept(t *testing.T) {
+	r := newRig(t, fake.Options{})
+	r.e.Pin(plRef(1), 'A', true)
+	r.e.Pin(plRef(2), 0, true)
+	pins, ok := find[event.PinsChanged](r.e.Pin(plRef(2), 'A', true).Events)
+	if !ok || len(pins.Marks) != 2 || pins.Marks[0] != 0 || pins.Marks[1] != 'A' {
+		t.Fatalf("moving A: %+v", pins)
+	}
+	if ref, ok := r.e.Marked('A'); !ok || ref != plRef(2) {
+		t.Fatalf("A is on %+v", ref)
+	}
+	if len(r.e.Pin(plRef(2), 0, true).Events) != 0 {
+		t.Fatal("pinning again without a letter changed the pin")
+	}
+	if m, ok := r.e.PinMark(plRef(2)); !ok || m != 'A' {
+		t.Fatalf("letter %q %v", m, ok)
+	}
+	r.e.Pin(plRef(3), 'a', true)
+	if m, _ := r.e.PinMark(plRef(3)); m != 0 {
+		t.Fatalf("a lowercase letter was kept on a pin: %q", m)
+	}
+	if _, ok := r.e.Marked(0); ok {
+		t.Fatal("the empty letter resolved to a pin")
+	}
+	r.e.Pin(plRef(2), 0, false)
+	if _, ok := r.e.Marked('A'); ok {
+		t.Fatal("unpinning kept the letter")
+	}
+	items, marks := r.e.Pinned()
+	if len(items) != len(marks) || len(items) != 2 {
+		t.Fatalf("pins %d letters %d", len(items), len(marks))
+	}
+}

@@ -31,7 +31,7 @@
           [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
           [90m│[0m [1m <C-^>      [0m alternate page                     [1mQUEUE                                           [0m [90m│[0m          
           [90m│[0m [1m go         [0m preview without moving focus       [1m .          [0m repeat the last change              [90m│[0m          
-          [90m│[0m [1m gh         [0m Home                               [1m u <C-r>    [0m undo / redo a queue or pin change   [90m│[0m          
+          [90m│[0m [1m gh         [0m Home                               [1m u <C-r>    [0m undo / redo a queue, pin or mark c… [90m│[0m          
           [90m│[0m [1m gc         [0m go to the current song             [1mVISUAL MODE                                     [0m [90m│[0m          
           [90m╰─ [0m[91m1/2 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────────────────────────────╯[0m          
                                                                                                                         
@@ -71,7 +71,7 @@
           [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
           [90m│[0m [1m <C-^>      [0m alternate page                     [1mQUEUE                                           [0m [90m│[0m          
           [90m│[0m [1m go         [0m preview without moving focus       [1m .          [0m repeat the last change              [90m│[0m          
-          [90m│[0m [1m gh         [0m Home                               [1m u <C-r>    [0m undo / redo a queue or pin change   [90m│[0m          
+          [90m│[0m [1m gh         [0m Home                               [1m u <C-r>    [0m undo / redo a queue, pin or mark c… [90m│[0m          
           [90m│[0m [1m gc         [0m go to the current song             [1mVISUAL MODE                                     [0m [90m│[0m          
           [90m│[0m [1m gs         [0m Settings                           [1m <C-c>      [0m save and quit                       [90m│[0m          
           [90m╰─ [0m[91m1/2 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────────────────────────────╯[0m          
@@ -86,8 +86,6 @@
                                                                                                                         
                                                                                                                         
           [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────────────────────────────────────────────────╮[0m          
-          [90m│[0m [1m g?         [0m this help                          [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
-          [90m│[0m [1m K          [0m info about the item                [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
           [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
           [90m│[0m [1m q          [0m close or leave                     [1mSCROLLING                                       [0m [90m│[0m          
           [90m│[0m [1mMOTIONS                                        [0m [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
@@ -106,10 +104,12 @@
           [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
           [90m│[0m [1m <C-^>      [0m alternate page                     [1mQUEUE                                           [0m [90m│[0m          
           [90m│[0m [1m go         [0m preview without moving focus       [1m .          [0m repeat the last change              [90m│[0m          
-          [90m│[0m [1m gh         [0m Home                               [1m u <C-r>    [0m undo / redo a queue or pin change   [90m│[0m          
+          [90m│[0m [1m gh         [0m Home                               [1m u <C-r>    [0m undo / redo a queue, pin or mark c… [90m│[0m          
           [90m│[0m [1m gc         [0m go to the current song             [1mVISUAL MODE                                     [0m [90m│[0m          
           [90m│[0m [1m gs         [0m Settings                           [1m <C-c>      [0m save and quit                       [90m│[0m          
           [90m│[0m [1m R          [0m refresh                                                                             [90m│[0m          
+          [90m│[0m [1m m          [0m mark the row (a-z) or pin the pag…                                                  [90m│[0m          
+          [90m│[0m [1m '          [0m go to a mark ('' back to before t…                                                  [90m│[0m          
           [90m│[0m [1mSEARCH                                         [0m                                                  [90m│[0m          
           [90m│[0m [1m g/         [0m search the catalog                                                                  [90m│[0m          
           [90m│[0m [1m / ?        [0m find in this list                                                                   [90m│[0m          

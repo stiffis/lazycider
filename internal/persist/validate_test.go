@@ -87,6 +87,9 @@ func largestState() Snapshot {
 	for i := 0; i < MaxFolds+10; i++ {
 		s.UI.Folds = append(s.UI.Folds, "fold"+strconv.Itoa(i))
 	}
+	for i := 0; i < MaxMarks+10; i++ {
+		s.UI.Marks = append(s.UI.Marks, Mark{Page: 255, Kind: 255, Origin: 255, ID: strings.Repeat("m", MaxID-6) + strconv.Itoa(100000+i), Name: "z", Item: strings.Repeat("s", MaxID-6) + strconv.Itoa(100000+i), Index: MaxContext - 1})
+	}
 	return s
 }
 
@@ -101,6 +104,9 @@ func TestREQ04FS_MaxStateUnderHalfCap(t *testing.T) {
 	st, err := Decode(b)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(st.Marks) == 0 || len(st.Marks) > MaxMarks || st.Marks[0].ID != strings.Repeat("m", MaxID-6)+"100000" {
+		t.Fatalf("marks kept %d, first %+v", len(st.Marks), st.Marks[:min(1, len(st.Marks))])
 	}
 	if len(st.ActivePlaylistName) > MaxNameBytes || len(st.Pins) > MaxPins || len(st.Folds) > MaxFolds || len(st.ContextTrackIDs) == 0 {
 		t.Fatalf("caps not applied: name %d, pins %d, folds %d, ids %d", len(st.ActivePlaylistName), len(st.Pins), len(st.Folds), len(st.ContextTrackIDs))
@@ -168,5 +174,45 @@ func TestIdleSaveWritesNothing(t *testing.T) {
 	}
 	if s.Syncs() != before {
 		t.Fatalf("idle saves synced %d times", s.Syncs()-before)
+	}
+}
+
+func TestMarksAndPinLettersAreValidated(t *testing.T) {
+	st, err := Decode([]byte(`{"schemaVersion":1,
+		"pins":[{"kind":3,"id":"p.1","mark":"Q"},{"kind":3,"id":"p.2","mark":"q"},{"kind":3,"id":"p.3","mark":"QQ"},{"kind":3,"id":"p.4","mark":"\u001b"}],
+		"marks":[
+			{"page":2,"kind":3,"id":"p.1","name":"a","item":"s.1","index":4},
+			{"page":2,"kind":3,"id":"p.1","name":"a","item":"s.2","index":5},
+			{"page":2,"kind":3,"id":"p.1","name":"A","index":1},
+			{"page":2,"kind":3,"id":"p.1","name":"'","index":1},
+			{"page":2,"kind":3,"id":"../x","name":"b","index":1},
+			{"page":2,"kind":3,"id":"p.1","name":"c","item":"s/../x","index":1},
+			{"page":2,"kind":3,"id":"p.1","name":"d","index":-1},
+			{"page":2,"kind":3,"id":"p.1","name":"e","index":10000}
+		]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var letters []string
+	for _, p := range st.Pins {
+		letters = append(letters, p.Mark)
+	}
+	if strings.Join(letters, ",") != "Q,,," {
+		t.Fatalf("pin letters %q", letters)
+	}
+	if len(st.Marks) != 2 || st.Marks[0].Item != "s.1" || st.Marks[1].Name != "c" || st.Marks[1].Item != "" {
+		t.Fatalf("marks %+v", st.Marks)
+	}
+	many := State{SchemaVersion: Schema}
+	for i := range MaxMarks + 50 {
+		many.Marks = append(many.Marks, Mark{Kind: 3, ID: "p." + strconv.Itoa(i), Name: "a", Item: "s." + strconv.Itoa(i), Index: i % 9000})
+	}
+	b, err := Encode(many)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := Decode(b)
+	if err != nil || len(back.Marks) != MaxMarks || len(b) > MaxBytes/2 {
+		t.Fatalf("%d marks in %d bytes: %v", len(back.Marks), len(b), err)
 	}
 }

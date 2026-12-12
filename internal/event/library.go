@@ -46,7 +46,10 @@ type SectionLoaded struct {
 	Err     error
 }
 
-type PinsChanged struct{ Pins []music.Item }
+type PinsChanged struct {
+	Pins  []music.Item
+	Marks []rune
+}
 
 type ContextChanged struct{ Ctx PlaylistContext }
 

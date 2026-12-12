@@ -164,8 +164,14 @@ func (e *Engine) OnEvent(ev event.Event) svc.Out {
 		}
 	case event.PinsChanged:
 		e.snap.Pins = e.snap.Pins[:0:0]
-		for _, it := range ev.Pins {
+		e.snap.PinMarks = e.snap.PinMarks[:0:0]
+		for i, it := range ev.Pins {
 			e.snap.Pins = append(e.snap.Pins, it.Ref)
+			var mark rune
+			if i < len(ev.Marks) {
+				mark = ev.Marks[i]
+			}
+			e.snap.PinMarks = append(e.snap.PinMarks, mark)
 		}
 	case event.BackendSwapped:
 		e.SetBackendKind(ev.Info.Kind)

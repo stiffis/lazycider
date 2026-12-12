@@ -28,6 +28,7 @@ type Resolver struct {
 	count    int
 	reg      rune
 	regWait  bool
+	arg      *Binding
 	node     *node
 	mode     Mode
 	ctx      Context
@@ -52,7 +53,7 @@ func (r *Resolver) SetOptions(o Options) {
 
 func (r *Resolver) Reset() {
 	r.n, r.count, r.node, r.armed = 0, 0, nil, false
-	r.reg, r.regWait = 0, false
+	r.reg, r.regWait, r.arg = 0, false, nil
 	r.showOK = false
 }
 
@@ -84,6 +85,17 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 	if root == nil {
 		r.Reset()
 		return Result{Dropped: true}
+	}
+	if b := r.arg; b != nil {
+		r.Reset()
+		if k.Type != tea.KeyRunes || k.Alt || !b.Arg.Accepts(k.Rune) {
+			return Result{Dropped: true}
+		}
+		inv := Invocation{Action: b.Action, Arg: k.Rune}
+		if b.Cap != 0 && !c.Has(b.Cap) {
+			return Result{Inv: inv, Unsupported: true}
+		}
+		return Result{Inv: inv}
 	}
 	if r.regWait {
 		r.regWait, r.showOK = false, false
@@ -118,7 +130,7 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 		r.Reset()
 		return Result{Dropped: true}
 	}
-	if b := next.leaf; b != nil {
+	if b := next.leaf; b != nil && b.Arg == ArgNone {
 		n, reg := r.count, r.reg
 		r.Reset()
 		inv := Invocation{Action: b.Action, Reg: reg}
@@ -146,6 +158,9 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 	r.keys[r.n] = k
 	r.n++
 	r.node = next
+	if b := next.leaf; b != nil {
+		r.count, r.reg, r.arg = 0, 0, b
+	}
 	r.showOK = false
 	r.armed = !r.o.NoTimeout
 	if r.armed {
@@ -154,7 +169,9 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 	return Result{Pending: true}
 }
 
-func (r *Resolver) Pending() bool { return r.n > 0 || r.count > 0 || r.reg != 0 || r.regWait }
+func (r *Resolver) Pending() bool {
+	return r.n > 0 || r.count > 0 || r.reg != 0 || r.regWait || r.arg != nil
+}
 
 func (r *Resolver) Showcmd() string {
 	if r.showOK {
@@ -176,7 +193,7 @@ func (r *Resolver) Showcmd() string {
 }
 
 func (r *Resolver) WhichKey(ctx Context) string {
-	if !r.o.WhichKey || r.node == nil || r.n == 0 || ctx != r.ctx {
+	if !r.o.WhichKey || r.node == nil || r.n == 0 || ctx != r.ctx || len(r.node.next) == 0 {
 		return ""
 	}
 	next := make([]string, 0, len(r.node.next))
@@ -190,7 +207,7 @@ func (r *Resolver) WhichKey(ctx Context) string {
 func (r *Resolver) Table() *Table { return r.t }
 
 func (r *Resolver) WhichKeyText(ctx Context, cat *i18n.Catalog) string {
-	if !r.o.WhichKey || r.node == nil || r.n == 0 || ctx != r.ctx || cat == nil {
+	if !r.o.WhichKey || r.node == nil || r.n == 0 || ctx != r.ctx || cat == nil || len(r.node.next) == 0 {
 		return ""
 	}
 	type item struct{ key, label string }

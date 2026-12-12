@@ -73,6 +73,8 @@ type inputState struct {
 	regs       registers
 	last       keymap.Invocation
 	visual     selector
+	marks      markBook
+	markFilter string
 }
 
 func (a *App) ist() *inputState {
@@ -225,6 +227,7 @@ func (a *App) notice(sev event.Severity, k i18n.Key, args ...string) {
 }
 
 func (a *App) act(actor comp.Actor, ctx keymap.Context, inv keymap.Invocation) {
+	a.noteJump(actor, inv)
 	if a.editAction(actor, ctx, inv) {
 		return
 	}
@@ -642,6 +645,15 @@ func (a *App) runCommand(line string) {
 		a.openHelp(r.Topic)
 	case command.KindJumps:
 		a.openHelp(topicJumps)
+	case command.KindMarks:
+		if _, any := a.marksContent(r.Topic); !any {
+			a.notice(event.SevError, i18n.InputMsgNoMarks, r.Topic)
+			return
+		}
+		st.markFilter = r.Topic
+		a.openHelp(topicMarks)
+	case command.KindDelMarks:
+		a.delMarks(r.Topic)
 	case command.KindNoHighlight:
 		st.pattern = ""
 		a.pump(svc.Out{Events: []event.Event{event.ListSearch{Pane: uint8(st.findPane)}}})
@@ -764,7 +776,10 @@ func (a *App) onConfirmKey(msg tea.KeyMsg) {
 	}
 }
 
-const topicJumps = "jumps"
+const (
+	topicJumps = "jumps"
+	topicMarks = "marks"
+)
 
 func (a *App) openHelp(topic string) {
 	st := a.ist()
@@ -880,6 +895,9 @@ func (a *App) helpContent(topic string, ctx keymap.Context) help.Content {
 		return help.Content{Title: cat.T(i18n.InputHelpOptionsTitle), Groups: []help.Group{g}}
 	case topicJumps:
 		return a.jumpsContent()
+	case topicMarks:
+		c, _ := a.marksContent(st.markFilter)
+		return c
 	}
 	return help.Content{Title: cat.F(i18n.InputHelpTitle, cat.T(ctxName(ctx))), Groups: a.keyGroups(ctx)}
 }

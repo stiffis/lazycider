@@ -30,6 +30,8 @@ const (
 	KindPin
 	KindUnpin
 	KindWrite
+	KindMarks
+	KindDelMarks
 	KindError
 )
 
@@ -191,6 +193,23 @@ func pin(c call) Result   { return Result{Kind: KindPin} }
 func unpin(c call) Result { return Result{Kind: KindUnpin} }
 func jumps(c call) Result { return Result{Kind: KindJumps} }
 
+func marks(c call) Result { return Result{Kind: KindMarks, Topic: c.arg} }
+
+func delmarks(c call) Result {
+	if c.bang == (c.arg != "") {
+		return fail(i18n.InputMsgInvalidArgument, c.arg)
+	}
+	if c.bang {
+		return Result{Kind: KindDelMarks}
+	}
+	for _, r := range c.arg {
+		if r != ' ' && r != '\'' && (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') {
+			return fail(i18n.InputMsgInvalidArgument, c.arg)
+		}
+	}
+	return Result{Kind: KindDelMarks, Topic: c.arg}
+}
+
 func redraw(c call) Result { return Result{Kind: KindRedraw} }
 
 func registry() []spec {
@@ -217,6 +236,8 @@ func registry() []spec {
 		{"pin", 3, i18n.InputCmdPin, pin},
 		{"unpin", 3, i18n.InputCmdPin, unpin},
 		{"jumps", 2, i18n.InputCmdJumps, jumps},
+		{"marks", 4, i18n.InputCmdMarks, marks},
+		{"delmarks", 4, i18n.InputCmdDelMarks, delmarks},
 		{"redraw", 4, i18n.InputCmdRedraw, redraw},
 		{"source", 2, 0, refused},
 		{"read", 1, 0, refused},

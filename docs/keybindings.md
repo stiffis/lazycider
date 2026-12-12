@@ -67,8 +67,8 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `[of` | follow lyrics: toggle / on / off |
 | `]of` | follow lyrics: toggle / on / off |
 | `.` | repeat the last change |
-| `u` | undo / redo a queue or pin change |
-| `<C-r>` | undo / redo a queue or pin change |
+| `u` | undo / redo a queue, pin or mark change |
+| `<C-r>` | undo / redo a queue, pin or mark change |
 | `<C-z>` | suspend |
 | `@:` | repeat the last command line |
 | `@@` | repeat the last command line |
@@ -79,6 +79,9 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `<C-g>` | song and position |
 | `q` | close or leave |
 | `y` | yes (any other key: no) |
+| `m{x}` | mark the row (a-z) or pin the page (A-Z) |
+| `'{x}` | go to a mark ('' back to before the jump) |
+| `` `{x} `` | go to a mark ('' back to before the jump) |
 
 ## Sidebar
 

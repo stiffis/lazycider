@@ -14,7 +14,21 @@ var ErrConflict = errors.New("keymap: conflicting bindings")
 
 type ArgKind uint8
 
-const ArgNone ArgKind = 0
+const (
+	ArgNone ArgKind = iota
+	ArgMark
+	ArgJump
+)
+
+func (k ArgKind) Accepts(r rune) bool {
+	switch k {
+	case ArgMark:
+		return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+	case ArgJump:
+		return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r == '\'' || r == '`'
+	}
+	return false
+}
 
 type CountKind uint8
 

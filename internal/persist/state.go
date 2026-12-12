@@ -27,6 +27,9 @@ const (
 	MaxPins      = 64
 	MaxFolds     = 32
 	MaxUIValue   = 32
+	MaxMarkPages = 50
+	MaxMarks     = MaxMarkPages * 26
+	keptMarks    = 4 * 26
 )
 
 var ErrRejected = errors.New("state.json rejected")
@@ -49,6 +52,17 @@ type Pin struct {
 	Kind   uint8  `json:"kind"`
 	Origin uint8  `json:"origin"`
 	ID     string `json:"id"`
+	Mark   string `json:"mark,omitempty"`
+}
+
+type Mark struct {
+	Page   uint8  `json:"page"`
+	Kind   uint8  `json:"kind"`
+	Origin uint8  `json:"origin"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Item   string `json:"item,omitempty"`
+	Index  int    `json:"index"`
 }
 
 type State struct {
@@ -65,6 +79,7 @@ type State struct {
 	Right              string   `json:"right,omitempty"`
 	UpNextTab          string   `json:"upnextTab,omitempty"`
 	BackendKind        string   `json:"backendKind,omitempty"`
+	Marks              []Mark   `json:"marks,omitempty"`
 }
 
 type Store struct {
@@ -190,9 +205,40 @@ func validPins(pins []Pin) []Pin {
 		if len(out) == MaxPins {
 			break
 		}
-		if ValidID(p.ID) {
-			out = append(out, p)
+		if !ValidID(p.ID) {
+			continue
 		}
+		if len(p.Mark) != 1 || p.Mark[0] < 'A' || p.Mark[0] > 'Z' {
+			p.Mark = ""
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+func validMarks(marks []Mark) []Mark {
+	var out []Mark
+	type key struct {
+		page, kind, origin uint8
+		id, name           string
+	}
+	seen := map[key]bool{}
+	for _, m := range marks {
+		if len(out) == MaxMarks {
+			break
+		}
+		if len(m.Name) != 1 || m.Name[0] < 'a' || m.Name[0] > 'z' || !ValidID(m.ID) || m.Index < 0 || m.Index >= MaxContext {
+			continue
+		}
+		if m.Item != "" && !ValidID(m.Item) {
+			m.Item = ""
+		}
+		k := key{m.Page, m.Kind, m.Origin, m.ID, m.Name}
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		out = append(out, m)
 	}
 	return out
 }
@@ -221,6 +267,7 @@ func sanitize(st State, nameRunes int) (State, error) {
 	st.SavedAt = capBytes(text.Clean(st.SavedAt, 64), 64)
 	st.ContextTrackIDs = validIDs(st.ContextTrackIDs, MaxContext)
 	st.Pins = validPins(st.Pins)
+	st.Marks = validMarks(st.Marks)
 	st.Folds = validIDs(st.Folds, MaxFolds)
 	st.Right, st.UpNextTab = cleanUI(st.Right), cleanUI(st.UpNextTab)
 	st.BackendKind = cleanUI(st.BackendKind)
@@ -245,8 +292,16 @@ func Encode(st State) ([]byte, error) {
 	}
 	st.ActivePlaylistName = capBytes(st.ActivePlaylistName, MaxNameBytes)
 	b, err := json.MarshalIndent(st, "", "  ")
+	for err == nil && len(b) > MaxBytes/2 && len(st.Marks) > keptMarks {
+		st.Marks = st.Marks[:max(len(st.Marks)/2, keptMarks)]
+		b, err = json.MarshalIndent(st, "", "  ")
+	}
 	for err == nil && len(b) > MaxBytes/2 && len(st.ContextTrackIDs) > 0 {
 		st.ContextTrackIDs = st.ContextTrackIDs[:len(st.ContextTrackIDs)/2]
+		b, err = json.MarshalIndent(st, "", "  ")
+	}
+	for err == nil && len(b) > MaxBytes/2 && len(st.Marks) > 0 {
+		st.Marks = st.Marks[:len(st.Marks)/2]
 		b, err = json.MarshalIndent(st, "", "  ")
 	}
 	if err == nil && len(b) > MaxBytes/2 {

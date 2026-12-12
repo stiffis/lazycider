@@ -31,7 +31,7 @@
           │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
           │  <C-^>       alternate page                     QUEUE                                            │          
           │  go          preview without moving focus        .           repeat the last change              │          
-          │  gh          Home                                u <C-r>     undo / redo a queue or pin change   │          
+          │  gh          Home                                u <C-r>     undo / redo a queue, pin or mark c… │          
           │  gc          go to the current song             VISUAL MODE                                      │          
           ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
@@ -71,7 +71,7 @@
           │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
           │  <C-^>       alternate page                     QUEUE                                            │          
           │  go          preview without moving focus        .           repeat the last change              │          
-          │  gh          Home                                u <C-r>     undo / redo a queue or pin change   │          
+          │  gh          Home                                u <C-r>     undo / redo a queue, pin or mark c… │          
           │  gc          go to the current song             VISUAL MODE                                      │          
           │  gs          Settings                            <C-c>       save and quit                       │          
           ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
@@ -86,8 +86,6 @@
                                                                                                                         
                                                                                                                         
           ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
-          │  g?          this help                           <C-w>o      content only (again restores)       │          
-          │  K           info about the item                 <C-w><      narrower / wider side pane          │          
           │  <C-g>       song and position                   <C-w>=      reset the pane sizes                │          
           │  q           close or leave                     SCROLLING                                        │          
           │ MOTIONS                                          <C-d> <C-u> half page down / up                 │          
@@ -106,10 +104,12 @@
           │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
           │  <C-^>       alternate page                     QUEUE                                            │          
           │  go          preview without moving focus        .           repeat the last change              │          
-          │  gh          Home                                u <C-r>     undo / redo a queue or pin change   │          
+          │  gh          Home                                u <C-r>     undo / redo a queue, pin or mark c… │          
           │  gc          go to the current song             VISUAL MODE                                      │          
           │  gs          Settings                            <C-c>       save and quit                       │          
           │  R           refresh                                                                             │          
+          │  m           mark the row (a-z) or pin the pag…                                                  │          
+          │  '           go to a mark ('' back to before t…                                                  │          
           │ SEARCH                                                                                           │          
           │  g/          search the catalog                                                                  │          
           │  / ?         find in this list                                                                   │          

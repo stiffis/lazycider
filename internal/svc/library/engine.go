@@ -2,6 +2,7 @@ package library
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 
@@ -85,6 +86,7 @@ type Engine struct {
 	lru       []entry
 	open      music.ItemRef
 	pins      []music.Item
+	marks     []rune
 	pctx      event.PlaylistContext
 }
 
@@ -367,21 +369,69 @@ func (e *Engine) LoadRecentlyPlayed() svc.Out {
 	})}
 }
 
-func (e *Engine) Pin(ref music.ItemRef, mark rune, on bool) svc.Out {
-	for i, p := range e.pins {
-		if p.Ref == ref {
-			if on {
-				return svc.Out{}
-			}
-			e.pins = append(e.pins[:i], e.pins[i+1:]...)
-			return svc.Out{Events: []event.Event{event.PinsChanged{Pins: append([]music.Item(nil), e.pins...)}}}
+func PinLetter(r rune) bool { return r >= 'A' && r <= 'Z' }
+
+func (e *Engine) pinsChanged() svc.Out {
+	return svc.Out{Events: []event.Event{event.PinsChanged{Pins: slices.Clone(e.pins), Marks: slices.Clone(e.marks)}}}
+}
+
+func (e *Engine) pinIndex(ref music.ItemRef) int {
+	return slices.IndexFunc(e.pins, func(p music.Item) bool { return p.Ref == ref })
+}
+
+func (e *Engine) PinMark(ref music.ItemRef) (rune, bool) {
+	if i := e.pinIndex(ref); i >= 0 {
+		return e.marks[i], true
+	}
+	return 0, false
+}
+
+func (e *Engine) Marked(mark rune) (music.ItemRef, bool) {
+	if i := slices.Index(e.marks, mark); i >= 0 && PinLetter(mark) {
+		return e.pins[i].Ref, true
+	}
+	return music.ItemRef{}, false
+}
+
+func (e *Engine) Pinned() ([]music.Item, []rune) { return slices.Clone(e.pins), slices.Clone(e.marks) }
+
+func (e *Engine) letter(i int, mark rune) {
+	for j := range e.marks {
+		if e.marks[j] == mark {
+			e.marks[j] = 0
 		}
 	}
-	if !on || len(e.pins) >= MaxPins || strings.TrimSpace(ref.ID) == "" {
+	e.marks[i] = mark
+}
+
+func (e *Engine) Pin(ref music.ItemRef, mark rune, on bool) svc.Out {
+	if !PinLetter(mark) {
+		mark = 0
+	}
+	i := e.pinIndex(ref)
+	switch {
+	case !on && i < 0:
+		return svc.Out{}
+	case !on:
+		e.pins = slices.Delete(e.pins, i, i+1)
+		e.marks = slices.Delete(e.marks, i, i+1)
+		return e.pinsChanged()
+	case i >= 0:
+		if mark == 0 || e.marks[i] == mark {
+			return svc.Out{}
+		}
+		e.letter(i, mark)
+		return e.pinsChanged()
+	}
+	if len(e.pins) >= MaxPins || strings.TrimSpace(ref.ID) == "" {
 		return svc.Out{}
 	}
 	e.pins = append(e.pins, music.Item{Ref: ref, Title: e.title(ref)})
-	return svc.Out{Events: []event.Event{event.PinsChanged{Pins: append([]music.Item(nil), e.pins...)}}}
+	e.marks = append(e.marks, 0)
+	if mark != 0 {
+		e.letter(len(e.marks)-1, mark)
+	}
+	return e.pinsChanged()
 }
 
 func copyItemPage(p music.ItemPage) music.ItemPage {

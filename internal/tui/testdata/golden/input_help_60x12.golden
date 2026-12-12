@@ -30,7 +30,7 @@
   [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────╮[0m  
   [90m│[0m [1mQUEUE                                               [0m [90m│[0m  
   [90m│[0m [1m .          [0m repeat the last change                  [90m│[0m  
-  [90m│[0m [1m u <C-r>    [0m undo / redo a queue or pin change       [90m│[0m  
+  [90m│[0m [1m u <C-r>    [0m undo / redo a queue, pin or mark change [90m│[0m  
   [90m│[0m [1mVISUAL MODE                                         [0m [90m│[0m  
   [90m│[0m [1m <C-c>      [0m save and quit                           [90m│[0m  
   [90m╰─ [0m[91m14/14 · <C-f> more · / find · q close[0m[90m ──────────────╯[0m  

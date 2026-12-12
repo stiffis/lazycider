@@ -95,6 +95,8 @@ const (
 	ActTabNext
 	ActTabPrev
 	ActRefresh
+	ActMark
+	ActJumpMark
 )
 
 const (

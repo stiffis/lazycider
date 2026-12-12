@@ -22,8 +22,7 @@ func main() {
 			if (b.Ctx == keymap.CtxAll) != (ctx == int(keymap.CtxNone)) || b.Modes == keymap.ModeVisual.Bit() {
 				continue
 			}
-			seq := strings.ReplaceAll(keymap.SeqString(b.Seq), "|", `\|`)
-			rows = append(rows, fmt.Sprintf("| `%s` | %s |", seq, strings.ReplaceAll(cat.T(b.Help), "|", `\|`)))
+			rows = append(rows, fmt.Sprintf("| %s | %s |", code(b), strings.ReplaceAll(cat.T(b.Help), "|", `\|`)))
 		}
 		if len(rows) != 0 {
 			fmt.Printf("\n## %s\n\n| Keys | Action |\n| --- | --- |\n%s\n", name, strings.Join(rows, "\n"))
@@ -33,13 +32,24 @@ func main() {
 	seen := map[string]bool{}
 	for _, ctx := range []keymap.Context{keymap.CtxList, keymap.CtxQueue} {
 		for _, b := range keymap.Bindings(table, ctx, ^caps.Set(0)) {
-			seq := strings.ReplaceAll(keymap.SeqString(b.Seq), "|", `\|`)
+			seq := code(b)
 			if b.Modes != keymap.ModeVisual.Bit() || seen[seq] {
 				continue
 			}
 			seen[seq] = true
-			rows = append(rows, fmt.Sprintf("| `%s` | %s |", seq, strings.ReplaceAll(cat.T(b.Help), "|", `\|`)))
+			rows = append(rows, fmt.Sprintf("| %s | %s |", seq, strings.ReplaceAll(cat.T(b.Help), "|", `\|`)))
 		}
 	}
 	fmt.Printf("\n## Visual mode\n\nEnter with `V` or `v` in the track list, the queue or the history. Motions extend the selection.\n\n| Keys | Action |\n| --- | --- |\n%s\n", strings.Join(rows, "\n"))
+}
+
+func code(b keymap.Binding) string {
+	seq := strings.ReplaceAll(keymap.SeqString(b.Seq), "|", `\|`)
+	if b.Arg != keymap.ArgNone {
+		seq += "{x}"
+	}
+	if strings.Contains(seq, "`") {
+		return "`` " + seq + " ``"
+	}
+	return "`" + seq + "`"
 }

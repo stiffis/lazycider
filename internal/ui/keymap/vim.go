@@ -279,6 +279,11 @@ func vimBindings() []Binding {
 	for _, r := range rows {
 		out = append(out, Binding{Seq: MustSeq(r.seq), Action: r.act, Counts: r.counts, Help: r.help, Ctx: r.ctx, Modes: r.modes, Cap: r.cap})
 	}
+	out = append(out,
+		Binding{Seq: MustSeq("m"), Action: ActMark, Arg: ArgMark, Help: i18n.InputHelpMark, Ctx: CtxAll, Modes: ModesNormal},
+		Binding{Seq: MustSeq("'"), Action: ActJumpMark, Arg: ArgJump, Help: i18n.InputHelpJumpMark, Ctx: CtxAll, Modes: ModesNormal},
+		Binding{Seq: MustSeq("`"), Action: ActJumpMark, Arg: ArgJump, Help: i18n.InputHelpJumpMark, Ctx: CtxAll, Modes: ModesNormal},
+	)
 	for _, o := range operatorRows() {
 		for i, m := range o.motion {
 			out = append(out, Binding{Seq: MustSeq(o.op + m), Action: o.act, Motion: o.acts[i], Counts: CountRepeat, Help: o.help, Ctx: o.ctx, Modes: ModesNormal, Cap: o.cap})

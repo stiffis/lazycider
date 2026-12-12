@@ -172,6 +172,14 @@ const (
 	InputMsgNewestChange
 	InputMsgUndone
 	InputMsgRedone
+	InputHelpMark
+	InputHelpJumpMark
+	InputHelpMarksTitle
+	InputMsgMarkNotSet
+	InputMsgNoMarks
+	InputMsgMarkNeedsPage
+	InputCmdMarks
+	InputCmdDelMarks
 )
 
 func inputNames() []string {
@@ -345,6 +353,14 @@ func inputNames() []string {
 		InputMsgNewestChange & areaMask:       "input.msg.newest_change",
 		InputMsgUndone & areaMask:             "input.msg.undone",
 		InputMsgRedone & areaMask:             "input.msg.redone",
+		InputHelpMark & areaMask:              "input.help.mark",
+		InputHelpJumpMark & areaMask:          "input.help.jump_mark",
+		InputHelpMarksTitle & areaMask:        "input.help.marks_title",
+		InputMsgMarkNotSet & areaMask:         "input.msg.mark_not_set",
+		InputMsgNoMarks & areaMask:            "input.msg.no_marks",
+		InputMsgMarkNeedsPage & areaMask:      "input.msg.mark_needs_page",
+		InputCmdMarks & areaMask:              "input.cmd.marks",
+		InputCmdDelMarks & areaMask:           "input.cmd.delmarks",
 		InputGroupVisual & areaMask:           "input.group.visual",
 		InputMsgNoVisual & areaMask:           "input.msg.no_visual",
 	}

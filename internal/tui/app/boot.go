@@ -33,8 +33,12 @@ func (a *App) onLoaded(e event.StateLoaded) {
 		kind := b.Info().Kind
 		saved := e.Snapshot.BackendKind
 		if saved == kind || (saved == "" && kind == "cider") {
-			for _, ref := range e.Snapshot.Pins {
-				a.pump(a.lib.Pin(ref, 0, true))
+			for i, ref := range e.Snapshot.Pins {
+				var mark rune
+				if i < len(e.Snapshot.PinMarks) {
+					mark = e.Snapshot.PinMarks[i]
+				}
+				a.pump(a.lib.Pin(ref, mark, true))
 			}
 			if id := e.Snapshot.State.ActivePlaylistID; id != "" && b.Facets().Library != nil {
 				origin := music.OriginLibrary

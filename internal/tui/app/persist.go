@@ -35,7 +35,7 @@ func rightMode(s string) (intent.RightMode, bool) {
 }
 
 func (a *App) snapshotUI() persist.UI {
-	ui := persist.UI{Right: rightName(a.right)}
+	ui := persist.UI{Right: rightName(a.right), Marks: a.ist().marks.save()}
 	for _, c := range a.comps {
 		if p, ok := c.(comp.Persister); ok {
 			p.SaveUI(&ui)
@@ -45,6 +45,7 @@ func (a *App) snapshotUI() persist.UI {
 }
 
 func (a *App) restoreUI(ui persist.UI) {
+	a.ist().marks.load(ui.Marks)
 	for _, c := range a.comps {
 		if p, ok := c.(comp.Persister); ok {
 			p.LoadUI(ui)

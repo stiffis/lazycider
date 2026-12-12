@@ -14,6 +14,7 @@ import (
 type edit struct {
 	queue []playback.Action
 	pins  []intent.Pin
+	marks []markEdit
 }
 
 type change struct {
@@ -141,12 +142,25 @@ func (a *App) recordQueue(in intent.Intent) {
 }
 
 func (a *App) pin(in intent.Pin) {
+	old, was := a.lib.PinMark(in.Ref)
+	holder, held := a.lib.Marked(in.Mark)
 	out := a.lib.Pin(in.Ref, in.Mark, in.On)
-	if len(out.Events) > 0 {
-		back := in
-		back.On = !in.On
-		a.undo.record(edit{pins: []intent.Pin{in}}, edit{pins: []intent.Pin{back}})
+	if len(out.Events) == 0 {
+		return
 	}
+	var back []intent.Pin
+	switch {
+	case !in.On:
+		back = []intent.Pin{{Ref: in.Ref, Mark: old, On: true}}
+	case was:
+		back = []intent.Pin{{Ref: in.Ref, On: false}, {Ref: in.Ref, Mark: old, On: true}}
+	default:
+		back = []intent.Pin{{Ref: in.Ref, On: false}}
+	}
+	if held && holder != in.Ref {
+		back = append(back, intent.Pin{Ref: holder, Mark: in.Mark, On: true})
+	}
+	a.undo.record(edit{pins: []intent.Pin{in}}, edit{pins: back})
 	a.pump(out)
 }
 
@@ -169,6 +183,9 @@ func (a *App) undoRedo(redo bool, n int) {
 		}
 		for _, p := range e.pins {
 			a.pump(a.lib.Pin(p.Ref, p.Mark, p.On))
+		}
+		for _, m := range e.marks {
+			a.ist().marks.apply(m)
 		}
 		if len(e.queue) > 0 {
 			ops = append(ops, e.queue...)

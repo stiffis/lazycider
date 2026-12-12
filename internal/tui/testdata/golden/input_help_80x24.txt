@@ -65,7 +65,7 @@
   │  yof [of ]of follow lyrics: toggle / on / off                            │  
   │ QUEUE                                                                    │  
   │  .           repeat the last change                                      │  
-  │  u <C-r>     undo / redo a queue or pin change                           │  
+  │  u <C-r>     undo / redo a queue, pin or mark change                     │  
   │ VISUAL MODE                                                              │  
   │  <C-c>       save and quit                                               │  
   ╰─ 5/5 · <C-f> more · / find · q close ────────────────────────────────────╯  

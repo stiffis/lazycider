@@ -207,6 +207,10 @@ func appendixA() []vimCase {
 		{"[e", Q, nm, ActExchangeUp, 0},
 		{".", L, nm, ActDot, 0},
 		{"u", Q, nm, ActUndo, 0},
+		{"ma", L, nm, ActMark, 0},
+		{"mB", T, nm, ActMark, 0},
+		{"'a", L, nm, ActJumpMark, 0},
+		{"`a", Q, nm, ActJumpMark, 0},
 		{"<C-r>", T, nm, ActRedo, 0},
 		{"V", L, nm, ActVisual, 0},
 		{"v", Q, nm, ActVisual, 0},
@@ -271,7 +275,11 @@ func TestDefaultVimCoversEveryRowWithATableTest(t *testing.T) {
 		covered[SeqString(MustSeq(dropCount(c.seq)))+"/"+string(rune('A'+c.act.Area()))] = true
 	}
 	for _, b := range DefaultVim().binds {
-		if !covered[SeqString(b.Seq)+"/"+string(rune('A'+b.Action.Area()))] {
+		seq := SeqString(b.Seq)
+		if b.Arg != ArgNone {
+			seq += "a"
+		}
+		if !covered[seq+"/"+string(rune('A'+b.Action.Area()))] {
 			t.Errorf("%s (action %d) has no Appendix A table case", SeqString(b.Seq), b.Action)
 		}
 	}
@@ -279,7 +287,7 @@ func TestDefaultVimCoversEveryRowWithATableTest(t *testing.T) {
 
 func TestDeferredKeysStayUnbound(t *testing.T) {
 	r := NewResolver(DefaultVim(), Options{})
-	for _, seq := range []string{"ma", "'a", "mA", "``", "''", `"a`, "<C-w>+", "<C-w>-"} {
+	for _, seq := range []string{"<C-w>+", "<C-w>-"} {
 		r.Reset()
 		keys := MustSeq(seq)
 		first := r.Feed(keys[0], CtxQueue, ModeNormal, ^caps.Set(0), time.Time{})
@@ -559,5 +567,44 @@ func TestRoundTwoVisualMode(t *testing.T) {
 	r.Reset()
 	if res := feedSeq(r, CtxGrid, ModeNormal, "V"); res.Fired() {
 		t.Errorf("V fired in the grid: %+v", res.Inv)
+	}
+}
+
+func TestMarkKeysTakeOneArgument(t *testing.T) {
+	r := NewResolver(DefaultVim(), Options{WhichKey: true})
+	for _, tc := range []struct {
+		seq  string
+		act  Action
+		arg  rune
+		fire bool
+	}{
+		{"ma", ActMark, 'a', true},
+		{"mZ", ActMark, 'Z', true},
+		{"m'", ActMark, 0, false},
+		{"m1", ActMark, 0, false},
+		{"m<Esc>", ActMark, 0, false},
+		{"'b", ActJumpMark, 'b', true},
+		{"''", ActJumpMark, '\'', true},
+		{"``", ActJumpMark, '`', true},
+		{"`Q", ActJumpMark, 'Q', true},
+		{"'<CR>", ActJumpMark, 0, false},
+		{"3ma", ActMark, 'a', true},
+		{`"ama`, ActMark, 'a', true},
+	} {
+		r.Reset()
+		keys := MustSeq(tc.seq)
+		var res Result
+		for i, k := range keys {
+			res = r.Feed(k, CtxList, ModeNormal, ^caps.Set(0), time.Time{})
+			if i == len(keys)-2 && tc.seq[0] != '3' && tc.seq[0] != '"' && (!res.Pending || r.Showcmd() != SeqString(keys[:1]) || r.WhichKey(CtxList) != "") {
+				t.Errorf("%s: after the command key pending %v showcmd %q which-key %q", tc.seq, res.Pending, r.Showcmd(), r.WhichKey(CtxList))
+			}
+		}
+		if res.Fired() != tc.fire || (tc.fire && (res.Inv.Action != tc.act || res.Inv.Arg != tc.arg || res.Inv.Count != 0 || res.Inv.Reg != 0)) {
+			t.Errorf("%s: %+v", tc.seq, res)
+		}
+		if r.Pending() {
+			t.Errorf("%s left the resolver pending", tc.seq)
+		}
 	}
 }

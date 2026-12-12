@@ -647,6 +647,13 @@ func (m *Model) Selection() *listview.View {
 
 func (m *Model) Touch() { m.bump() }
 
+func (m *Model) LeaveHero() {
+	if m.hero {
+		m.hero = false
+		m.bump()
+	}
+}
+
 func (m *Model) entry(i int) (music.ItemRef, string, string) {
 	if i < len(m.tracks) {
 		t := m.tracks[i]
