@@ -74,7 +74,7 @@ go build ./...
 
 `cmd/lazycider` assembles the app. `internal/backend` defines capability interfaces for Cider, MPD and MPRIS. `internal/svc` runs requests, playback polling, and persistence. `internal/tui/app` routes input and composes views from `internal/tui/comp`. Theme, layout, text fitting, and the key resolver live under `internal/ui`.
 
-Normal tests use isolated configuration and simulated backends. Run the optional Cider read check against an open instance with `LAZYCIDER_LIVE_TEST=1 go test ./internal/backend/cider -run TestLiveReadAPI -v -count=1`. The playback and volume checks also require `LAZYCIDER_LIVE_CONTROLS=1`. To measure position granularity for is-playing inference, start playback in Cider and run `LAZYCIDER_LIVE_TEST=1 go test ./internal/backend/cider -run TestLiveStatusGranularity -v -count=1`. This check only reads.
+Normal tests use isolated configuration and simulated backends. Run the optional Cider read check against an open instance with `LAZYCIDER_LIVE_TEST=1 go test ./internal/backend/cider -run TestLiveReadAPI -v -count=1`. The playback and volume checks also require `LAZYCIDER_LIVE_CONTROLS=1`. To measure position granularity for is-playing inference, start playback in Cider and run `LAZYCIDER_LIVE_TEST=1 go test ./internal/backend/cider -run TestLiveStatusGranularity -v -count=1`. This check only reads. On 2026-12-11, Cider reported the position in steps of about one second. Playback and a pause one poll later strayed by the same amount, so inference stays off.
 
 Run the MPRIS integration test using an isolated D-Bus session and a fixture player.
 
