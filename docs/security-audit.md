@@ -2,11 +2,11 @@
 
 Reviewed on 2026-11-28 against the 80 findings recorded at commit `948040a` on `refactor/arquitectura`, and rechecked on 2026-12-11. The original ratings were 3 medium, 59 low and 18 informational. Identifiers retain their original numbering, including the filesystem and resource suffixes.
 
-**78 addressed, 2 awaiting the same host action.** Each row preserves the original finding title and identifies the implementation or a named regression test. An addressed row closes the recorded risk within the stated scope.
+**80 addressed.** Each row preserves the original finding title and identifies the implementation or a named regression test. An addressed row closes the recorded risk within the stated scope.
 
 ## Remaining work
 
-- **FS-10 and SC-01** refer to the same installed file. The privileged installer sets the correct owner. On 2026-12-11, `command -v lazycider` resolved to `/usr/local/bin/lazycider`, and `stat` reported `stiff:stiff` and mode `0755` in the root-owned directory. That copy predates the refactor. A system administrator can reinstall a trusted build as root with mode 0755. [Installer](../install.sh)
+None. FS-10 and SC-01 closed on 2026-12-11 after the installed copy was replaced.
 
 ## Network and privacy
 
@@ -53,7 +53,7 @@ Reviewed on 2026-11-28 against the 80 findings recorded at commit `948040a` on `
 | FS-06 | low | Config and cache directory trust is not checked: no ownership check, parent symlinks followed, path resolved again on every call | **Addressed.** Safefile rechecks directory ownership and mode after opening the directory. If the session store cannot open, the app reports the reason in the status line and runs in memory. [TestFS06_GroupWritableStateDirIsRefused](../internal/persist/state_test.go) · [TestFS06_StateDirectoryFailureAppearsInView](../internal/tui/app/config_test.go) · [compose.go](../cmd/lazycider/compose.go) |
 | FS-08 | info | state.json schema is barely validated; restored IDs can contain '..' and reach AMAPI paths | **Addressed.** Persistence validates IDs and restores bounded context. Cider checks path segments before building AMAPI requests. [TestFS08_StateIDsValidated](../internal/persist/validate_test.go) · [TestFS08_PathSegmentsRejectDotsAndEscape](../internal/backend/cider/amapi_test.go) |
 | FS-09 | info | No directory fsync after rename | **Addressed.** Publishing syncs the file and parent directory. Unchanged bytes skip the write. [TestFS09_DirectoryIsSyncedAfterRename](../internal/safefile/safefile_test.go) · [TestFS09_UnchangedBytesSkipTheWrite](../internal/safefile/safefile_test.go) |
-| FS-10 | low | install.sh leaves the installed binary owned by the unprivileged user inside a root-owned PATH directory | **Host action.** Privileged installs now set ownership explicitly. A system administrator still needs to replace the installed copy on the audited host. [install.sh](../install.sh) · [README.md](../README.md) |
+| FS-10 | low | install.sh leaves the installed binary owned by the unprivileged user inside a root-owned PATH directory | **Addressed.** Privileged installs set ownership explicitly. On 2026-12-11 the owner replaced `/usr/local/bin/lazycider` with `sudo install -o root -g root -m 0755`. `stat` then reported `root:root` and mode `0755`. [install.sh](../install.sh) · [README.md](../README.md) |
 | FS-11 | info | Tests isolate HOME and XDG dirs only test by test, so one forgotten Setenv writes the developer's real state and cache | **Addressed.** Package harnesses isolate HOME/XDG and verify state and artwork paths. MPRIS integration uses a separate, opt-in session bus. [TestFS11_ArtworkCacheLivesInTheTestRoot](../internal/artwork/main_test.go) · [TestPrivateSession](../internal/backend/mpris/mpris_test.go) |
 | REQ-01-FS | info | Reconcile the two conflicting persistence specs before implementing safefile | **Addressed.** Shared safefile implements bounded reads, locking, deterministic atomic writes and private modes. Config, state and secrets apply their own size limits. [TestREQ01FS_WriteAtomicRoundTripsWith0600](../internal/safefile/safefile_test.go) · [TestREQ01FS_ConcurrentWritersNeverExposePartialFiles](../internal/safefile/safefile_test.go) |
 | REQ-02-FS | low | Managed symlink load path can hang startup on a FIFO, and its target is not otherwise restricted | **Addressed.** Managed symlink reads apply regular-file, owner and permission checks to the target descriptor and are time-bounded. [TestREQ02FS_ManagedFIFODoesNotHang](../internal/safefile/safefile_test.go) · [TestREQ02FS_ManagedLinkAppliesTheDescriptorChecks](../internal/safefile/safefile_test.go) |
@@ -90,7 +90,7 @@ Reviewed on 2026-11-28 against the 80 findings recorded at commit `948040a` on `
 
 | Finding | Original rating | Original finding | Disposition and evidence |
 | --- | --- | --- | --- |
-| SC-01 | low | install.sh leaves the root-path binary owned by the invoking user (confirmed on this machine) | **Host action.** The privileged installer sets root ownership. FS-10 records the outstanding replacement of the existing user-owned binary. [install.sh](../install.sh) |
+| SC-01 | low | install.sh leaves the root-path binary owned by the invoking user (confirmed on this machine) | **Addressed.** The privileged installer sets root ownership. The user-owned copy was replaced on 2026-12-11, as recorded under FS-10. [install.sh](../install.sh) |
 | SC-03 | low | GitHub Actions use floating major tags instead of commit SHAs | **Addressed.** The CI workflow pins action SHAs and Dependabot monitors action updates. [ci.yml](../.github/workflows/ci.yml) · [dependabot.yml](../.github/dependabot.yml) |
 | SC-04 | low | No vulnerability scanning in CI; one Windows-only advisory in x/sys | **Addressed.** CI uses a pinned vulnerability scanner and a test guards the minimum patched x/sys release. [ci.yml](../.github/workflows/ci.yml) · [TestSC04_XSysAtLeastPatchedRelease](../internal/archtest/module_test.go) |
 | SC-07 | info | Module path 'lazycider' is not the canonical repo path, so there is no verifiable `go install` route | **Addressed.** The canonical module path is used by Go and the documented installer. [TestSC07_CanonicalModulePath](../internal/archtest/module_test.go) · [go.mod](../go.mod) · [README.md](../README.md) |
