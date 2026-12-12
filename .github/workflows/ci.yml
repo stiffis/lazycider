@@ -49,7 +49,9 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - name: Exercise MPRIS on a private session bus
-        run: dbus-run-session -- env LAZYCIDER_TEST_PRIVATE_BUS=1 go test -race ./internal/backend/mpris -run '^TestPrivateSession$' -count=1
+        run: |
+          dbus-run-session -- env LAZYCIDER_TEST_PRIVATE_BUS=1 go test -race ./internal/backend/mpris -run '^TestPrivateSession$' -count=1
+          dbus-run-session -- env LAZYCIDER_TEST_PRIVATE_BUS=1 go test -race ./internal/tui -run '^TestHostileTERM02_MPRISFramesNeverReachTheTerminal$' -count=1
       - run: go build ./...
       - run: bash -n install.sh
       - run: shellcheck install.sh
