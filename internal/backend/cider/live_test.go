@@ -296,3 +296,78 @@ func waitLive(check func() (bool, error)) error {
 	}
 	return fmt.Errorf("Cider did not reach the expected state within 4 seconds")
 }
+
+type positionSample struct {
+	at  time.Duration
+	pos time.Duration
+}
+
+func TestLiveStatusGranularity(t *testing.T) {
+	c := liveClient(t)
+	playing, err := c.IsPlaying(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !playing {
+		t.Skip("start playback in Cider to measure position granularity")
+	}
+	const fastestPoll = 900 * time.Millisecond
+	start := time.Now()
+	var samples []positionSample
+	var track string
+	var changes []time.Duration
+	for time.Since(start) < 10*time.Second {
+		before := time.Since(start)
+		np, err := c.NowPlaying(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		at := before + (time.Since(start)-before)/2
+		if track == "" {
+			track = np.TrackID
+		}
+		if np.TrackID != track || np.TrackID == "" {
+			break
+		}
+		s := positionSample{at: at, pos: time.Duration(np.CurrentSec * float64(time.Second))}
+		if n := len(samples); n > 0 && s.pos != samples[n-1].pos {
+			changes = append(changes, s.at)
+		}
+		samples = append(samples, s)
+		time.Sleep(100 * time.Millisecond)
+	}
+	if len(samples) < 20 {
+		t.Skipf("only %d samples before the track changed", len(samples))
+	}
+	var step time.Duration
+	for i := 1; i < len(changes); i++ {
+		step = max(step, changes[i]-changes[i-1])
+	}
+	var noise time.Duration
+	pairs := 0
+	for i := range samples {
+		for j := i + 1; j < len(samples); j++ {
+			gap := samples[j].at - samples[i].at
+			if gap < fastestPoll {
+				continue
+			}
+			if gap > 1100*time.Millisecond {
+				break
+			}
+			pairs++
+			d := (samples[j].pos - samples[i].pos) - gap
+			noise = max(noise, d, -d)
+		}
+	}
+	room := fastestPoll - noise
+	t.Logf("samples=%d position_updates=%d slowest_update=%s pairs=%d playing_noise=%s pause_drift_at_fastest_poll>=%s infer_tolerance=%s", len(samples), len(changes), step, pairs, noise, fastestPoll, inferTol)
+	if pairs == 0 {
+		t.Fatal("no sample pairs one poll apart")
+	}
+	if noise >= room {
+		t.Errorf("playing noise %s leaves no tolerance that separates playback from a pause one poll later", noise)
+	}
+	if inferTol < noise || inferTol >= room {
+		t.Errorf("infer tolerance %s is outside the measured safe window [%s, %s)", inferTol, noise, room)
+	}
+}
