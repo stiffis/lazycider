@@ -179,6 +179,9 @@ func enInput() []Entry {
 		InputMsgMarkNeedsPage & areaMask:      {Other: "a mark needs a row under the cursor"},
 		InputCmdMarks & areaMask:              {Other: "list marks"},
 		InputCmdDelMarks & areaMask:           {Other: "delete marks (! = every row mark on this page)"},
+		InputCmdRegisters & areaMask:          {Other: "list registers"},
+		InputHelpRegistersTitle & areaMask:    {Other: "Registers"},
+		InputMsgRegisterItems & areaMask:      {One: "1 item: {2}", Other: "{n} items: {2}"},
 		InputGroupVisual & areaMask:           {Other: "VISUAL MODE"},
 		InputMsgNoVisual & areaMask:           {Other: "no previous Visual selection"},
 	}

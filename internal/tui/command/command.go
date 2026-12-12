@@ -32,6 +32,7 @@ const (
 	KindWrite
 	KindMarks
 	KindDelMarks
+	KindRegisters
 	KindError
 )
 
@@ -195,6 +196,8 @@ func jumps(c call) Result { return Result{Kind: KindJumps} }
 
 func marks(c call) Result { return Result{Kind: KindMarks, Topic: c.arg} }
 
+func registers(c call) Result { return Result{Kind: KindRegisters, Topic: c.arg} }
+
 func delmarks(c call) Result {
 	if c.bang == (c.arg != "") {
 		return fail(i18n.InputMsgInvalidArgument, c.arg)
@@ -238,6 +241,8 @@ func registry() []spec {
 		{"jumps", 2, i18n.InputCmdJumps, jumps},
 		{"marks", 4, i18n.InputCmdMarks, marks},
 		{"delmarks", 4, i18n.InputCmdDelMarks, delmarks},
+		{"registers", 3, i18n.InputCmdRegisters, registers},
+		{"display", 2, i18n.InputCmdRegisters, registers},
 		{"redraw", 4, i18n.InputCmdRedraw, redraw},
 		{"source", 2, 0, refused},
 		{"read", 1, 0, refused},

@@ -2,6 +2,7 @@ package app
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/stiffis/lazycider/internal/backend/fake"
@@ -151,4 +152,40 @@ func TestDotWithoutAChangeAndVisualOutsideLists(t *testing.T) {
 	if r.a.mode != keymap.ModeNormal {
 		t.Fatalf("V entered mode %d in a pane without rows", r.a.mode)
 	}
+}
+
+func TestRegistersCommandListsWhatWasYanked(t *testing.T) {
+	r, s := selRig(t, keymap.CtxList)
+	r.keys("V2jy")
+	r.keys(`j"byy`)
+	c, ok := r.a.registersContent("")
+	if !ok || len(c.Groups) != 1 {
+		t.Fatalf("registers %+v", c)
+	}
+	var keys []string
+	for _, it := range c.Groups[0].Items {
+		keys = append(keys, it.Keys)
+	}
+	if strings.Join(keys, " ") != `"" "0 "b` {
+		t.Fatalf("listed %q", keys)
+	}
+	if got := c.Groups[0].Items[1].Text; got != "3 items: "+s.refs[0].ID+" · "+s.refs[1].ID+" · "+s.refs[2].ID {
+		t.Fatalf("register 0 shows %q", got)
+	}
+	if got := c.Groups[0].Items[2].Text; got != "1 item: "+s.refs[1].ID {
+		t.Fatalf("register b shows %q", got)
+	}
+	r.keys(":")
+	r.typeText("reg B")
+	r.keys("<CR>")
+	if !r.a.ist().overlay {
+		t.Fatal(":reg B did not open the list")
+	}
+	if c, _ := r.a.registersContent("B"); len(c.Groups[0].Items) != 1 || c.Groups[0].Items[0].Keys != `"b` {
+		t.Fatalf(":reg B lists %+v", c.Groups[0].Items)
+	}
+	r.keys("q:")
+	r.typeText("di z")
+	r.keys("<CR>")
+	r.expectNotice(i18n.InputMsgNothingInRegister)
 }

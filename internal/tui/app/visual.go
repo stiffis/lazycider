@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -31,43 +32,52 @@ type selector interface {
 	Touch()
 }
 
-type registers struct {
-	m map[rune][]music.ItemRef
+type register struct {
+	refs   []music.ItemRef
+	labels []string
 }
 
-func (r *registers) store(reg rune, refs []music.ItemRef, yank bool) {
+type registers struct {
+	m map[rune]register
+}
+
+func capped[T any](s []T) []T { return slices.Clone(s[:min(len(s), maxRegisterItems)]) }
+
+func (r *registers) store(reg rune, refs []music.ItemRef, labels []string, yank bool) {
 	if reg == '_' || len(refs) == 0 {
 		return
 	}
 	if r.m == nil {
-		r.m = make(map[rune][]music.ItemRef, 8)
+		r.m = make(map[rune]register, 8)
 	}
-	refs = append([]music.ItemRef(nil), refs[:min(len(refs), maxRegisterItems)]...)
+	e := register{refs: capped(refs), labels: capped(labels)}
 	switch {
 	case reg >= 'A' && reg <= 'Z':
 		low := reg - 'A' + 'a'
-		joined := append(r.m[low], refs...)
-		refs = joined[:min(len(joined), maxRegisterItems)]
-		r.m[low] = refs
+		old := r.m[low]
+		e = register{refs: capped(append(slices.Clone(old.refs), e.refs...)), labels: capped(append(slices.Clone(old.labels), e.labels...))}
+		r.m[low] = e
 	case reg >= 'a' && reg <= 'z' || reg == '0':
-		r.m[reg] = refs
+		r.m[reg] = e
 	case reg == 0 && yank:
-		r.m['0'] = refs
+		r.m['0'] = e
 	}
-	r.m['"'] = refs
+	r.m['"'] = e
 }
 
-func (r *registers) get(reg rune) []music.ItemRef {
+func (r *registers) entry(reg rune) register {
 	switch {
 	case reg == 0:
 		reg = '"'
 	case reg >= 'A' && reg <= 'Z':
 		reg = reg - 'A' + 'a'
 	case reg == '_' || reg == '+':
-		return nil
+		return register{}
 	}
 	return r.m[reg]
 }
+
+func (r *registers) get(reg rune) []music.ItemRef { return r.entry(reg).refs }
 
 func registerName(reg rune) string {
 	if reg == 0 {
@@ -220,7 +230,7 @@ func (a *App) editAction(actor comp.Actor, ctx keymap.Context, inv keymap.Invoca
 	case keymap.ActPlayNext, keymap.ActPlayLater:
 		a.dispatch(intent.Enqueue{Refs: refs, Next: inv.Action == keymap.ActPlayNext})
 	case keymap.ActRemove:
-		st.regs.store(inv.Reg, refs, false)
+		st.regs.store(inv.Reg, refs, s.Labels(lo, hi), false)
 		del := keymap.Invocation{Action: keymap.ActRemove, Count: n}
 		if n > confirmOver {
 			a.askConfirm(del, nil, i18n.InputMsgConfirmRemove, n)
@@ -234,7 +244,7 @@ func (a *App) editAction(actor comp.Actor, ctx keymap.Context, inv keymap.Invoca
 
 func (a *App) yank(reg rune, refs []music.ItemRef, labels []string) {
 	st := a.ist()
-	st.regs.store(reg, refs, true)
+	st.regs.store(reg, refs, labels, true)
 	if reg == '+' && a.deps.Clipboard != nil && st.keys.Clipboard == config.ClipboardOSC52 {
 		if seq := osc.Clipboard(strings.Join(labels, "\n")); seq != "" {
 			clip := a.deps.Clipboard

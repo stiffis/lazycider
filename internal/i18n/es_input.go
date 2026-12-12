@@ -179,6 +179,9 @@ func esInput() []Entry {
 		InputMsgMarkNeedsPage & areaMask:      {Other: "una marca necesita una fila bajo el cursor"},
 		InputCmdMarks & areaMask:              {Other: "listar las marcas"},
 		InputCmdDelMarks & areaMask:           {Other: "borrar marcas (! = todas las de filas en esta página)"},
+		InputCmdRegisters & areaMask:          {Other: "listar los registros"},
+		InputHelpRegistersTitle & areaMask:    {Other: "Registros"},
+		InputMsgRegisterItems & areaMask:      {One: "1 elemento: {2}", Other: "{n} elementos: {2}"},
 		InputGroupVisual & areaMask:           {Other: "MODO VISUAL"},
 		InputMsgNoVisual & areaMask:           {Other: "no hay una selección Visual anterior"},
 	}

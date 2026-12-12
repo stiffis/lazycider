@@ -654,6 +654,13 @@ func (a *App) runCommand(line string) {
 		a.openHelp(topicMarks)
 	case command.KindDelMarks:
 		a.delMarks(r.Topic)
+	case command.KindRegisters:
+		if _, any := a.registersContent(r.Topic); !any {
+			a.notice(event.SevError, i18n.InputMsgNothingInRegister, registerName(firstRune(r.Topic)))
+			return
+		}
+		st.markFilter = r.Topic
+		a.openHelp(topicRegisters)
 	case command.KindNoHighlight:
 		st.pattern = ""
 		a.pump(svc.Out{Events: []event.Event{event.ListSearch{Pane: uint8(st.findPane)}}})
@@ -777,8 +784,9 @@ func (a *App) onConfirmKey(msg tea.KeyMsg) {
 }
 
 const (
-	topicJumps = "jumps"
-	topicMarks = "marks"
+	topicJumps     = "jumps"
+	topicMarks     = "marks"
+	topicRegisters = "registers"
 )
 
 func (a *App) openHelp(topic string) {
@@ -897,6 +905,9 @@ func (a *App) helpContent(topic string, ctx keymap.Context) help.Content {
 		return a.jumpsContent()
 	case topicMarks:
 		c, _ := a.marksContent(st.markFilter)
+		return c
+	case topicRegisters:
+		c, _ := a.registersContent(st.markFilter)
 		return c
 	}
 	return help.Content{Title: cat.F(i18n.InputHelpTitle, cat.T(ctxName(ctx))), Groups: a.keyGroups(ctx)}

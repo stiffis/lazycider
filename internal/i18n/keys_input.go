@@ -180,6 +180,9 @@ const (
 	InputMsgMarkNeedsPage
 	InputCmdMarks
 	InputCmdDelMarks
+	InputCmdRegisters
+	InputHelpRegistersTitle
+	InputMsgRegisterItems
 )
 
 func inputNames() []string {
@@ -361,6 +364,9 @@ func inputNames() []string {
 		InputMsgMarkNeedsPage & areaMask:      "input.msg.mark_needs_page",
 		InputCmdMarks & areaMask:              "input.cmd.marks",
 		InputCmdDelMarks & areaMask:           "input.cmd.delmarks",
+		InputCmdRegisters & areaMask:          "input.cmd.registers",
+		InputHelpRegistersTitle & areaMask:    "input.help.registers_title",
+		InputMsgRegisterItems & areaMask:      "input.msg.register_items",
 		InputGroupVisual & areaMask:           "input.group.visual",
 		InputMsgNoVisual & areaMask:           "input.msg.no_visual",
 	}

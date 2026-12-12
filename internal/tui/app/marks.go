@@ -314,3 +314,36 @@ func (a *App) marksContent(filter string) (help.Content, bool) {
 	}
 	return help.Content{Title: cat.T(i18n.InputHelpMarksTitle), Groups: []help.Group{g}}, len(g.Items) > 0
 }
+
+func firstRune(s string) rune {
+	for _, r := range s {
+		return r
+	}
+	return 0
+}
+
+func (a *App) registersContent(filter string) (help.Content, bool) {
+	cat := a.env.Text
+	g := help.Group{Title: cat.T(i18n.InputHelpRegistersTitle)}
+	regs := &a.ist().regs
+	names := []rune{'"', '0'}
+	for n := 'a'; n <= 'z'; n++ {
+		names = append(names, n)
+	}
+	for _, n := range names {
+		if filter != "" && !strings.ContainsRune(filter, n) && !strings.ContainsRune(filter, n-'a'+'A') {
+			continue
+		}
+		e := regs.entry(n)
+		if len(e.refs) == 0 {
+			continue
+		}
+		shown := e.labels[:min(len(e.labels), 3)]
+		text := strings.Join(shown, " · ")
+		if len(e.labels) > len(shown) {
+			text += " …"
+		}
+		g.Items = append(g.Items, help.Item{Keys: registerName(n), Text: cat.P(i18n.InputMsgRegisterItems, len(e.refs), strconv.Itoa(len(e.refs)), text)})
+	}
+	return help.Content{Title: cat.T(i18n.InputHelpRegistersTitle), Groups: []help.Group{g}}, len(g.Items) > 0
+}
