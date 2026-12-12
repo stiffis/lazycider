@@ -24,7 +24,7 @@
    Rock en español     │                                                                 │                              
    Jazz ・ ジャズ      │                                                                 │       No lyrics found        
    Synthwave ▲         │                                                                 │                              
-   Bossa nova          │                                                                 │    tried backend, lrclib     
+   Bossa nova          │                                                                 │ tried backend, lrclib, lyri… 
    Clásicos de los 70  │                                                                 │           R retry            
    Anime OST アニメ    │                                                                 │                              
    K-pop 케이팝        │                                                                 │                              
@@ -65,7 +65,7 @@
    Rock en español     │                                                                 │                              
    Jazz ・ ジャズ      │                                                                 │       No lyrics found        
    Synthwave ▲         │                                                                 │                              
-   Bossa nova          │                                                                 │    tried backend, lrclib     
+   Bossa nova          │                                                                 │ tried backend, lrclib, lyri… 
    Clásicos de los 70  │                                                                 │           R retry            
    Anime OST アニメ    │                                                                 │                              
    K-pop 케이팝        │                                                                 │                              

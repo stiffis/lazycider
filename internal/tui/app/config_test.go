@@ -11,6 +11,8 @@ import (
 	"github.com/stiffis/lazycider/internal/config"
 	"github.com/stiffis/lazycider/internal/event"
 	"github.com/stiffis/lazycider/internal/intent"
+	"github.com/stiffis/lazycider/internal/lyrics"
+	lyricsall "github.com/stiffis/lazycider/internal/lyrics/all"
 	"github.com/stiffis/lazycider/internal/persist"
 	"github.com/stiffis/lazycider/internal/svc"
 	"github.com/stiffis/lazycider/internal/tui/comp"
@@ -170,5 +172,27 @@ func TestBootResolvesAutoLanguageOnce(t *testing.T) {
 	a.bootConfig()
 	if a.env.Text.Lang() != "es" || a.env.Rev != rev+1 {
 		t.Fatalf("lang %s rev %d→%d", a.env.Text.Lang(), rev, a.env.Rev)
+	}
+}
+
+func TestLyricsConfigIDsMatchEveryProvider(t *testing.T) {
+	want := config.LyricsIDs()
+	for _, kind := range []string{"cider", "mpd", "mpris"} {
+		cfg := config.Defaults()
+		cfg.Backend.Kind = kind
+		for i := range cfg.Lyrics {
+			cfg.Lyrics[i].On = true
+		}
+		cfg.Origin[config.PathLyricsProviders] = config.SourceFile
+		chain := lyrics.NewChain(lyricsall.Providers(), lyrics.Env{}, LyricsConfig(cfg))
+		var got []string
+		for _, h := range chain.Health() {
+			if h.Enabled {
+				got = append(got, h.ID)
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("%s: configured providers %v reach the chain as %v", kind, want, got)
+		}
 	}
 }

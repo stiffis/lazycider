@@ -8,6 +8,7 @@ import (
 
 	"github.com/stiffis/lazycider/internal/lyrics"
 	"github.com/stiffis/lazycider/internal/lyrics/lyricstest"
+	"github.com/stiffis/lazycider/internal/lyrics/ovh"
 	"github.com/stiffis/lazycider/internal/music"
 )
 
@@ -33,17 +34,17 @@ func TestProvidersAreListedInTheDefaultOrder(t *testing.T) {
 			t.Errorf("%s is remote without hosts", d.ID)
 		}
 	}
-	if strings.Join(ids, ",") != "backend,lrclib,ovh" || strings.Join(Defaults("cider").Order, ",") != "backend,lrclib,ovh" {
+	if strings.Join(ids, ",") != "backend,lrclib,lyricsovh" || strings.Join(Defaults("cider").Order, ",") != "backend,lrclib,lyricsovh" {
 		t.Fatalf("order %v", ids)
 	}
 }
 
 func TestRemoteProvidersAreOnOnlyForCider(t *testing.T) {
-	if d := Defaults("cider"); d.Disabled["lrclib"] || d.Disabled["ovh"] || d.BreakAfter[BackendID] != 1 {
+	if d := Defaults("cider"); d.Disabled["lrclib"] || d.Disabled[ovh.ID] || d.BreakAfter[BackendID] != 1 {
 		t.Fatalf("cider defaults %+v", d)
 	}
 	for _, kind := range []string{"mpd", "mpris"} {
-		if d := Defaults(kind); !d.Disabled["lrclib"] || !d.Disabled["ovh"] {
+		if d := Defaults(kind); !d.Disabled["lrclib"] || !d.Disabled[ovh.ID] {
 			t.Errorf("%s enables remote providers: %+v", kind, d.Disabled)
 		}
 	}

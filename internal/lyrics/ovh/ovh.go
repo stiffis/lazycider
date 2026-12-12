@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	ID     = "ovh"
+	ID     = "lyricsovh"
 	Name   = "lyrics.ovh"
 	Host   = "api.lyrics.ovh"
 	source = "lyrics.ovh"
