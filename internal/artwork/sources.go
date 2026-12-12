@@ -108,12 +108,15 @@ func loopbackClient(rt http.RoundTripper) (*http.Client, error) {
 	})
 }
 
-func artClient(rt http.RoundTripper, kind string) (*http.Client, error) {
+func artClient(rt http.RoundTripper, kind string, budget *hostBudget) (*http.Client, error) {
 	return httpx.NewClient(httpx.Opts{
 		Timeout: 12 * time.Second, Transport: rt, NoProxy: true, DialControl: denyPrivate,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) > 3 || !publicURL(req.URL) || !artworkHost(kind, req.URL.Hostname()) || (len(via) > 0 && via[len(via)-1].URL.Scheme == "https" && req.URL.Scheme != "https") {
 				return ErrSource
+			}
+			if !budget.take(req.URL.Hostname()) {
+				return ErrBudget
 			}
 			return nil
 		},
@@ -144,6 +147,9 @@ func (s *Store) readSource(ctx context.Context, ref music.ArtworkRef, src backen
 			client = s.local
 		}
 	}
+	if client != s.local && !s.budget.take(parsed.Hostname()) {
+		return nil, ErrBudget
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
 	if err != nil {
 		return nil, ErrSource
@@ -153,6 +159,9 @@ func (s *Store) readSource(ctx context.Context, ref music.ArtworkRef, src backen
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
+		}
+		if errors.Is(err, ErrBudget) {
+			return nil, ErrBudget
 		}
 		return nil, errors.New("artwork: download failed")
 	}

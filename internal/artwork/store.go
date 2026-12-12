@@ -85,6 +85,7 @@ type Store struct {
 	public *http.Client
 	cider  *http.Client
 	local  *http.Client
+	budget *hostBudget
 
 	mu      sync.Mutex
 	used    int64
@@ -137,11 +138,12 @@ func NewStore(o StoreOptions) (*Store, error) {
 		o.MemBytes = maxStoreMem
 	}
 	o.FileRoots = append([]string(nil), o.FileRoots...)
-	public, err := artClient(o.HTTP, "")
+	budget := newHostBudget(o.Clock)
+	public, err := artClient(o.HTTP, "", budget)
 	if err != nil {
 		return nil, err
 	}
-	cider, err := artClient(o.HTTP, "cider")
+	cider, err := artClient(o.HTTP, "cider", budget)
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +152,7 @@ func NewStore(o StoreOptions) (*Store, error) {
 		return nil, err
 	}
 	return &Store{
-		opts: o, public: public, cider: cider, local: local,
+		opts: o, public: public, cider: cider, local: local, budget: budget,
 		images: make(map[imageKey]*list.Element), flights: make(map[imageKey]*loadFlight), bad: make(map[[sha256.Size]byte]time.Time),
 	}, nil
 }

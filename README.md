@@ -62,7 +62,7 @@ Settings can change the `system`, `dark`, or `light` theme, palette, English or 
 
 Cider can supply lyrics through its own API. When enabled, LRCLIB receives title, artist, album, and duration when available. lyrics.ovh receives artist and title. Disable either fallback in Settings. Remote lyrics default to off with MPD and MPRIS. Provider requests carry neither Cider credentials nor Apple Music item IDs.
 
-Authenticated Cider requests are bound to the configured origin. Artwork requests carry no Cider token. Downloads are limited to 20 MiB and PNG or JPEG images up to 2048 × 2048 pixels, with a lower pixel limit for 16-bit color. The disk cache stores downscaled thumbnails. Artwork loaded from `file://` stays in memory. State and settings use owner-only directories and atomic writes.
+Authenticated Cider requests are bound to the configured origin. Artwork requests carry no Cider token. Downloads are limited to 20 MiB and PNG or JPEG images up to 2048 × 2048 pixels, with a lower pixel limit for 16-bit color. Each remote artwork host gets a budget of 32 requests that refills at four requests per second. Every redirect hop spends a request from its destination host. Lazycider tracks at most 64 hosts at once. A new host is refused until a tracked host refills its full budget, which takes at most 8 seconds idle. MPD embedded pictures and the local Cider endpoint are exempt. The disk cache stores downscaled thumbnails. Artwork loaded from `file://` stays in memory. State and settings use owner-only directories and atomic writes.
 
 ## Development
 

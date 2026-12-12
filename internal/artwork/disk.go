@@ -67,7 +67,7 @@ func (s *Store) loadRemote(ctx context.Context, key [sha256.Size]byte, side int,
 	}
 	reader, err := s.readSource(ctx, ref, src, endpoint)
 	if err != nil {
-		if corrupt && ctx.Err() == nil {
+		if corrupt && ctx.Err() == nil && !errors.Is(err, ErrBudget) {
 			s.markBad(key, now)
 		}
 		return nil, err
