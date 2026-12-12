@@ -4,35 +4,35 @@
                                                                                                                         
                                                                                                                         
           ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
-          │ COMMANDS                                        SEARCH                                           │          
-          │  <C-c>       save and quit                       g/          search the catalog                  │          
-          │  :           command line                        / ?         find in this list                   │          
-          │  <Esc>       cancel                              n N         next / previous match               │          
-          │  <C-z>       suspend                             * #         find the artist under the cursor    │          
-          │  @: @@       repeat the last command line       PANES                                            │          
-          │  ZZ ZQ       save and quit / quit without savi…  <C-h> <C-l> pane left / right                   │          
-          │  g?          this help                           <C-j> <C-k> pane below / above                  │          
-          │  K           info about the item                 <C-w>w      next / previous pane                │          
-          │  <C-g>       song and position                   <C-w>p      previous pane                       │          
-          │  q           close or leave                      <C-w>t      top-left / bottom-right pane        │          
-          │ MOTIONS                                          <C-w>c      hide this side pane                 │          
-          │  j k         down / up (5j: five)                <C-w>o      content only (again restores)       │          
-          │  gg G        first / last (12G: item 12)         <C-w><      narrower / wider side pane          │          
-          │  h l         back or fold / open or play         <C-w>=      reset the pane sizes                │          
-          │  %           go to N percent (50%)              SCROLLING                                        │          
-          │  H M L       top / middle / bottom row           <C-d> <C-u> half page down / up                 │          
-          │  w b         next / previous item                <C-f> <C-b> page down / up                      │          
-          │  0 $         first / last item of the row        <C-e> <C-y> scroll one line                     │          
-          │  { }         previous / next group               zz zt zb    row to centre / top / bottom        │          
-          │  [[ ]]       previous / next section            PLAYBACK                                         │          
-          │ PAGES                                            <Space>     play / pause                        │          
-          │  <CR>        open or play                        > <         next / previous track               │          
-          │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │          
-          │  <C-o> <Tab> back / forward page                TOGGLES                                          │          
-          │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │          
-          │  go          preview without moving focus        yor [or ]or repeat: cycle / all / off           │          
-          │  gh          Home                                yoa [oa ]oa autoplay ∞: toggle / on / off       │          
-          │  gc          go to the current song              yom [om ]om mute: toggle / on / off             │          
+          │ COMMANDS                                        PANES                                            │          
+          │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │          
+          │  :           command line                        <C-j> <C-k> pane below / above                  │          
+          │  <Esc>       cancel                              <C-w>w      next / previous pane                │          
+          │  <C-z>       suspend                             <C-w>p      previous pane                       │          
+          │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │          
+          │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │          
+          │  g?          this help                           <C-w>o      content only (again restores)       │          
+          │  K           info about the item                 <C-w><      narrower / wider side pane          │          
+          │  <C-g>       song and position                   <C-w>=      reset the pane sizes                │          
+          │  q           close or leave                     SCROLLING                                        │          
+          │ MOTIONS                                          <C-d> <C-u> half page down / up                 │          
+          │  j k         down / up (5j: five)                <C-f> <C-b> page down / up                      │          
+          │  gg G        first / last (12G: item 12)         <C-e> <C-y> scroll one line                     │          
+          │  h l         back or fold / open or play         zz zt zb    row to centre / top / bottom        │          
+          │  %           go to N percent (50%)              PLAYBACK                                         │          
+          │  H M L       top / middle / bottom row           <Space>     play / pause                        │          
+          │  w b         next / previous item                > <         next / previous track               │          
+          │  0 $         first / last item of the row        + -         volume +5 / -5                      │          
+          │  { }         previous / next group              TOGGLES                                          │          
+          │  [[ ]]       previous / next section             yos [os ]os shuffle: toggle / on / off          │          
+          │ PAGES                                            yor [or ]or repeat: cycle / all / off           │          
+          │  <CR>        open or play                        yoa [oa ]oa autoplay ∞: toggle / on / off       │          
+          │  gl gq       Lyrics / Up Next button             yom [om ]om mute: toggle / on / off             │          
+          │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
+          │  <C-^>       alternate page                     QUEUE                                            │          
+          │  go          preview without moving focus        .           repeat the last change              │          
+          │  gh          Home                               VISUAL MODE                                      │          
+          │  gc          go to the current song              <C-c>       save and quit                       │          
           ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
@@ -45,35 +45,35 @@
                                                                                                                         
                                                                                                                         
           ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
-          │  <C-c>       save and quit                       g/          search the catalog                  │          
-          │  :           command line                        / ?         find in this list                   │          
-          │  <Esc>       cancel                              n N         next / previous match               │          
-          │  <C-z>       suspend                             * #         find the artist under the cursor    │          
-          │  @: @@       repeat the last command line       PANES                                            │          
-          │  ZZ ZQ       save and quit / quit without savi…  <C-h> <C-l> pane left / right                   │          
-          │  g?          this help                           <C-j> <C-k> pane below / above                  │          
-          │  K           info about the item                 <C-w>w      next / previous pane                │          
-          │  <C-g>       song and position                   <C-w>p      previous pane                       │          
-          │  q           close or leave                      <C-w>t      top-left / bottom-right pane        │          
-          │ MOTIONS                                          <C-w>c      hide this side pane                 │          
-          │  j k         down / up (5j: five)                <C-w>o      content only (again restores)       │          
-          │  gg G        first / last (12G: item 12)         <C-w><      narrower / wider side pane          │          
-          │  h l         back or fold / open or play         <C-w>=      reset the pane sizes                │          
-          │  %           go to N percent (50%)              SCROLLING                                        │          
-          │  H M L       top / middle / bottom row           <C-d> <C-u> half page down / up                 │          
-          │  w b         next / previous item                <C-f> <C-b> page down / up                      │          
-          │  0 $         first / last item of the row        <C-e> <C-y> scroll one line                     │          
-          │  { }         previous / next group               zz zt zb    row to centre / top / bottom        │          
-          │  [[ ]]       previous / next section            PLAYBACK                                         │          
-          │ PAGES                                            <Space>     play / pause                        │          
-          │  <CR>        open or play                        > <         next / previous track               │          
-          │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │          
-          │  <C-o> <Tab> back / forward page                TOGGLES                                          │          
-          │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │          
-          │  go          preview without moving focus        yor [or ]or repeat: cycle / all / off           │          
-          │  gh          Home                                yoa [oa ]oa autoplay ∞: toggle / on / off       │          
-          │  gc          go to the current song              yom [om ]om mute: toggle / on / off             │          
-          │  gs          Settings                            yof [of ]of follow lyrics: toggle / on / off    │          
+          │  <C-c>       save and quit                       <C-h> <C-l> pane left / right                   │          
+          │  :           command line                        <C-j> <C-k> pane below / above                  │          
+          │  <Esc>       cancel                              <C-w>w      next / previous pane                │          
+          │  <C-z>       suspend                             <C-w>p      previous pane                       │          
+          │  @: @@       repeat the last command line        <C-w>t      top-left / bottom-right pane        │          
+          │  ZZ ZQ       save and quit / quit without savi…  <C-w>c      hide this side pane                 │          
+          │  g?          this help                           <C-w>o      content only (again restores)       │          
+          │  K           info about the item                 <C-w><      narrower / wider side pane          │          
+          │  <C-g>       song and position                   <C-w>=      reset the pane sizes                │          
+          │  q           close or leave                     SCROLLING                                        │          
+          │ MOTIONS                                          <C-d> <C-u> half page down / up                 │          
+          │  j k         down / up (5j: five)                <C-f> <C-b> page down / up                      │          
+          │  gg G        first / last (12G: item 12)         <C-e> <C-y> scroll one line                     │          
+          │  h l         back or fold / open or play         zz zt zb    row to centre / top / bottom        │          
+          │  %           go to N percent (50%)              PLAYBACK                                         │          
+          │  H M L       top / middle / bottom row           <Space>     play / pause                        │          
+          │  w b         next / previous item                > <         next / previous track               │          
+          │  0 $         first / last item of the row        + -         volume +5 / -5                      │          
+          │  { }         previous / next group              TOGGLES                                          │          
+          │  [[ ]]       previous / next section             yos [os ]os shuffle: toggle / on / off          │          
+          │ PAGES                                            yor [or ]or repeat: cycle / all / off           │          
+          │  <CR>        open or play                        yoa [oa ]oa autoplay ∞: toggle / on / off       │          
+          │  gl gq       Lyrics / Up Next button             yom [om ]om mute: toggle / on / off             │          
+          │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
+          │  <C-^>       alternate page                     QUEUE                                            │          
+          │  go          preview without moving focus        .           repeat the last change              │          
+          │  gh          Home                               VISUAL MODE                                      │          
+          │  gc          go to the current song              <C-c>       save and quit                       │          
+          │  gs          Settings                                                                            │          
           ╰─ 1/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         
@@ -86,35 +86,35 @@
                                                                                                                         
                                                                                                                         
           ╭─ Help · Grid ────────────────────────────────────────────────────────────────────────────────────╮          
-          │  :           command line                        / ?         find in this list                   │          
-          │  <Esc>       cancel                              n N         next / previous match               │          
-          │  <C-z>       suspend                             * #         find the artist under the cursor    │          
-          │  @: @@       repeat the last command line       PANES                                            │          
-          │  ZZ ZQ       save and quit / quit without savi…  <C-h> <C-l> pane left / right                   │          
-          │  g?          this help                           <C-j> <C-k> pane below / above                  │          
-          │  K           info about the item                 <C-w>w      next / previous pane                │          
-          │  <C-g>       song and position                   <C-w>p      previous pane                       │          
-          │  q           close or leave                      <C-w>t      top-left / bottom-right pane        │          
-          │ MOTIONS                                          <C-w>c      hide this side pane                 │          
-          │  j k         down / up (5j: five)                <C-w>o      content only (again restores)       │          
-          │  gg G        first / last (12G: item 12)         <C-w><      narrower / wider side pane          │          
-          │  h l         back or fold / open or play         <C-w>=      reset the pane sizes                │          
-          │  %           go to N percent (50%)              SCROLLING                                        │          
-          │  H M L       top / middle / bottom row           <C-d> <C-u> half page down / up                 │          
-          │  w b         next / previous item                <C-f> <C-b> page down / up                      │          
-          │  0 $         first / last item of the row        <C-e> <C-y> scroll one line                     │          
-          │  { }         previous / next group               zz zt zb    row to centre / top / bottom        │          
-          │  [[ ]]       previous / next section            PLAYBACK                                         │          
-          │ PAGES                                            <Space>     play / pause                        │          
-          │  <CR>        open or play                        > <         next / previous track               │          
-          │  gl gq       Lyrics / Up Next button             + -         volume +5 / -5                      │          
-          │  <C-o> <Tab> back / forward page                TOGGLES                                          │          
-          │  <C-^>       alternate page                      yos [os ]os shuffle: toggle / on / off          │          
-          │  go          preview without moving focus        yor [or ]or repeat: cycle / all / off           │          
-          │  gh          Home                                yoa [oa ]oa autoplay ∞: toggle / on / off       │          
-          │  gc          go to the current song              yom [om ]om mute: toggle / on / off             │          
-          │  gs          Settings                            yof [of ]of follow lyrics: toggle / on / off    │          
+          │  g?          this help                           <C-w>o      content only (again restores)       │          
+          │  K           info about the item                 <C-w><      narrower / wider side pane          │          
+          │  <C-g>       song and position                   <C-w>=      reset the pane sizes                │          
+          │  q           close or leave                     SCROLLING                                        │          
+          │ MOTIONS                                          <C-d> <C-u> half page down / up                 │          
+          │  j k         down / up (5j: five)                <C-f> <C-b> page down / up                      │          
+          │  gg G        first / last (12G: item 12)         <C-e> <C-y> scroll one line                     │          
+          │  h l         back or fold / open or play         zz zt zb    row to centre / top / bottom        │          
+          │  %           go to N percent (50%)              PLAYBACK                                         │          
+          │  H M L       top / middle / bottom row           <Space>     play / pause                        │          
+          │  w b         next / previous item                > <         next / previous track               │          
+          │  0 $         first / last item of the row        + -         volume +5 / -5                      │          
+          │  { }         previous / next group              TOGGLES                                          │          
+          │  [[ ]]       previous / next section             yos [os ]os shuffle: toggle / on / off          │          
+          │ PAGES                                            yor [or ]or repeat: cycle / all / off           │          
+          │  <CR>        open or play                        yoa [oa ]oa autoplay ∞: toggle / on / off       │          
+          │  gl gq       Lyrics / Up Next button             yom [om ]om mute: toggle / on / off             │          
+          │  <C-o> <Tab> back / forward page                 yof [of ]of follow lyrics: toggle / on / off    │          
+          │  <C-^>       alternate page                     QUEUE                                            │          
+          │  go          preview without moving focus        .           repeat the last change              │          
+          │  gh          Home                               VISUAL MODE                                      │          
+          │  gc          go to the current song              <C-c>       save and quit                       │          
+          │  gs          Settings                                                                            │          
           │  R           refresh                                                                             │          
+          │ SEARCH                                                                                           │          
+          │  g/          search the catalog                                                                  │          
+          │  / ?         find in this list                                                                   │          
+          │  n N         next / previous match                                                               │          
+          │  * #         find the artist under the cursor                                                    │          
           ╰─ 2/2 · <C-f> more · / find · q close ────────────────────────────────────────────────────────────╯          
                                                                                                                         
                                                                                                                         

@@ -31,4 +31,5 @@ type Deps struct {
 	Rand           func() float64
 	Version        string
 	Strict         bool
+	Clipboard      func(string)
 }

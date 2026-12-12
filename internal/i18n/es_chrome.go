@@ -14,6 +14,7 @@ func esChrome() []Entry {
 		ChromeQuitHint & areaMask:      {Other: ":q salir"},
 		ChromeModeInsert & areaMask:    {Other: "-- INSERTAR --"},
 		ChromeModeConfirm & areaMask:   {Other: "-- CONFIRMAR --"},
+		ChromeModeVisual & areaMask:    {Other: "-- VISUAL LÍNEA --"},
 		ChromeInternalError & areaMask: {Other: "error interno · la última actualización quedó incompleta"},
 		ChromeControlFailed & areaMask: {Other: "falló {1}"},
 		ChromeSaveFailed & areaMask:    {Other: "no se pudo guardar el estado"},

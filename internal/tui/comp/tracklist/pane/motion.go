@@ -53,3 +53,19 @@ func Sized(v listview.View, n, h int) listview.View {
 	v.SetHeight(h)
 	return v
 }
+
+func Span(v listview.View, inv keymap.Invocation) (lo, hi int) {
+	if v.Len == 0 {
+		return 0, -1
+	}
+	if v.Visual {
+		return v.Span()
+	}
+	c := v.Cursor
+	if inv.Motion.Act != keymap.ActNone {
+		t := v
+		Motion(&t, keymap.Invocation{Action: inv.Motion.Act, Count: inv.Motion.N})
+		return min(c, t.Cursor), max(c, t.Cursor)
+	}
+	return c, min(c+inv.N()-1, v.Len-1)
+}

@@ -14,6 +14,7 @@ func enChrome() []Entry {
 		ChromeQuitHint & areaMask:      {Other: ":q quit"},
 		ChromeModeInsert & areaMask:    {Other: "-- INSERT --"},
 		ChromeModeConfirm & areaMask:   {Other: "-- CONFIRM --"},
+		ChromeModeVisual & areaMask:    {Other: "-- VISUAL LINE --"},
 		ChromeInternalError & areaMask: {Other: "internal error · the last update was cut short"},
 		ChromeControlFailed & areaMask: {Other: "{1} failed"},
 		ChromeSaveFailed & areaMask:    {Other: "could not save the state"},

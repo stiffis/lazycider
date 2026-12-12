@@ -66,6 +66,7 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `yof` | follow lyrics: toggle / on / off |
 | `[of` | follow lyrics: toggle / on / off |
 | `]of` | follow lyrics: toggle / on / off |
+| `.` | repeat the last change |
 | `<C-z>` | suspend |
 | `@:` | repeat the last command line |
 | `@@` | repeat the last command line |
@@ -170,7 +171,24 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `#` | find the artist under the cursor |
 | `a` | play next / play later |
 | `A` | play next / play later |
+| `yy` | yank into a register |
+| `Y` | yank into a register |
+| `p` | put the register: play next / play later |
+| `P` | put the register: play next / play later |
+| `V` | Visual mode (select rows) |
+| `v` | Visual mode (select rows) |
+| `gv` | reselect the last Visual range |
 | `K` | info about the item |
+| `yj` | yank into a register |
+| `yk` | yank into a register |
+| `ygg` | yank into a register |
+| `yG` | yank into a register |
+| `y{` | yank into a register |
+| `y}` | yank into a register |
+| `yH` | yank into a register |
+| `yL` | yank into a register |
+| `y<C-d>` | yank into a register |
+| `y<C-u>` | yank into a register |
 
 ## Details
 
@@ -209,6 +227,8 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `#` | find the artist under the cursor |
 | `a` | play next / play later |
 | `A` | play next / play later |
+| `p` | put the register: play next / play later |
+| `P` | put the register: play next / play later |
 | `K` | info about the item |
 
 ## Grid
@@ -258,6 +278,8 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `#` | find the artist under the cursor |
 | `a` | play next / play later |
 | `A` | play next / play later |
+| `p` | put the register: play next / play later |
+| `P` | put the register: play next / play later |
 | `K` | info about the item |
 
 ## Queue
@@ -301,7 +323,36 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `A` | play next / play later |
 | `dd` | remove from Up Next |
 | `x` | remove from Up Next |
+| `yy` | yank into a register |
+| `Y` | yank into a register |
+| `p` | put the register: play next / play later |
+| `P` | put the register: play next / play later |
+| `]e` | move the item down / up |
+| `[e` | move the item down / up |
+| `V` | Visual mode (select rows) |
+| `v` | Visual mode (select rows) |
+| `gv` | reselect the last Visual range |
 | `K` | info about the item |
+| `yj` | yank into a register |
+| `yk` | yank into a register |
+| `ygg` | yank into a register |
+| `yG` | yank into a register |
+| `y{` | yank into a register |
+| `y}` | yank into a register |
+| `yH` | yank into a register |
+| `yL` | yank into a register |
+| `y<C-d>` | yank into a register |
+| `y<C-u>` | yank into a register |
+| `dj` | remove from Up Next |
+| `dk` | remove from Up Next |
+| `dgg` | remove from Up Next |
+| `dG` | remove from Up Next |
+| `d{` | remove from Up Next |
+| `d}` | remove from Up Next |
+| `dH` | remove from Up Next |
+| `dL` | remove from Up Next |
+| `d<C-d>` | remove from Up Next |
+| `d<C-u>` | remove from Up Next |
 
 ## History
 
@@ -342,7 +393,24 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `#` | find the artist under the cursor |
 | `a` | play next / play later |
 | `A` | play next / play later |
+| `yy` | yank into a register |
+| `Y` | yank into a register |
+| `p` | put the register: play next / play later |
+| `P` | put the register: play next / play later |
+| `V` | Visual mode (select rows) |
+| `v` | Visual mode (select rows) |
+| `gv` | reselect the last Visual range |
 | `K` | info about the item |
+| `yj` | yank into a register |
+| `yk` | yank into a register |
+| `ygg` | yank into a register |
+| `yG` | yank into a register |
+| `y{` | yank into a register |
+| `y}` | yank into a register |
+| `yH` | yank into a register |
+| `yL` | yank into a register |
+| `y<C-d>` | yank into a register |
+| `y<C-u>` | yank into a register |
 
 ## Lyrics
 
@@ -485,3 +553,38 @@ Generated from the default Vim bindings. Context-specific entries apply while th
 | `q` | close or leave |
 | `g?` | close or leave |
 | `<F1>` | close or leave |
+
+## Visual mode
+
+Enter with `V` or `v` in the track list, the queue or the history. Motions extend the selection.
+
+| Keys | Action |
+| --- | --- |
+| `j` | down / up (5j: five) |
+| `k` | down / up (5j: five) |
+| `<C-n>` | down / up (5j: five) |
+| `<C-p>` | down / up (5j: five) |
+| `gg` | first / last (12G: item 12) |
+| `G` | first / last (12G: item 12) |
+| `%` | go to N percent (50%) |
+| `H` | top / middle / bottom row |
+| `M` | top / middle / bottom row |
+| `L` | top / middle / bottom row |
+| `<C-d>` | half page down / up |
+| `<C-u>` | half page down / up |
+| `<C-f>` | page down / up |
+| `<C-b>` | page down / up |
+| `zz` | row to centre / top / bottom |
+| `zt` | row to centre / top / bottom |
+| `zb` | row to centre / top / bottom |
+| `o` | go to the other end of the selection |
+| `y` | yank into a register |
+| `Y` | yank into a register |
+| `a` | play next / play later |
+| `A` | play next / play later |
+| `<CR>` | play the selection |
+| `<Esc>` | leave Visual mode |
+| `V` | leave Visual mode |
+| `v` | leave Visual mode |
+| `d` | remove from Up Next |
+| `x` | remove from Up Next |

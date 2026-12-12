@@ -70,6 +70,9 @@ type inputState struct {
 	only       bool
 	onlySide   bool
 	onlyRight  intent.RightMode
+	regs       registers
+	last       keymap.Invocation
+	visual     selector
 }
 
 func (a *App) ist() *inputState {
@@ -156,6 +159,7 @@ func (a *App) actor() (comp.Actor, keymap.Context) {
 func (a *App) feed(k keymap.Key) {
 	st := a.ist()
 	actor, ctx := a.actor()
+	a.syncVisual(actor)
 	mode := a.mode
 	before := a.keys.Pending()
 	res := a.keys.Feed(k, ctx, mode, a.env.Caps, a.deps.Clock.Now())
@@ -221,6 +225,9 @@ func (a *App) notice(sev event.Severity, k i18n.Key, args ...string) {
 }
 
 func (a *App) act(actor comp.Actor, ctx keymap.Context, inv keymap.Invocation) {
+	if a.editAction(actor, ctx, inv) {
+		return
+	}
 	if a.global(inv) {
 		return
 	}
@@ -940,7 +947,29 @@ func (a *App) keyGroups(ctx keymap.Context) []help.Group {
 		}
 		groups[e.group].Items[e.item].Keys = strings.Join(parts, " ")
 	}
+	if g, ok := a.visualGroup(ctx); ok {
+		groups = append(groups, g)
+	}
 	return groups
+}
+
+func (a *App) visualGroup(ctx keymap.Context) (help.Group, bool) {
+	cat := a.env.Text
+	g := help.Group{Title: cat.T(i18n.InputGroupVisual)}
+	at := map[i18n.Key]int{}
+	for _, b := range keymap.Bindings(a.keys.Table(), ctx, a.env.Caps) {
+		if !b.Modes.Has(keymap.ModeVisual) || b.Action.Area() == keymap.ActDown.Area() || b.Action.Area() == keymap.ActHalfDown.Area() {
+			continue
+		}
+		seq := keymap.SeqString(b.Seq)
+		if i, ok := at[b.Help]; ok {
+			g.Items[i].Keys += " " + seq
+			continue
+		}
+		at[b.Help] = len(g.Items)
+		g.Items = append(g.Items, help.Item{Text: cat.T(b.Help), Keys: seq})
+	}
+	return g, len(g.Items) > 0
 }
 
 func (a *App) jumpsContent() help.Content {

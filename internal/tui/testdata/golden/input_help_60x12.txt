@@ -28,11 +28,11 @@
                                                             
                                                             
   ╭─ Help · Grid ────────────────────────────────────────╮  
-  │  yos [os ]os shuffle: toggle / on / off              │  
-  │  yor [or ]or repeat: cycle / all / off               │  
-  │  yoa [oa ]oa autoplay ∞: toggle / on / off           │  
-  │  yom [om ]om mute: toggle / on / off                 │  
   │  yof [of ]of follow lyrics: toggle / on / off        │  
+  │ QUEUE                                                │  
+  │  .           repeat the last change                  │  
+  │ VISUAL MODE                                          │  
+  │  <C-c>       save and quit                           │  
   ╰─ 13/13 · <C-f> more · / find · q close ──────────────╯  
                                                             
                                                             

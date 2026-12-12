@@ -11,6 +11,10 @@ type View struct {
 	Len    int
 	Height int
 	Min    int
+	Visual bool
+	Anchor int
+	prev   [2]int
+	hasSel bool
 }
 
 func count(n int) int { return min(max(n, 1), MaxCount) }
@@ -48,6 +52,59 @@ func (v *View) GoTo(i int) {
 func (v *View) SetLen(n int) {
 	v.Len = max(0, n)
 	v.GoTo(v.Cursor)
+	v.Anchor = max(v.Min, min(v.Anchor, v.last()))
+	if v.Len == 0 {
+		v.Visual = false
+	}
+}
+
+func (v *View) StartVisual() bool {
+	if v.Len == 0 {
+		return false
+	}
+	v.Visual, v.Anchor = true, v.Cursor
+	return true
+}
+
+func (v *View) StopVisual() {
+	if !v.Visual {
+		return
+	}
+	v.Visual = false
+	v.prev, v.hasSel = [2]int{v.Anchor, v.Cursor}, true
+}
+
+func (v *View) Reselect() bool {
+	if !v.hasSel || v.Len == 0 {
+		return false
+	}
+	v.Visual = true
+	v.Anchor = max(v.Min, min(v.prev[0], v.last()))
+	v.GoTo(v.prev[1])
+	return true
+}
+
+func (v *View) SwapEnds() {
+	if v.Visual {
+		a := v.Anchor
+		v.Anchor = v.Cursor
+		v.GoTo(a)
+	}
+}
+
+func (v *View) Span() (lo, hi int) {
+	if !v.Visual {
+		return v.Cursor, v.Cursor
+	}
+	return min(v.Anchor, v.Cursor), max(v.Anchor, v.Cursor)
+}
+
+func (v *View) Selected(i int) bool {
+	if !v.Visual {
+		return false
+	}
+	lo, hi := v.Span()
+	return i >= lo && i <= hi
 }
 
 func (v *View) SetHeight(h int) {

@@ -28,11 +28,11 @@
                                                             
                                                             
   [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────╮[0m  
-  [90m│[0m [1m yos [os ]os[0m shuffle: toggle / on / off              [90m│[0m  
-  [90m│[0m [1m yor [or ]or[0m repeat: cycle / all / off               [90m│[0m  
-  [90m│[0m [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off           [90m│[0m  
-  [90m│[0m [1m yom [om ]om[0m mute: toggle / on / off                 [90m│[0m  
   [90m│[0m [1m yof [of ]of[0m follow lyrics: toggle / on / off        [90m│[0m  
+  [90m│[0m [1mQUEUE                                               [0m [90m│[0m  
+  [90m│[0m [1m .          [0m repeat the last change                  [90m│[0m  
+  [90m│[0m [1mVISUAL MODE                                         [0m [90m│[0m  
+  [90m│[0m [1m <C-c>      [0m save and quit                           [90m│[0m  
   [90m╰─ [0m[91m13/13 · <C-f> more · / find · q close[0m[90m ──────────────╯[0m  
                                                             
                                                             

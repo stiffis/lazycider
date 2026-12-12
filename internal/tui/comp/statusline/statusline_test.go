@@ -152,3 +152,22 @@ func TestStatuslinePromptAndModes(t *testing.T) {
 		t.Fatal("an unchanged input bumped the rev")
 	}
 }
+
+func TestCountedNoticesUsePluralForms(t *testing.T) {
+	cat := i18n.Load("en")
+	now := time.Unix(0, 0)
+	for _, tc := range []struct {
+		key  i18n.Key
+		n    string
+		want string
+	}{
+		{i18n.InputMsgConfirmRemove, "60", "Remove 60 items from Up Next? (y/N)"},
+		{i18n.InputMsgConfirmRemove, "1", "Remove 1 item from Up Next? (y/N)"},
+		{i18n.InputMsgYanked, "2", "2 items yanked"},
+		{i18n.InputMsgLegacyHint, "r", "r moved · use {2}"},
+	} {
+		if got := Store(cat, event.Notice{Key: tc.key, Args: []string{tc.n}}, now).Text; got != tc.want {
+			t.Errorf("%q, want %q", got, tc.want)
+		}
+	}
+}

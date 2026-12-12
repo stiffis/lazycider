@@ -66,6 +66,9 @@ func run() int {
 	if d.State != nil {
 		defer d.State.Close()
 	}
+	if tty {
+		d.Clipboard = func(seq string) { _, _ = io.WriteString(os.Stdout, seq) }
+	}
 	model := tui.New(d)
 	defer model.Close()
 	p := tea.NewProgram(model, tea.WithAltScreen(), tea.WithReportFocus(), tea.WithInput(s.in))

@@ -41,6 +41,7 @@ const (
 	ModeCmdline
 	ModeConfirm
 	ModeOverlay
+	ModeVisual
 	ModeCount
 )
 

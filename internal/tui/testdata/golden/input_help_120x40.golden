@@ -4,35 +4,35 @@
                                                                                                                         
                                                                                                                         
           [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────────────────────────────────────────────────╮[0m          
-          [90m│[0m [1mCOMMANDS                                       [0m [1mSEARCH                                          [0m [90m│[0m          
-          [90m│[0m [1m <C-c>      [0m save and quit                      [1m g/         [0m search the catalog                  [90m│[0m          
-          [90m│[0m [1m :          [0m command line                       [1m / ?        [0m find in this list                   [90m│[0m          
-          [90m│[0m [1m <Esc>      [0m cancel                             [1m n N        [0m next / previous match               [90m│[0m          
-          [90m│[0m [1m <C-z>      [0m suspend                            [1m * #        [0m find the artist under the cursor    [90m│[0m          
-          [90m│[0m [1m @: @@      [0m repeat the last command line       [1mPANES                                           [0m [90m│[0m          
-          [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without savi… [1m <C-h> <C-l>[0m pane left / right                   [90m│[0m          
-          [90m│[0m [1m g?         [0m this help                          [1m <C-j> <C-k>[0m pane below / above                  [90m│[0m          
-          [90m│[0m [1m K          [0m info about the item                [1m <C-w>w     [0m next / previous pane                [90m│[0m          
-          [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>p     [0m previous pane                       [90m│[0m          
-          [90m│[0m [1m q          [0m close or leave                     [1m <C-w>t     [0m top-left / bottom-right pane        [90m│[0m          
-          [90m│[0m [1mMOTIONS                                        [0m [1m <C-w>c     [0m hide this side pane                 [90m│[0m          
-          [90m│[0m [1m j k        [0m down / up (5j: five)               [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
-          [90m│[0m [1m gg G       [0m first / last (12G: item 12)        [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
-          [90m│[0m [1m h l        [0m back or fold / open or play        [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
-          [90m│[0m [1m %          [0m go to N percent (50%)              [1mSCROLLING                                       [0m [90m│[0m          
-          [90m│[0m [1m H M L      [0m top / middle / bottom row          [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
-          [90m│[0m [1m w b        [0m next / previous item               [1m <C-f> <C-b>[0m page down / up                      [90m│[0m          
-          [90m│[0m [1m 0 $        [0m first / last item of the row       [1m <C-e> <C-y>[0m scroll one line                     [90m│[0m          
-          [90m│[0m [1m { }        [0m previous / next group              [1m zz zt zb   [0m row to centre / top / bottom        [90m│[0m          
-          [90m│[0m [1m [[ ]]      [0m previous / next section            [1mPLAYBACK                                        [0m [90m│[0m          
-          [90m│[0m [1mPAGES                                          [0m [1m <Space>    [0m play / pause                        [90m│[0m          
-          [90m│[0m [1m <CR>       [0m open or play                       [1m > <        [0m next / previous track               [90m│[0m          
-          [90m│[0m [1m gl gq      [0m Lyrics / Up Next button            [1m + -        [0m volume +5 / -5                      [90m│[0m          
-          [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1mTOGGLES                                         [0m [90m│[0m          
-          [90m│[0m [1m <C-^>      [0m alternate page                     [1m yos [os ]os[0m shuffle: toggle / on / off          [90m│[0m          
-          [90m│[0m [1m go         [0m preview without moving focus       [1m yor [or ]or[0m repeat: cycle / all / off           [90m│[0m          
-          [90m│[0m [1m gh         [0m Home                               [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off       [90m│[0m          
-          [90m│[0m [1m gc         [0m go to the current song             [1m yom [om ]om[0m mute: toggle / on / off             [90m│[0m          
+          [90m│[0m [1mCOMMANDS                                       [0m [1mPANES                                           [0m [90m│[0m          
+          [90m│[0m [1m <C-c>      [0m save and quit                      [1m <C-h> <C-l>[0m pane left / right                   [90m│[0m          
+          [90m│[0m [1m :          [0m command line                       [1m <C-j> <C-k>[0m pane below / above                  [90m│[0m          
+          [90m│[0m [1m <Esc>      [0m cancel                             [1m <C-w>w     [0m next / previous pane                [90m│[0m          
+          [90m│[0m [1m <C-z>      [0m suspend                            [1m <C-w>p     [0m previous pane                       [90m│[0m          
+          [90m│[0m [1m @: @@      [0m repeat the last command line       [1m <C-w>t     [0m top-left / bottom-right pane        [90m│[0m          
+          [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without savi… [1m <C-w>c     [0m hide this side pane                 [90m│[0m          
+          [90m│[0m [1m g?         [0m this help                          [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
+          [90m│[0m [1m K          [0m info about the item                [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
+          [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
+          [90m│[0m [1m q          [0m close or leave                     [1mSCROLLING                                       [0m [90m│[0m          
+          [90m│[0m [1mMOTIONS                                        [0m [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
+          [90m│[0m [1m j k        [0m down / up (5j: five)               [1m <C-f> <C-b>[0m page down / up                      [90m│[0m          
+          [90m│[0m [1m gg G       [0m first / last (12G: item 12)        [1m <C-e> <C-y>[0m scroll one line                     [90m│[0m          
+          [90m│[0m [1m h l        [0m back or fold / open or play        [1m zz zt zb   [0m row to centre / top / bottom        [90m│[0m          
+          [90m│[0m [1m %          [0m go to N percent (50%)              [1mPLAYBACK                                        [0m [90m│[0m          
+          [90m│[0m [1m H M L      [0m top / middle / bottom row          [1m <Space>    [0m play / pause                        [90m│[0m          
+          [90m│[0m [1m w b        [0m next / previous item               [1m > <        [0m next / previous track               [90m│[0m          
+          [90m│[0m [1m 0 $        [0m first / last item of the row       [1m + -        [0m volume +5 / -5                      [90m│[0m          
+          [90m│[0m [1m { }        [0m previous / next group              [1mTOGGLES                                         [0m [90m│[0m          
+          [90m│[0m [1m [[ ]]      [0m previous / next section            [1m yos [os ]os[0m shuffle: toggle / on / off          [90m│[0m          
+          [90m│[0m [1mPAGES                                          [0m [1m yor [or ]or[0m repeat: cycle / all / off           [90m│[0m          
+          [90m│[0m [1m <CR>       [0m open or play                       [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off       [90m│[0m          
+          [90m│[0m [1m gl gq      [0m Lyrics / Up Next button            [1m yom [om ]om[0m mute: toggle / on / off             [90m│[0m          
+          [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
+          [90m│[0m [1m <C-^>      [0m alternate page                     [1mQUEUE                                           [0m [90m│[0m          
+          [90m│[0m [1m go         [0m preview without moving focus       [1m .          [0m repeat the last change              [90m│[0m          
+          [90m│[0m [1m gh         [0m Home                               [1mVISUAL MODE                                     [0m [90m│[0m          
+          [90m│[0m [1m gc         [0m go to the current song             [1m <C-c>      [0m save and quit                       [90m│[0m          
           [90m╰─ [0m[91m1/2 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────────────────────────────╯[0m          
                                                                                                                         
                                                                                                                         
@@ -45,35 +45,35 @@
                                                                                                                         
                                                                                                                         
           [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────────────────────────────────────────────────╮[0m          
-          [90m│[0m [1m <C-c>      [0m save and quit                      [1m g/         [0m search the catalog                  [90m│[0m          
-          [90m│[0m [1m :          [0m command line                       [1m / ?        [0m find in this list                   [90m│[0m          
-          [90m│[0m [1m <Esc>      [0m cancel                             [1m n N        [0m next / previous match               [90m│[0m          
-          [90m│[0m [1m <C-z>      [0m suspend                            [1m * #        [0m find the artist under the cursor    [90m│[0m          
-          [90m│[0m [1m @: @@      [0m repeat the last command line       [1mPANES                                           [0m [90m│[0m          
-          [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without savi… [1m <C-h> <C-l>[0m pane left / right                   [90m│[0m          
-          [90m│[0m [1m g?         [0m this help                          [1m <C-j> <C-k>[0m pane below / above                  [90m│[0m          
-          [90m│[0m [1m K          [0m info about the item                [1m <C-w>w     [0m next / previous pane                [90m│[0m          
-          [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>p     [0m previous pane                       [90m│[0m          
-          [90m│[0m [1m q          [0m close or leave                     [1m <C-w>t     [0m top-left / bottom-right pane        [90m│[0m          
-          [90m│[0m [1mMOTIONS                                        [0m [1m <C-w>c     [0m hide this side pane                 [90m│[0m          
-          [90m│[0m [1m j k        [0m down / up (5j: five)               [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
-          [90m│[0m [1m gg G       [0m first / last (12G: item 12)        [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
-          [90m│[0m [1m h l        [0m back or fold / open or play        [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
-          [90m│[0m [1m %          [0m go to N percent (50%)              [1mSCROLLING                                       [0m [90m│[0m          
-          [90m│[0m [1m H M L      [0m top / middle / bottom row          [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
-          [90m│[0m [1m w b        [0m next / previous item               [1m <C-f> <C-b>[0m page down / up                      [90m│[0m          
-          [90m│[0m [1m 0 $        [0m first / last item of the row       [1m <C-e> <C-y>[0m scroll one line                     [90m│[0m          
-          [90m│[0m [1m { }        [0m previous / next group              [1m zz zt zb   [0m row to centre / top / bottom        [90m│[0m          
-          [90m│[0m [1m [[ ]]      [0m previous / next section            [1mPLAYBACK                                        [0m [90m│[0m          
-          [90m│[0m [1mPAGES                                          [0m [1m <Space>    [0m play / pause                        [90m│[0m          
-          [90m│[0m [1m <CR>       [0m open or play                       [1m > <        [0m next / previous track               [90m│[0m          
-          [90m│[0m [1m gl gq      [0m Lyrics / Up Next button            [1m + -        [0m volume +5 / -5                      [90m│[0m          
-          [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1mTOGGLES                                         [0m [90m│[0m          
-          [90m│[0m [1m <C-^>      [0m alternate page                     [1m yos [os ]os[0m shuffle: toggle / on / off          [90m│[0m          
-          [90m│[0m [1m go         [0m preview without moving focus       [1m yor [or ]or[0m repeat: cycle / all / off           [90m│[0m          
-          [90m│[0m [1m gh         [0m Home                               [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off       [90m│[0m          
-          [90m│[0m [1m gc         [0m go to the current song             [1m yom [om ]om[0m mute: toggle / on / off             [90m│[0m          
-          [90m│[0m [1m gs         [0m Settings                           [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
+          [90m│[0m [1m <C-c>      [0m save and quit                      [1m <C-h> <C-l>[0m pane left / right                   [90m│[0m          
+          [90m│[0m [1m :          [0m command line                       [1m <C-j> <C-k>[0m pane below / above                  [90m│[0m          
+          [90m│[0m [1m <Esc>      [0m cancel                             [1m <C-w>w     [0m next / previous pane                [90m│[0m          
+          [90m│[0m [1m <C-z>      [0m suspend                            [1m <C-w>p     [0m previous pane                       [90m│[0m          
+          [90m│[0m [1m @: @@      [0m repeat the last command line       [1m <C-w>t     [0m top-left / bottom-right pane        [90m│[0m          
+          [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without savi… [1m <C-w>c     [0m hide this side pane                 [90m│[0m          
+          [90m│[0m [1m g?         [0m this help                          [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
+          [90m│[0m [1m K          [0m info about the item                [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
+          [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
+          [90m│[0m [1m q          [0m close or leave                     [1mSCROLLING                                       [0m [90m│[0m          
+          [90m│[0m [1mMOTIONS                                        [0m [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
+          [90m│[0m [1m j k        [0m down / up (5j: five)               [1m <C-f> <C-b>[0m page down / up                      [90m│[0m          
+          [90m│[0m [1m gg G       [0m first / last (12G: item 12)        [1m <C-e> <C-y>[0m scroll one line                     [90m│[0m          
+          [90m│[0m [1m h l        [0m back or fold / open or play        [1m zz zt zb   [0m row to centre / top / bottom        [90m│[0m          
+          [90m│[0m [1m %          [0m go to N percent (50%)              [1mPLAYBACK                                        [0m [90m│[0m          
+          [90m│[0m [1m H M L      [0m top / middle / bottom row          [1m <Space>    [0m play / pause                        [90m│[0m          
+          [90m│[0m [1m w b        [0m next / previous item               [1m > <        [0m next / previous track               [90m│[0m          
+          [90m│[0m [1m 0 $        [0m first / last item of the row       [1m + -        [0m volume +5 / -5                      [90m│[0m          
+          [90m│[0m [1m { }        [0m previous / next group              [1mTOGGLES                                         [0m [90m│[0m          
+          [90m│[0m [1m [[ ]]      [0m previous / next section            [1m yos [os ]os[0m shuffle: toggle / on / off          [90m│[0m          
+          [90m│[0m [1mPAGES                                          [0m [1m yor [or ]or[0m repeat: cycle / all / off           [90m│[0m          
+          [90m│[0m [1m <CR>       [0m open or play                       [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off       [90m│[0m          
+          [90m│[0m [1m gl gq      [0m Lyrics / Up Next button            [1m yom [om ]om[0m mute: toggle / on / off             [90m│[0m          
+          [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
+          [90m│[0m [1m <C-^>      [0m alternate page                     [1mQUEUE                                           [0m [90m│[0m          
+          [90m│[0m [1m go         [0m preview without moving focus       [1m .          [0m repeat the last change              [90m│[0m          
+          [90m│[0m [1m gh         [0m Home                               [1mVISUAL MODE                                     [0m [90m│[0m          
+          [90m│[0m [1m gc         [0m go to the current song             [1m <C-c>      [0m save and quit                       [90m│[0m          
+          [90m│[0m [1m gs         [0m Settings                                                                            [90m│[0m          
           [90m╰─ [0m[91m1/2 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────────────────────────────╯[0m          
                                                                                                                         
                                                                                                                         
@@ -86,35 +86,35 @@
                                                                                                                         
                                                                                                                         
           [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────────────────────────────────────────────────╮[0m          
-          [90m│[0m [1m :          [0m command line                       [1m / ?        [0m find in this list                   [90m│[0m          
-          [90m│[0m [1m <Esc>      [0m cancel                             [1m n N        [0m next / previous match               [90m│[0m          
-          [90m│[0m [1m <C-z>      [0m suspend                            [1m * #        [0m find the artist under the cursor    [90m│[0m          
-          [90m│[0m [1m @: @@      [0m repeat the last command line       [1mPANES                                           [0m [90m│[0m          
-          [90m│[0m [1m ZZ ZQ      [0m save and quit / quit without savi… [1m <C-h> <C-l>[0m pane left / right                   [90m│[0m          
-          [90m│[0m [1m g?         [0m this help                          [1m <C-j> <C-k>[0m pane below / above                  [90m│[0m          
-          [90m│[0m [1m K          [0m info about the item                [1m <C-w>w     [0m next / previous pane                [90m│[0m          
-          [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>p     [0m previous pane                       [90m│[0m          
-          [90m│[0m [1m q          [0m close or leave                     [1m <C-w>t     [0m top-left / bottom-right pane        [90m│[0m          
-          [90m│[0m [1mMOTIONS                                        [0m [1m <C-w>c     [0m hide this side pane                 [90m│[0m          
-          [90m│[0m [1m j k        [0m down / up (5j: five)               [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
-          [90m│[0m [1m gg G       [0m first / last (12G: item 12)        [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
-          [90m│[0m [1m h l        [0m back or fold / open or play        [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
-          [90m│[0m [1m %          [0m go to N percent (50%)              [1mSCROLLING                                       [0m [90m│[0m          
-          [90m│[0m [1m H M L      [0m top / middle / bottom row          [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
-          [90m│[0m [1m w b        [0m next / previous item               [1m <C-f> <C-b>[0m page down / up                      [90m│[0m          
-          [90m│[0m [1m 0 $        [0m first / last item of the row       [1m <C-e> <C-y>[0m scroll one line                     [90m│[0m          
-          [90m│[0m [1m { }        [0m previous / next group              [1m zz zt zb   [0m row to centre / top / bottom        [90m│[0m          
-          [90m│[0m [1m [[ ]]      [0m previous / next section            [1mPLAYBACK                                        [0m [90m│[0m          
-          [90m│[0m [1mPAGES                                          [0m [1m <Space>    [0m play / pause                        [90m│[0m          
-          [90m│[0m [1m <CR>       [0m open or play                       [1m > <        [0m next / previous track               [90m│[0m          
-          [90m│[0m [1m gl gq      [0m Lyrics / Up Next button            [1m + -        [0m volume +5 / -5                      [90m│[0m          
-          [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1mTOGGLES                                         [0m [90m│[0m          
-          [90m│[0m [1m <C-^>      [0m alternate page                     [1m yos [os ]os[0m shuffle: toggle / on / off          [90m│[0m          
-          [90m│[0m [1m go         [0m preview without moving focus       [1m yor [or ]or[0m repeat: cycle / all / off           [90m│[0m          
-          [90m│[0m [1m gh         [0m Home                               [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off       [90m│[0m          
-          [90m│[0m [1m gc         [0m go to the current song             [1m yom [om ]om[0m mute: toggle / on / off             [90m│[0m          
-          [90m│[0m [1m gs         [0m Settings                           [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
+          [90m│[0m [1m g?         [0m this help                          [1m <C-w>o     [0m content only (again restores)       [90m│[0m          
+          [90m│[0m [1m K          [0m info about the item                [1m <C-w><     [0m narrower / wider side pane          [90m│[0m          
+          [90m│[0m [1m <C-g>      [0m song and position                  [1m <C-w>=     [0m reset the pane sizes                [90m│[0m          
+          [90m│[0m [1m q          [0m close or leave                     [1mSCROLLING                                       [0m [90m│[0m          
+          [90m│[0m [1mMOTIONS                                        [0m [1m <C-d> <C-u>[0m half page down / up                 [90m│[0m          
+          [90m│[0m [1m j k        [0m down / up (5j: five)               [1m <C-f> <C-b>[0m page down / up                      [90m│[0m          
+          [90m│[0m [1m gg G       [0m first / last (12G: item 12)        [1m <C-e> <C-y>[0m scroll one line                     [90m│[0m          
+          [90m│[0m [1m h l        [0m back or fold / open or play        [1m zz zt zb   [0m row to centre / top / bottom        [90m│[0m          
+          [90m│[0m [1m %          [0m go to N percent (50%)              [1mPLAYBACK                                        [0m [90m│[0m          
+          [90m│[0m [1m H M L      [0m top / middle / bottom row          [1m <Space>    [0m play / pause                        [90m│[0m          
+          [90m│[0m [1m w b        [0m next / previous item               [1m > <        [0m next / previous track               [90m│[0m          
+          [90m│[0m [1m 0 $        [0m first / last item of the row       [1m + -        [0m volume +5 / -5                      [90m│[0m          
+          [90m│[0m [1m { }        [0m previous / next group              [1mTOGGLES                                         [0m [90m│[0m          
+          [90m│[0m [1m [[ ]]      [0m previous / next section            [1m yos [os ]os[0m shuffle: toggle / on / off          [90m│[0m          
+          [90m│[0m [1mPAGES                                          [0m [1m yor [or ]or[0m repeat: cycle / all / off           [90m│[0m          
+          [90m│[0m [1m <CR>       [0m open or play                       [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off       [90m│[0m          
+          [90m│[0m [1m gl gq      [0m Lyrics / Up Next button            [1m yom [om ]om[0m mute: toggle / on / off             [90m│[0m          
+          [90m│[0m [1m <C-o> <Tab>[0m back / forward page                [1m yof [of ]of[0m follow lyrics: toggle / on / off    [90m│[0m          
+          [90m│[0m [1m <C-^>      [0m alternate page                     [1mQUEUE                                           [0m [90m│[0m          
+          [90m│[0m [1m go         [0m preview without moving focus       [1m .          [0m repeat the last change              [90m│[0m          
+          [90m│[0m [1m gh         [0m Home                               [1mVISUAL MODE                                     [0m [90m│[0m          
+          [90m│[0m [1m gc         [0m go to the current song             [1m <C-c>      [0m save and quit                       [90m│[0m          
+          [90m│[0m [1m gs         [0m Settings                                                                            [90m│[0m          
           [90m│[0m [1m R          [0m refresh                                                                             [90m│[0m          
+          [90m│[0m [1mSEARCH                                         [0m                                                  [90m│[0m          
+          [90m│[0m [1m g/         [0m search the catalog                                                                  [90m│[0m          
+          [90m│[0m [1m / ?        [0m find in this list                                                                   [90m│[0m          
+          [90m│[0m [1m n N        [0m next / previous match                                                               [90m│[0m          
+          [90m│[0m [1m * #        [0m find the artist under the cursor                                                    [90m│[0m          
           [90m╰─ [0m[91m2/2 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────────────────────────────╯[0m          
                                                                                                                         
                                                                                                                         

@@ -21,12 +21,14 @@ const (
 	ctxSettings = CtxSet(1 << CtxSettings)
 	ctxGrid     = CtxSet(1 << CtxGrid)
 	ctxHelp     = CtxSet(1 << CtxHelp)
+	ctxVisual   = CtxSet(1<<CtxList | 1<<CtxQueue | 1<<CtxHistory)
 )
 
 const (
 	modesOverlay = ModeSet(1 << ModeOverlay)
 	modesConfirm = ModeSet(1 << ModeConfirm)
 	modesEscape  = ModesNormal | modesOverlay
+	modesVisual  = ModeSet(1 << ModeVisual)
 )
 
 type row struct {
@@ -171,6 +173,45 @@ func vimRows() []row {
 		{"dd", ActRemove, r, i18n.InputHelpRemove, ctxQueue, nm, caps.QueueEdit},
 		{"x", ActRemove, r, i18n.InputHelpRemove, ctxQueue, nm, caps.QueueEdit},
 		{"dd", ActRemove, n, i18n.InputHelpUnpin, ctxTree, nm, 0},
+		{"yy", ActYank, r, i18n.InputHelpYank, ctxVisual, nm, 0},
+		{"Y", ActYank, r, i18n.InputHelpYank, ctxVisual, nm, 0},
+		{"p", ActPut, r, i18n.InputHelpPut, ctxEnqueue, nm, caps.Enqueue},
+		{"P", ActPutBefore, r, i18n.InputHelpPut, ctxEnqueue, nm, caps.Enqueue},
+		{"]e", ActExchangeDown, r, i18n.InputHelpExchange, ctxQueue, nm, caps.QueueEdit},
+		{"[e", ActExchangeUp, r, i18n.InputHelpExchange, ctxQueue, nm, caps.QueueEdit},
+		{".", ActDot, r, i18n.InputHelpDot, all, nm, 0},
+		{"V", ActVisual, n, i18n.InputHelpVisual, ctxVisual, nm, 0},
+		{"v", ActVisual, n, i18n.InputHelpVisual, ctxVisual, nm, 0},
+		{"gv", ActVisualReselect, n, i18n.InputHelpVisualReselect, ctxVisual, nm, 0},
+
+		{"j", ActDown, r, i18n.InputHelpDownUp, ctxVisual, modesVisual, 0},
+		{"k", ActUp, r, i18n.InputHelpDownUp, ctxVisual, modesVisual, 0},
+		{"<C-n>", ActDown, r, i18n.InputHelpDownUp, ctxVisual, modesVisual, 0},
+		{"<C-p>", ActUp, r, i18n.InputHelpDownUp, ctxVisual, modesVisual, 0},
+		{"gg", ActFirst, r, i18n.InputHelpFirstLast, ctxVisual, modesVisual, 0},
+		{"G", ActLast, r, i18n.InputHelpFirstLast, ctxVisual, modesVisual, 0},
+		{"%", ActPercent, req, i18n.InputHelpPercent, ctxVisual, modesVisual, 0},
+		{"H", ActScreenTop, r, i18n.InputHelpScreenRows, ctxVisual, modesVisual, 0},
+		{"M", ActScreenMiddle, n, i18n.InputHelpScreenRows, ctxVisual, modesVisual, 0},
+		{"L", ActScreenBottom, r, i18n.InputHelpScreenRows, ctxVisual, modesVisual, 0},
+		{"<C-d>", ActHalfDown, r, i18n.InputHelpHalfPage, ctxVisual, modesVisual, 0},
+		{"<C-u>", ActHalfUp, r, i18n.InputHelpHalfPage, ctxVisual, modesVisual, 0},
+		{"<C-f>", ActPageDown, r, i18n.InputHelpPage, ctxVisual, modesVisual, 0},
+		{"<C-b>", ActPageUp, r, i18n.InputHelpPage, ctxVisual, modesVisual, 0},
+		{"zz", ActCenter, r, i18n.InputHelpReposition, ctxVisual, modesVisual, 0},
+		{"zt", ActToTop, r, i18n.InputHelpReposition, ctxVisual, modesVisual, 0},
+		{"zb", ActToBottom, r, i18n.InputHelpReposition, ctxVisual, modesVisual, 0},
+		{"o", ActVisualSwap, n, i18n.InputHelpVisualSwap, ctxVisual, modesVisual, 0},
+		{"y", ActYank, n, i18n.InputHelpYank, ctxVisual, modesVisual, 0},
+		{"Y", ActYank, n, i18n.InputHelpYank, ctxVisual, modesVisual, 0},
+		{"d", ActRemove, n, i18n.InputHelpRemove, ctxQueue, modesVisual, caps.QueueEdit},
+		{"x", ActRemove, n, i18n.InputHelpRemove, ctxQueue, modesVisual, caps.QueueEdit},
+		{"a", ActPlayNext, n, i18n.InputHelpPlayNextLater, ctxVisual, modesVisual, caps.Enqueue},
+		{"A", ActPlayLater, n, i18n.InputHelpPlayNextLater, ctxVisual, modesVisual, caps.Enqueue},
+		{"<CR>", ActOpen, n, i18n.InputHelpPlaySelection, ctxVisual, modesVisual, 0},
+		{"<Esc>", ActEscape, n, i18n.InputHelpVisualLeave, ctxVisual, modesVisual, 0},
+		{"V", ActEscape, n, i18n.InputHelpVisualLeave, ctxVisual, modesVisual, 0},
+		{"v", ActEscape, n, i18n.InputHelpVisualLeave, ctxVisual, modesVisual, 0},
 
 		{"<C-z>", ActSuspend, n, i18n.InputHelpSuspend, all, nm, 0},
 		{"@:", ActRepeatCmdline, n, i18n.InputHelpRepeatCmd, all, nm, 0},
@@ -211,11 +252,35 @@ func vimRows() []row {
 	}
 }
 
+type opRow struct {
+	op     string
+	act    Action
+	help   i18n.Key
+	ctx    CtxSet
+	cap    caps.Set
+	motion []string
+	acts   []Action
+}
+
+func operatorRows() []opRow {
+	motions := []string{"j", "k", "gg", "G", "{", "}", "H", "L", "<C-d>", "<C-u>"}
+	acts := []Action{ActDown, ActUp, ActFirst, ActLast, ActParagraphPrev, ActParagraphNext, ActScreenTop, ActScreenBottom, ActHalfDown, ActHalfUp}
+	return []opRow{
+		{"y", ActYank, i18n.InputHelpYank, ctxVisual, 0, motions, acts},
+		{"d", ActRemove, i18n.InputHelpRemove, ctxQueue, caps.QueueEdit, motions, acts},
+	}
+}
+
 func vimBindings() []Binding {
 	rows := vimRows()
-	out := make([]Binding, len(rows))
-	for i, r := range rows {
-		out[i] = Binding{Seq: MustSeq(r.seq), Action: r.act, Counts: r.counts, Help: r.help, Ctx: r.ctx, Modes: r.modes, Cap: r.cap}
+	out := make([]Binding, 0, len(rows)+20)
+	for _, r := range rows {
+		out = append(out, Binding{Seq: MustSeq(r.seq), Action: r.act, Counts: r.counts, Help: r.help, Ctx: r.ctx, Modes: r.modes, Cap: r.cap})
+	}
+	for _, o := range operatorRows() {
+		for i, m := range o.motion {
+			out = append(out, Binding{Seq: MustSeq(o.op + m), Action: o.act, Motion: o.acts[i], Counts: CountRepeat, Help: o.help, Ctx: o.ctx, Modes: ModesNormal, Cap: o.cap})
+		}
 	}
 	return out
 }

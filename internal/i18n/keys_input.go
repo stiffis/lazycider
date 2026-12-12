@@ -153,6 +153,20 @@ const (
 	InputCmdPin
 	InputCmdJumps
 	InputCmdRedraw
+	InputHelpYank
+	InputHelpPut
+	InputHelpVisual
+	InputHelpVisualSwap
+	InputHelpVisualReselect
+	InputHelpVisualLeave
+	InputHelpDot
+	InputHelpExchange
+	InputHelpPlaySelection
+	InputMsgYanked
+	InputMsgNothingInRegister
+	InputMsgNothingToRepeat
+	InputMsgNoVisual
+	InputGroupVisual
 )
 
 func inputNames() []string {
@@ -309,5 +323,19 @@ func inputNames() []string {
 		InputCmdPin & areaMask:                "input.cmd.pin",
 		InputCmdJumps & areaMask:              "input.cmd.jumps",
 		InputCmdRedraw & areaMask:             "input.cmd.redraw",
+		InputHelpYank & areaMask:              "input.help.yank",
+		InputHelpPut & areaMask:               "input.help.put",
+		InputHelpVisual & areaMask:            "input.help.visual",
+		InputHelpVisualSwap & areaMask:        "input.help.visual_swap",
+		InputHelpVisualReselect & areaMask:    "input.help.visual_reselect",
+		InputHelpVisualLeave & areaMask:       "input.help.visual_leave",
+		InputHelpDot & areaMask:               "input.help.dot",
+		InputHelpExchange & areaMask:          "input.help.exchange",
+		InputHelpPlaySelection & areaMask:     "input.help.play_selection",
+		InputMsgYanked & areaMask:             "input.msg.yanked",
+		InputMsgNothingInRegister & areaMask:  "input.msg.nothing_in_register",
+		InputMsgNothingToRepeat & areaMask:    "input.msg.nothing_to_repeat",
+		InputGroupVisual & areaMask:           "input.group.visual",
+		InputMsgNoVisual & areaMask:           "input.msg.no_visual",
 	}
 }

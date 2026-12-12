@@ -53,10 +53,6 @@
                                                                                 
                                                                                 
   [90m╭─ [0m[91mHelp · Grid[0m[90m ────────────────────────────────────────────────────────────╮[0m  
-  [90m│[0m [1mSCROLLING                                                               [0m [90m│[0m  
-  [90m│[0m [1m <C-d> <C-u>[0m half page down / up                                         [90m│[0m  
-  [90m│[0m [1m <C-f> <C-b>[0m page down / up                                              [90m│[0m  
-  [90m│[0m [1m <C-e> <C-y>[0m scroll one line                                             [90m│[0m  
   [90m│[0m [1m zz zt zb   [0m row to centre / top / bottom                                [90m│[0m  
   [90m│[0m [1mPLAYBACK                                                                [0m [90m│[0m  
   [90m│[0m [1m <Space>    [0m play / pause                                                [90m│[0m  
@@ -68,6 +64,10 @@
   [90m│[0m [1m yoa [oa ]oa[0m autoplay ∞: toggle / on / off                               [90m│[0m  
   [90m│[0m [1m yom [om ]om[0m mute: toggle / on / off                                     [90m│[0m  
   [90m│[0m [1m yof [of ]of[0m follow lyrics: toggle / on / off                            [90m│[0m  
+  [90m│[0m [1mQUEUE                                                                   [0m [90m│[0m  
+  [90m│[0m [1m .          [0m repeat the last change                                      [90m│[0m  
+  [90m│[0m [1mVISUAL MODE                                                             [0m [90m│[0m  
+  [90m│[0m [1m <C-c>      [0m save and quit                                               [90m│[0m  
   [90m╰─ [0m[91m5/5 · <C-f> more · / find · q close[0m[90m ────────────────────────────────────╯[0m  
                                                                                 
                                                                                 

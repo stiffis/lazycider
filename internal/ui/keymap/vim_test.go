@@ -21,7 +21,7 @@ type vimCase struct {
 
 func appendixA() []vimCase {
 	L, T, Q, G, S, Y, NP, HP := CtxList, CtxTree, CtxQueue, CtxGrid, CtxSettings, CtxLyrics, CtxNowPlaying, CtxHelp
-	nm, ov, cf := ModeNormal, ModeOverlay, ModeConfirm
+	nm, ov, cf, vi := ModeNormal, ModeOverlay, ModeConfirm, ModeVisual
 	return []vimCase{
 		{"<C-c>", L, nm, ActQuit, 0},
 		{"<C-c>", HP, ov, ActQuit, 0},
@@ -199,6 +199,41 @@ func appendixA() []vimCase {
 		{"g?", HP, ov, ActClose, 0},
 		{"<F1>", HP, ov, ActClose, 0},
 		{"y", L, cf, ActConfirmYes, 0},
+		{"yy", L, nm, ActYank, 0},
+		{"2Y", Q, nm, ActYank, 2},
+		{"p", G, nm, ActPut, 0},
+		{"P", Q, nm, ActPutBefore, 0},
+		{"]e", Q, nm, ActExchangeDown, 0},
+		{"[e", Q, nm, ActExchangeUp, 0},
+		{".", L, nm, ActDot, 0},
+		{"V", L, nm, ActVisual, 0},
+		{"v", Q, nm, ActVisual, 0},
+		{"gv", Q, nm, ActVisualReselect, 0},
+		{"o", Q, vi, ActVisualSwap, 0},
+		{"y", L, vi, ActYank, 0},
+		{"Y", Q, vi, ActYank, 0},
+		{"d", Q, vi, ActRemove, 0},
+		{"zt", Q, vi, ActToTop, 0},
+		{"yj", L, nm, ActYank, 0},
+		{"yk", L, nm, ActYank, 0},
+		{"ygg", L, nm, ActYank, 0},
+		{"yG", L, nm, ActYank, 0},
+		{"y{", L, nm, ActYank, 0},
+		{"y}", L, nm, ActYank, 0},
+		{"yH", L, nm, ActYank, 0},
+		{"yL", L, nm, ActYank, 0},
+		{"y<C-d>", L, nm, ActYank, 0},
+		{"y<C-u>", L, nm, ActYank, 0},
+		{"dj", Q, nm, ActRemove, 0},
+		{"dk", Q, nm, ActRemove, 0},
+		{"dgg", Q, nm, ActRemove, 0},
+		{"dG", Q, nm, ActRemove, 0},
+		{"d{", Q, nm, ActRemove, 0},
+		{"d}", Q, nm, ActRemove, 0},
+		{"dH", Q, nm, ActRemove, 0},
+		{"dL", Q, nm, ActRemove, 0},
+		{"d<C-d>", Q, nm, ActRemove, 0},
+		{"d<C-u>", Q, nm, ActRemove, 0},
 	}
 }
 
@@ -242,7 +277,7 @@ func TestDefaultVimCoversEveryRowWithATableTest(t *testing.T) {
 
 func TestDeferredKeysStayUnbound(t *testing.T) {
 	r := NewResolver(DefaultVim(), Options{})
-	for _, seq := range []string{"V", "v", "gv", "yy", "Y", "yj", "p", "P", "u", "<C-r>", ".", "]e", "[e", "ma", "'a", "mA", "``", "''", `"a`, "<C-w>+", "<C-w>-"} {
+	for _, seq := range []string{"u", "<C-r>", "ma", "'a", "mA", "``", "''", `"a`, "<C-w>+", "<C-w>-"} {
 		r.Reset()
 		keys := MustSeq(seq)
 		first := r.Feed(keys[0], CtxQueue, ModeNormal, ^caps.Set(0), time.Time{})
@@ -420,4 +455,107 @@ func FuzzResolverFeed(f *testing.F) {
 			r.Expire(now)
 		}
 	})
+}
+
+func feedSeq(r *Resolver, ctx Context, mode Mode, seq string) Result {
+	var res Result
+	for _, k := range MustSeq(seq) {
+		res = r.Feed(k, ctx, mode, ^caps.Set(0), time.Time{})
+	}
+	return res
+}
+
+func TestRoundTwoRegistersCountsAndMotions(t *testing.T) {
+	r := NewResolver(DefaultVim(), Options{})
+	for _, tc := range []struct {
+		seq    string
+		ctx    Context
+		act    Action
+		count  int
+		reg    rune
+		motion Action
+	}{
+		{"yy", CtxList, ActYank, 0, 0, ActNone},
+		{`"a3yy`, CtxList, ActYank, 3, 'a', ActNone},
+		{`"Ayj`, CtxQueue, ActYank, 0, 'A', ActDown},
+		{"4yj", CtxHistory, ActYank, 4, 0, ActDown},
+		{"yG", CtxList, ActYank, 0, 0, ActLast},
+		{`"_dd`, CtxQueue, ActRemove, 0, '_', ActNone},
+		{"2dk", CtxQueue, ActRemove, 2, 0, ActUp},
+		{"dgg", CtxQueue, ActRemove, 0, 0, ActFirst},
+		{`"+p`, CtxGrid, ActPut, 0, '+', ActNone},
+		{"3P", CtxQueue, ActPutBefore, 3, 0, ActNone},
+		{"2]e", CtxQueue, ActExchangeDown, 2, 0, ActNone},
+		{"[e", CtxQueue, ActExchangeUp, 0, 0, ActNone},
+		{"5.", CtxLyrics, ActDot, 5, 0, ActNone},
+		{"V", CtxQueue, ActVisual, 0, 0, ActNone},
+		{"gv", CtxList, ActVisualReselect, 0, 0, ActNone},
+	} {
+		r.Reset()
+		res := feedSeq(r, tc.ctx, ModeNormal, tc.seq)
+		inv := res.Inv
+		if !res.Fired() || inv.Action != tc.act || inv.Count != tc.count || inv.Reg != tc.reg || inv.Motion.Act != tc.motion {
+			t.Errorf("%s in %d: %+v", tc.seq, tc.ctx, res)
+		}
+		if tc.motion != ActNone && inv.Motion.N != tc.count {
+			t.Errorf("%s: motion count %d, want %d", tc.seq, inv.Motion.N, tc.count)
+		}
+	}
+	for _, seq := range []string{`"!yy`, `"\yy`, `"<Esc>yy`} {
+		r.Reset()
+		if res := feedSeq(r, CtxList, ModeNormal, seq); res.Fired() && res.Inv.Reg != 0 {
+			t.Errorf("%s kept an invalid register: %+v", seq, res.Inv)
+		}
+	}
+	r.Reset()
+	feedSeq(r, CtxList, ModeNormal, `"a2`)
+	if got := r.Showcmd(); got != `"a2` {
+		t.Errorf("showcmd %q", got)
+	}
+	if feedSeq(r, CtxQueue, ModeNormal, "y"); r.Showcmd() != "y" {
+		t.Errorf("a context change kept the pending register: %q", r.Showcmd())
+	}
+	r.Reset()
+	if res := feedSeq(r, CtxList, ModeNormal, "dd"); res.Fired() {
+		t.Errorf("dd removed outside Up Next: %+v", res.Inv)
+	}
+}
+
+func TestRoundTwoVisualMode(t *testing.T) {
+	r := NewResolver(DefaultVim(), Options{})
+	for _, tc := range []struct {
+		seq   string
+		ctx   Context
+		act   Action
+		count int
+	}{
+		{"3j", CtxQueue, ActDown, 3},
+		{"G", CtxList, ActLast, 0},
+		{"o", CtxHistory, ActVisualSwap, 0},
+		{"y", CtxList, ActYank, 0},
+		{"d", CtxQueue, ActRemove, 0},
+		{"x", CtxQueue, ActRemove, 0},
+		{"a", CtxList, ActPlayNext, 0},
+		{"A", CtxHistory, ActPlayLater, 0},
+		{"<CR>", CtxQueue, ActOpen, 0},
+		{"<Esc>", CtxList, ActEscape, 0},
+		{"v", CtxList, ActEscape, 0},
+		{"<C-c>", CtxList, ActQuit, 0},
+	} {
+		r.Reset()
+		res := feedSeq(r, tc.ctx, ModeVisual, tc.seq)
+		if !res.Fired() || res.Inv.Action != tc.act || res.Inv.Count != tc.count {
+			t.Errorf("visual %s: %+v", tc.seq, res)
+		}
+	}
+	for _, seq := range []string{"d", "<Space>", "gl", ":", "p"} {
+		r.Reset()
+		if res := feedSeq(r, CtxList, ModeVisual, seq); res.Fired() {
+			t.Errorf("visual %s in the track list fired %+v", seq, res.Inv)
+		}
+	}
+	r.Reset()
+	if res := feedSeq(r, CtxGrid, ModeNormal, "V"); res.Fired() {
+		t.Errorf("V fired in the grid: %+v", res.Inv)
+	}
 }

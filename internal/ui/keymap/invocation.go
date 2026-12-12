@@ -2,14 +2,9 @@ package keymap
 
 const MaxCount = 9999
 
-const (
-	MotionNone uint8 = iota
-	MotionLines
-)
-
 type Motion struct {
-	Kind uint8
-	N    int
+	Act Action
+	N   int
 }
 
 type Invocation struct {
@@ -18,6 +13,12 @@ type Invocation struct {
 	Reg    rune
 	Motion Motion
 	Arg    rune
+	Lo, Hi int
+	Ranged bool
+}
+
+func ValidRegister(r rune) bool {
+	return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r == '0' || r == '"' || r == '_' || r == '+'
 }
 
 func (i Invocation) N() int { return max(1, i.Count) }

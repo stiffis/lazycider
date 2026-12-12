@@ -127,7 +127,10 @@ func (m *Model) artistBody(env *comp.Env, box comp.Box, out []string, rest int, 
 	top := m.ltop
 	for i := top; i < len(m.lines) && rest > 0; i++ {
 		l := m.lines[i]
-		cur := pane.CursorFor(box, !hero && l.entry >= 0 && l.entry == m.view.Cursor)
+		cur := pane.CurNone
+		if !hero && l.entry >= 0 {
+			cur = pane.RowCursor(box, &m.view, l.entry)
+		}
 		switch l.kind {
 		case lineTopSongs:
 			out = append(out, pane.LeftRight(env, box.W, env.Text.T(i18n.ContentShelfTopSongs), theme.SectionHeader, strconv.Itoa(len(m.tracks)), theme.TextMuted))

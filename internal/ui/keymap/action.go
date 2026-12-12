@@ -143,6 +143,12 @@ const (
 	ActPlayNext Action = areaQueue + iota
 	ActPlayLater
 	ActRemove
+	ActYank
+	ActPut
+	ActPutBefore
+	ActExchangeDown
+	ActExchangeUp
+	ActDot
 )
 
 const (
@@ -158,6 +164,9 @@ const (
 	ActRepeatCmdline
 	ActRepeatLast
 	ActSuspend
+	ActVisual
+	ActVisualSwap
+	ActVisualReselect
 )
 
 const (

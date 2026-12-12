@@ -637,3 +637,45 @@ func (m *Model) kindLabelTitle(env *comp.Env) string {
 	}
 	return env.Text.T(i18n.ContentItemPlaylist)
 }
+
+func (m *Model) Selection() *listview.View {
+	if m.hero && m.heroVisible(m.h) {
+		return nil
+	}
+	return &m.view
+}
+
+func (m *Model) Touch() { m.bump() }
+
+func (m *Model) entry(i int) (music.ItemRef, string, string) {
+	if i < len(m.tracks) {
+		t := m.tracks[i]
+		return t.Ref, t.Title, t.Artist
+	}
+	if it, ok := m.shelfItem(i); ok {
+		return it.Ref, it.Title, it.Subtitle
+	}
+	return music.ItemRef{}, "", ""
+}
+
+func (m *Model) Refs(lo, hi int) []music.ItemRef {
+	lo, hi = max(0, lo), min(hi, m.entries()-1)
+	refs := make([]music.ItemRef, 0, max(0, hi-lo+1))
+	for i := lo; i <= hi; i++ {
+		if ref, _, _ := m.entry(i); !ref.IsZero() {
+			refs = append(refs, ref)
+		}
+	}
+	return refs
+}
+
+func (m *Model) Labels(lo, hi int) []string {
+	lo, hi = max(0, lo), min(hi, m.entries()-1)
+	out := make([]string, 0, max(0, hi-lo+1))
+	for i := lo; i <= hi; i++ {
+		if ref, title, artist := m.entry(i); !ref.IsZero() {
+			out = append(out, pane.Label(title, artist))
+		}
+	}
+	return out
+}

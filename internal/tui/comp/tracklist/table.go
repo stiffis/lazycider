@@ -248,7 +248,11 @@ func (m *Model) table(env *comp.Env, box comp.Box, out []string, rest int, hero 
 	v := pane.Sized(m.view, len(m.tracks), rows)
 	from, to := v.Visible()
 	for i := from; i < to; i++ {
-		out = append(out, m.row(env, box.W, i, c, pane.CursorFor(box, !hero && i == v.Cursor)))
+		cur := pane.CurNone
+		if !hero {
+			cur = pane.RowCursor(box, &v, i)
+		}
+		out = append(out, m.row(env, box.W, i, c, cur))
 	}
 	return out
 }

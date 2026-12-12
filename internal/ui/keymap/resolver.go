@@ -26,6 +26,8 @@ type Resolver struct {
 	keys     [8]Key
 	n        int
 	count    int
+	reg      rune
+	regWait  bool
 	node     *node
 	mode     Mode
 	ctx      Context
@@ -50,6 +52,7 @@ func (r *Resolver) SetOptions(o Options) {
 
 func (r *Resolver) Reset() {
 	r.n, r.count, r.node, r.armed = 0, 0, nil, false
+	r.reg, r.regWait = 0, false
 	r.showOK = false
 }
 
@@ -63,7 +66,7 @@ func (r *Resolver) Expire(now time.Time) bool {
 	return true
 }
 
-func counts(m Mode) bool { return m == ModeNormal || m == ModeOperator }
+func counts(m Mode) bool { return m == ModeNormal || m == ModeOperator || m == ModeVisual }
 
 func digit(k Key) (int, bool) {
 	if k.Type != tea.KeyRunes || k.Alt || k.Rune < '0' || k.Rune > '9' {
@@ -73,7 +76,7 @@ func digit(k Key) (int, bool) {
 }
 
 func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time) Result {
-	if (r.n > 0 || r.count > 0) && (ctx != r.ctx || mode != r.mode) {
+	if r.Pending() && (ctx != r.ctx || mode != r.mode) {
 		r.Reset()
 	}
 	r.ctx, r.mode = ctx, mode
@@ -82,6 +85,19 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 		r.Reset()
 		return Result{Dropped: true}
 	}
+	if r.regWait {
+		r.regWait, r.showOK = false, false
+		if k.Type != tea.KeyRunes || k.Alt || !ValidRegister(k.Rune) {
+			r.Reset()
+			return Result{Dropped: true}
+		}
+		r.reg = k.Rune
+		return Result{Pending: true}
+	}
+	if r.n == 0 && r.reg == 0 && counts(mode) && k.Type == tea.KeyRunes && !k.Alt && k.Rune == '"' {
+		r.regWait, r.showOK = true, false
+		return Result{Pending: true}
+	}
 	if r.n == 0 && counts(mode) {
 		if d, ok := digit(k); ok && (d > 0 || r.count > 0) {
 			r.count = min(r.count*10+d, MaxCount)
@@ -89,7 +105,7 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 			return Result{Pending: true}
 		}
 	}
-	if k.Type == tea.KeyEsc && (r.n > 0 || r.count > 0) {
+	if k.Type == tea.KeyEsc && r.Pending() {
 		r.Reset()
 		return Result{Dropped: true}
 	}
@@ -103,9 +119,12 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 		return Result{Dropped: true}
 	}
 	if b := next.leaf; b != nil {
-		n := r.count
+		n, reg := r.count, r.reg
 		r.Reset()
-		inv := Invocation{Action: b.Action}
+		inv := Invocation{Action: b.Action, Reg: reg}
+		if b.Motion != ActNone {
+			inv.Motion = Motion{Act: b.Motion, N: n}
+		}
 		if b.Cap != 0 && !c.Has(b.Cap) {
 			return Result{Inv: inv, Unsupported: true}
 		}
@@ -135,13 +154,19 @@ func (r *Resolver) Feed(k Key, ctx Context, mode Mode, c caps.Set, now time.Time
 	return Result{Pending: true}
 }
 
-func (r *Resolver) Pending() bool { return r.n > 0 || r.count > 0 }
+func (r *Resolver) Pending() bool { return r.n > 0 || r.count > 0 || r.reg != 0 || r.regWait }
 
 func (r *Resolver) Showcmd() string {
 	if r.showOK {
 		return r.show
 	}
 	var b strings.Builder
+	if r.reg != 0 || r.regWait {
+		b.WriteByte('"')
+		if r.reg != 0 {
+			b.WriteRune(r.reg)
+		}
+	}
 	if r.count > 0 {
 		b.WriteString(strconv.Itoa(r.count))
 	}

@@ -27,6 +27,7 @@ const (
 type Binding struct {
 	Seq    []Key
 	Action Action
+	Motion Action
 	Arg    ArgKind
 	Counts CountKind
 	Help   i18n.Key

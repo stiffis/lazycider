@@ -282,6 +282,8 @@ func (m *Model) Act(env *comp.Env, inv keymap.Invocation) comp.Outcome {
 		}
 		n := min(inv.N(), len(items)-c)
 		return comp.Outcome{Handled: true, Effect: comp.Effect{Intent: intent.QueueEdit{Op: intent.OpQueueRemove, From: m.queueIndex(c), N: n}}}
+	case keymap.ActExchangeDown, keymap.ActExchangeUp:
+		return m.exchange(inv)
 	case keymap.ActPlayNext, keymap.ActPlayLater:
 		c := v.Cursor
 		if c < 0 || c >= len(items) {
@@ -346,7 +348,7 @@ func (m *Model) list(env *comp.Env, box comp.Box, out []string, items []music.Tr
 	v := pane.Sized(m.views[m.tab], len(items), body/per)
 	from, to := v.Visible()
 	for i := from; i < to; i++ {
-		cur := pane.CursorFor(box, i == v.Cursor)
+		cur := pane.RowCursor(box, &v, i)
 		t := items[i]
 		right := pane.Dur(t.Duration)
 		if m.tab == TabHistory {
@@ -488,3 +490,48 @@ var _ comp.Subscriber = (*Model)(nil)
 var _ comp.Actor = (*Model)(nil)
 var _ comp.Resizer = (*Model)(nil)
 var _ comp.Imager = (*Model)(nil)
+
+func (m *Model) exchange(inv keymap.Invocation) comp.Outcome {
+	v := &m.views[m.tab]
+	items := m.items(m.tab)
+	c := v.Cursor
+	if m.tab != TabQueue || !m.caps.Has(caps.QueueEdit) || c < 0 || c >= len(items) {
+		return comp.Outcome{Handled: true}
+	}
+	to := c + inv.N()
+	if inv.Action == keymap.ActExchangeUp {
+		to = c - inv.N()
+	}
+	to = max(0, min(to, len(items)-1))
+	if to == c {
+		return comp.Outcome{Handled: true}
+	}
+	v.GoTo(to)
+	m.keep(m.tab)
+	m.rev++
+	return comp.Outcome{Handled: true, Effect: comp.Effect{Intent: intent.QueueEdit{Op: intent.OpQueueMove, From: m.queueIndex(c), To: m.queueIndex(to)}}}
+}
+
+func (m *Model) Selection() *listview.View { return &m.views[m.tab] }
+
+func (m *Model) Touch() { m.rev++ }
+
+func (m *Model) Refs(lo, hi int) []music.ItemRef {
+	items := m.items(m.tab)
+	lo, hi = max(0, lo), min(hi, len(items)-1)
+	refs := make([]music.ItemRef, 0, max(0, hi-lo+1))
+	for i := lo; i <= hi; i++ {
+		refs = append(refs, items[i].Ref)
+	}
+	return refs
+}
+
+func (m *Model) Labels(lo, hi int) []string {
+	items := m.items(m.tab)
+	lo, hi = max(0, lo), min(hi, len(items)-1)
+	out := make([]string, 0, max(0, hi-lo+1))
+	for i := lo; i <= hi; i++ {
+		out = append(out, pane.Label(items[i].Title, items[i].Artist))
+	}
+	return out
+}

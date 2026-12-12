@@ -53,10 +53,6 @@
                                                                                 
                                                                                 
   ╭─ Help · Grid ────────────────────────────────────────────────────────────╮  
-  │ SCROLLING                                                                │  
-  │  <C-d> <C-u> half page down / up                                         │  
-  │  <C-f> <C-b> page down / up                                              │  
-  │  <C-e> <C-y> scroll one line                                             │  
   │  zz zt zb    row to centre / top / bottom                                │  
   │ PLAYBACK                                                                 │  
   │  <Space>     play / pause                                                │  
@@ -68,6 +64,10 @@
   │  yoa [oa ]oa autoplay ∞: toggle / on / off                               │  
   │  yom [om ]om mute: toggle / on / off                                     │  
   │  yof [of ]of follow lyrics: toggle / on / off                            │  
+  │ QUEUE                                                                    │  
+  │  .           repeat the last change                                      │  
+  │ VISUAL MODE                                                              │  
+  │  <C-c>       save and quit                                               │  
   ╰─ 5/5 · <C-f> more · / find · q close ────────────────────────────────────╯  
                                                                                 
                                                                                 

@@ -13,6 +13,7 @@ const (
 	ChromeQuitHint
 	ChromeModeInsert
 	ChromeModeConfirm
+	ChromeModeVisual
 	ChromeInternalError
 	ChromeControlFailed
 	ChromeSaveFailed
@@ -32,6 +33,7 @@ func chromeNames() []string {
 		ChromeQuitHint & areaMask:      "chrome.quit_hint",
 		ChromeModeInsert & areaMask:    "chrome.mode_insert",
 		ChromeModeConfirm & areaMask:   "chrome.mode_confirm",
+		ChromeModeVisual & areaMask:    "chrome.mode_visual",
 		ChromeInternalError & areaMask: "chrome.internal_error",
 		ChromeControlFailed & areaMask: "chrome.control_failed",
 		ChromeSaveFailed & areaMask:    "chrome.save_failed",

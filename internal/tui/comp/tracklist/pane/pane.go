@@ -9,6 +9,7 @@ import (
 	"github.com/stiffis/lazycider/internal/music"
 	"github.com/stiffis/lazycider/internal/tui/comp"
 	"github.com/stiffis/lazycider/internal/ui/keymap"
+	"github.com/stiffis/lazycider/internal/ui/listview"
 	"github.com/stiffis/lazycider/internal/ui/text"
 	"github.com/stiffis/lazycider/internal/ui/theme"
 )
@@ -19,6 +20,7 @@ const (
 	CurNone Cur = iota
 	CurFocused
 	CurUnfocused
+	CurVisual
 )
 
 func CursorFor(box comp.Box, selected bool) Cur {
@@ -29,6 +31,16 @@ func CursorFor(box comp.Box, selected bool) Cur {
 		return CurFocused
 	}
 	return CurUnfocused
+}
+
+func RowCursor(box comp.Box, v *listview.View, i int) Cur {
+	if i == v.Cursor {
+		return CursorFor(box, true)
+	}
+	if v.Selected(i) {
+		return CurVisual
+	}
+	return CurNone
 }
 
 type Seg struct {
@@ -126,6 +138,8 @@ func Styled(env *comp.Env, w int, cur Cur, body string) string {
 	case CurFocused:
 		return env.Theme.Paint(theme.Selection, " "+body+" ")
 	case CurUnfocused:
+		return env.Theme.Paint(theme.Accent, "▌") + env.Theme.Paint(theme.SelectionInactive, body+" ")
+	case CurVisual:
 		return env.Theme.Paint(theme.Accent, "▌") + env.Theme.Paint(theme.SelectionInactive, body+" ")
 	}
 	return " " + body + " "
@@ -308,4 +322,11 @@ func Repeat(s string, n int) string {
 		return ""
 	}
 	return strings.Repeat(s, n)
+}
+
+func Label(title, artist string) string {
+	if artist == "" {
+		return title
+	}
+	return title + " — " + artist
 }

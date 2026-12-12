@@ -117,6 +117,11 @@ func Store(cat *i18n.Catalog, n event.Notice, now time.Time) Message {
 		msg.Text = cat.T(i18n.ChromeInternalError)
 	default:
 		msg.Text = cat.F(n.Key, clean...)
+		if len(clean) > 0 {
+			if count, err := strconv.Atoi(clean[0]); err == nil {
+				msg.Text = cat.P(n.Key, count, clean...)
+			}
+		}
 	}
 	msg.Text = core.Clean(msg.Text, MaxRunes)
 	return msg
@@ -256,6 +261,8 @@ func (m *Model) left(env *comp.Env) (string, theme.Role) {
 		return in.Confirm, theme.Warning
 	case in.Mode == keymap.ModeInsert:
 		return env.Text.T(i18n.ChromeModeInsert), theme.TextStrong
+	case in.Mode == keymap.ModeVisual:
+		return env.Text.T(i18n.ChromeModeVisual), theme.TextStrong
 	case in.Mode == keymap.ModeConfirm:
 		return env.Text.T(i18n.ChromeModeConfirm), theme.Warning
 	case in.WhichKey != "":
